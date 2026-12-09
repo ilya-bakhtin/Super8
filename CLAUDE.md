@@ -1,0 +1,158 @@
+# Super8 restoration — AviSynth pipeline
+
+Restoration of family Super8 film scans. Everything is hand-written AviSynth+ (`.avs`) plus Windows
+`.bat` files; there is no build system. Each film directory is self-contained.
+
+Two generations of workflow exist:
+- **Current** (described below; has `s8_functions.avs`): `1977-1979/`, `1981-1982-Kemerovo/`,
+  `1983/Moskva-Tallinn/`, `1983/Petrohrad-Kemerovo/`, `1987/`, `1989/`. Works from 2K scans.
+- **Older** (`1979-Leto`, `1980-Leto`, `1981-1982`, `1981-Leto`, `1982-1983`, `1982-skola*`, `1983-1984`,
+  `1983/Niznij-Lyskovo-Barmino`): built on 720p/1080p transfers; per-source-file
+  `<transfer>.mov.avs` scripts, batch folders with `vNNN.avs/.vdscript/.log` at the top level and
+  `pass2/`, `pass3/` stage folders (`pass3/repl*.ps1` = bulk path rewrite of the scripts).
+  Treat these as finished/archival unless asked.
+
+## Layout of a film directory
+
+```
+<film>/
+  common.avs              global source_dir / destination_dir / dst_dir (NAS working folder)
+  s8_functions.avs        shared function library (Filter, AdjustColor, adjustSize, adjustBorders, deScratchBlock, …)
+  deflick_overlapped.avs  tiled local deflicker + Fwd/Bck/Inc propagation wrappers
+  prepare_avs.exe         per-clip script generator (see below)
+  mask*.png               optional scratch masks for deScratchMask*
+  NNN-MMM/                one batch of ≤32 clips (001-032, 033-064, …)
+    <film>.avs            batch master script (cut list, crops, deflicker, frame patches, colour blocks)
+    entries.txt           clip names of the batch (v1, v2, … or v385 …)
+    render_one_clip.bat   render all stages for one clip:  render_one_clip.bat 396
+    delogo/               (some films only) pre-deshake cleanup: inpaint fixed corner defect, rotate, deScratch
+    deshake/  color/  sharp/   one folder per stage, each with render.bat + render-step.bat
+  combined/<film>.avs     final assembly of all clips + frame-rate conversion
+  combined/render-step*.bat
+```
+
+The shared scripts (`s8_functions.avs`, `deflick_overlapped.avs`, `common.avs`, `prepare_avs.exe`) are
+**copied per film and may have diverged** — edit the copy in the film you are working on.
+
+## Data flow and file naming
+
+Every stage is a separate render: an `.avs` is piped by ffmpeg (yuv4mpegpipe) into x265 `--crf 12
+--preset slow --tune grain`, muxed by MP4Box into an mp4 on the NAS working folder (`dst_dir` from
+`common.avs`, `\\seiki5\n\Media\video\Super8\wrk\<film>\`; the `.bat` files address it as a drive letter,
+`n:\` for 1977-1979, `m:\` for older films). The next stage reads that mp4 with `LSMASHVideoSource`.
+
+```
+sources (E:\media\video\Super8\Sources\<film>\*.mov)
+  │  batch <film>.avs defines clip variables vNNN
+  ├─ delogo/vNNN.avs     corner-defect inpaint (+ rotate / deScratch)    → vNNNm.mp4   (optional stage)
+  ├─ deshake/ pass 1     VirtualDub /s vNNN.vdscript (Deshaker pass 1)   → deshake/vNNN.log
+  │           pass 2     vNNN-1.avs: Deshaker pass 2 + SMDegrain         → vNNNf.mp4
+  ├─ color/vNNNr.avs     levels / tone curve / colour, resize to 1080h  → vNNNrc.mp4
+  ├─ sharp/vNNN.avs      SMDegrain + UnsharpMask + adjustBorders         → vNNNr.mp4
+  └─ combined/<film>.avs all vNNNr.mp4, RIFE 18→60 fps, concatenated     → final mp4 (x265 crf 21, 60 fps)
+```
+
+Suffixes: `m` = delogo output, `f` = deshaked, `rc` = colour-corrected, `r` = final per-clip.
+
+## Stage details
+
+- **Batch master `<film>.avs`** — loads the scan(s), forces 18 fps, holds the scene-cut frame list
+  (comments with running clip counts and `skip` ranges). Per clip: `vNNN = full.trim(a,b)`, per-clip
+  crop (offsets follow frame-gate drift; single misframed frames get their own crop), optional
+  `extractY` (B&W films), deflicker on selected frame ranges, deScratch, frame patches from other
+  transfers. `global src` (cropped/resized reference) is used by `adjustBorders` for the common width.
+  Every stage script `import`s this file, so it must parse, and a clip's block must be **uncommented**
+  for the delogo/deshake stages to see `vNNN`. Working convention: all clip blocks are wrapped in
+  `/* … */` except the one(s) being worked on; `#return vNNN.histogram…` lines are previews.
+  The bottom `/* … */` section holds the colour-stage blocks (one per clip, ending in `#adjustframerate`).
+- **delogo** — despite the name, not a logo: it removes a defect that sits at a fixed position in the
+  frame, before stabilization starts moving it around. `PrepareMask` builds a mask from the **dark**
+  pixels in the top-left `mask_w × mask_h` corner (in 1983 footage this is a dark notch hanging off the
+  frame line, most likely a camera-gate defect); 1987/1989 use a fixed rounded-rectangle mask
+  (`prepare_solid_mask`). The masked area is filled with `ExInpaint` and then covered by a heavily
+  blurred copy through a soft mask. 1987/1989 variants also straighten tilted frames (`rotate` +
+  `fill_wedges`, when `vNNN_angle` is defined), and 1989 applies fixed levels and `deScratch` here.
+- **deshake** — `vNNN.avs` returns the clip as RGB32 for VirtualDub pass 1 (writes `vNNN.log`:
+  per-frame dx, dy, rotation, zoom). `vNNN-1.avs` loads `Deshaker_64.vdf` via `LoadVirtualdubPlugin`
+  (MT_SERIALIZED), appends 30 padding frames and trims 30 at the start to compensate Deshaker's 30-frame
+  look-ahead, then runs `Filter(...)` (SMDegrain, tr=3). Deshaker config strings are inline (`19|1|…`
+  pass 1, `19|2|…` pass 2).
+- **color** — `vNNNr.avs` = `import` of the batch script + that clip's colour block. Colour films use
+  `AdjustColor` (ColorYUV offsets → GamMac auto white balance → optional R/B gradation curves / Expr →
+  saturation). B&W films use a 3-segment luma tone curve in `Expr` (see 1977-1979 below). Then
+  `autolevels`, `adjustSize` (gaussResize to 1080 high), `assumeFPS(18)`, blank audio.
+- **sharp** — `Filter` (SMDegrain again), YV12, `UnsharpMask(strength=500, radius=5, threshold=1)`
+  (large-radius local contrast), `adjustBorders` (1080 high, right-padded to the common mod-16 width so
+  all clips can be concatenated).
+- **combined** — loads every `vNNNr.mp4`, `FR()` = `FR_RIFE` (RIFE model 69, 18→60 fps, pads the tail
+  so the 10/3 ratio divides cleanly); `FR_MVT` (FrameRateConverter) is the fallback for clips RIFE
+  handles badly. Clips are concatenated in batch groups (`v001_032 + …`). The script is often left in a
+  comparison state (`interleave` with an older transfer) — check the final `return`/`last` before
+  rendering.
+
+## Deflicker (`deflick_overlapped.avs`)
+
+- `deFlickOverlapped(step=200, …)` cuts the frame into overlapping 2·step tiles, runs `deFlicker`
+  (lag/radius 1) on each tile and cross-fades the overlaps with linear ramps (`mergeDiv2`, `mergeDiv2H`)
+  → spatially local flicker correction. `toward_darkest`, `right2left`, `noise_u/v` are parameters of a
+  **modified Deflicker.dll**, not stock Deflicker 0.4. `toward_darkest` requires YV24.
+- Propagation wrappers, applied to short `trim` ranges inside a clip:
+  - `deFlickOverlappedBck` — anchored on the last frame, works backwards (used at the start of a shot:
+    camera start-up exposure).
+  - `deFlickOverlappedFwd` — anchored on the first frame, works forwards (shot tails).
+  - `deFlickOverlappedInc` — from both ends towards the middle (bursts inside a shot).
+- `correct_left_side` — repeated `right2left` deflicker passes over progressively narrower left-edge
+  strips (800 → 60 px).
+
+## prepare_avs.exe
+
+The user's own generator; its source is not on this machine (it was built from
+`git_repo#\video_utilities\prepare_avs`) and `*.exe` is git-ignored. It reads `entries.txt` and the
+stage `template*.avs` / `template*.vdscript` / `template.render` files and expands placeholders
+(`$$$clip$$$`, `$$$dir$$$`, `$$$dir_ds$$$`, `$$$clip_c$$$`, `$$$sad$$$`, …) into the per-clip files
+and `render*.bat`. It also appears to split the colour blocks of the batch master into
+`color/vNNNr.avs` (switches seen in the binary: `-s8-avs`, `-split-avs`). Generated files are often
+hand-tuned afterwards (e.g. thSAD 300 in `vNNN-1.avs` vs 900 in the template), so re-generating can
+overwrite tuning.
+
+## Running
+
+- Pass 1 for a batch: `deshake\render.bat` (VirtualDub null pass per clip).
+- One clip through all later stages: `render_one_clip.bat <N>` from the batch folder (lines are
+  `rem`-ed in and out depending on which stages need re-rendering).
+- One stage for the whole batch: `<stage>\render.bat <NAS dir>` (calls `render-step.bat` per clip).
+- Final: `combined\render-step.bat <NAS dir> <film>`.
+- Toolchain: AviSynth+ (64-bit) with LSMASHSource, MVTools2/SMDegrain, fft3dfilter, masktools2,
+  DeScratch, GamMac, ExInpaint, FrameRateConverter, RIFE; VirtualDub2 + Deshaker 3.1;
+  `C:\Users\ilx\wrk\ffmpeg\ffmpeg.exe`, `C:\Users\ilx\wrk\x265\x265.exe`, `C:\Program Files\GPAC\mp4box.exe`.
+  These are Windows-only; nothing here can be rendered from a POSIX shell, but scripts can be read and
+  edited anywhere.
+
+## Gotchas
+
+- `render-step.bat` derives the MP4Box temp dir by replacing the NAS drive letter with `e:\` and
+  `video\` with `video\tmp\`. Some copies replace `m:\` while 1977-1979 passes `n:\`, so the temp dir
+  ends up on the NAS instead of local `e:\` (works, just slower).
+- Because every stage imports the batch master, an uncommented clip block with heavy deflicker chains is
+  re-built each time a color/sharp script loads (slow open, same output).
+- Media (`*.mov`, `*.mp4`, `*.avi`, `*.lwi`, `*.tiff`), `*.exe` and `*.bak` are git-ignored. Tracked:
+  `.avs`, `.bat`, generated `.vdscript`/`.render`, Deshaker `.log` files, `entries.txt`, mask `.png`.
+  Commits are named after film/batch, e.g. `1977-1979/353-384`.
+
+## 1977-1979 specifics
+
+- Scans are MJPEG 2048×1536, `yuvj444p` (full range, BT.601), 18 fps. Clips are cut from the uncropped
+  `full` and processed at native resolution (~1888×1342); they are only resized to 1080 high
+  (1520×1080) by `adjustSize` in the colour stage.
+- B&W film. Sources: `1 cast…Res2K43…Speed18Fps.mov` + `2 cast….mov` (part 2 joined from frame 108),
+  plus the older 720p telecine `11214 Bakhtin 02 S8.720p.mov` (`v0`) used as a donor for missing or
+  damaged frames (e.g. v395, v398, v400) and as an A/B reference in `combined/`.
+- Clips v1…v411 in batches `001-032` … `353-384`, `385-411` (last batch, renamed from `385-416`).
+  No delogo stage.
+- Colour stage = tone curve: `ex_pfx` sets P0=0.1, P1=0.9, G0=1/X, G1=Y; luma below P0 gets `V^G0`
+  (shadow lift), above P1 `V^G1`, linear in between, then `autolevels(filterRadius=9)` (temporally
+  smoothed levels). X and Y (1.1–1.9) are the per-clip knobs.
+- `DeflickIncrementalInc.avs` — experimental `deFlickOverlappedIncMC`: motion-compensates the reference
+  frame onto the target (MVTools `MCompensate`) before deflickering. Not imported anywhere yet.
+- `385-411/11214 Bakhtin 02 S8.720p_15.mov.avs` and `cmp.avs` are leftovers / comparison scripts from
+  the earlier 720p-based workflow, not part of the current pipeline.
