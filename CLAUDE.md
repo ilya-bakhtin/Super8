@@ -145,8 +145,10 @@ overwrite tuning.
   `full` and processed at native resolution (~1888×1342); they are only resized to 1080 high
   (1520×1080) by `adjustSize` in the colour stage.
 - B&W film. Sources: `1 cast…Res2K43…Speed18Fps.mov` + `2 cast….mov` (part 2 joined from frame 108),
-  plus the older 720p telecine `11214 Bakhtin 02 S8.720p.mov` (`v0`) used as a donor for missing or
-  damaged frames (e.g. v395, v398, v400) and as an A/B reference in `combined/`.
+  plus the older 720p scan (earlier scanner, different sensor) `11214 Bakhtin 02 S8.720p.mov` (`v0`)
+  used as a donor for missing or damaged frames (e.g. v395, v398, v400) and as an A/B reference in
+  `combined/`. Each scanner skipped frames in places (the 2K scan in v395, the 720p scan in v410).
+  `cmp.avs` (film root) aligns the two scans frame by frame.
 - Clips v1…v411 in batches `001-032` … `353-384`, `385-411` (last batch, renamed from `385-416`).
   No delogo stage.
 - Colour stage = tone curve: `ex_pfx` sets P0=0.1, P1=0.9, G0=1/X, G1=Y; luma below P0 gets `V^G0`
@@ -154,5 +156,5 @@ overwrite tuning.
   smoothed levels). X and Y (1.1–1.9) are the per-clip knobs.
 - `DeflickIncrementalInc.avs` — experimental `deFlickOverlappedIncMC`: motion-compensates the reference
   frame onto the target (MVTools `MCompensate`) before deflickering. Not imported anywhere yet.
-- `385-411/11214 Bakhtin 02 S8.720p_15.mov.avs` and `cmp.avs` are leftovers / comparison scripts from
-  the earlier 720p-based workflow, not part of the current pipeline.
+- `385-411/11214 Bakhtin 02 S8.720p_15.mov.avs` (2019 render script, part 15) and `cmp.avs` are
+  leftovers / comparison scripts from the earlier 720p-based workflow, not part of the current pipeline.

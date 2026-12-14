@@ -1,5 +1,5 @@
-#LoadPlugin("C:\Program Files (x86)\AviSynth+\plugins64\rife\RIFE.dll")
-LoadPlugin("d:\Program Files (x86)\AviSynth+\plugins64\rife\RIFE.dll")
+LoadPlugin("C:\Program Files (x86)\AviSynth+\plugins64\rife\RIFE.dll")
+#LoadPlugin("d:\Program Files (x86)\AviSynth+\plugins64\rife\RIFE.dll")
 
 dir = "\\seiki5\n\Media\video\Super8\wrk\1977-1979\"
 
@@ -16,6 +16,8 @@ dr = (v0.width - v001.width) - dl
 v0 = v0.crop(dl, 0, -dr, 0)
 #v0 = v0.assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16)
 #return v0.info
+v0org = v0
+v0 = v0.info(align = 8)
 /*
 v0 = v0.trim(0, 8694).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16) +\
      v0.trim(8695, 8761).assumeFps(18) +\
@@ -148,7 +150,7 @@ v0 = v0.trim(17190, 17304).assumeFps(24).convertToYV12.FrameRateConverter(Output
      v0.trim(24648, 24746).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=12, NewDen=1, blksize=16).assumeFPS(18) +\
      v0.trim(24747, 25000).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
 v0 = v0.blankClip(length = 12016) + v0
-*/
+
 #return v0.trim(30944, 31082).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16)
 v0 = v0.trim(25001, 25125).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
      v0.trim(25126, 25210).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
@@ -164,8 +166,39 @@ v0 = v0.trim(25001, 25125).assumeFps(24).convertToYV12.FrameRateConverter(Output
      v0.trim(31083, 31214).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18) +\
      v0.trim(31215, 31278).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
      v0.trim(31279, 31393).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
-     v0.trim(31394, 0).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18)
+     v0.trim(31394, 32145).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18)
+#     v0.trim(32146, 0).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18)
 v0 = v0.blankClip(length = 17138) + v0
+*/
+v0 = v0.trim(32146, 32238).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(32240, 32404).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(32405, 32504).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(32505, 32595).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(32596, 32797).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(32798, 33006).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(33007, 33220).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(33221, 33234).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(33235, 33425).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(33426, 33432).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=12, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(33433, 33595).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(33596, 33774).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(33775, 33881).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18).Loop(2, 79, 79) +\
+     v0.trim(33882, 33967).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(33968, 34108).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(34109, 34117).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(34118, 34128).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(34129, 34186).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(34187, 34296).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18).Loop(2, 81, 81) +\
+     v0.trim(34297, 34382).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(34383, 34469).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18).Loop(2, 64, 64) +\
+     v0.trim(34470, 34536).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(34537, 34665).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(34666, 34775).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(34776, 34872).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(34873, 34907).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(34908, 34926).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18)
+v0 = v0.blankClip(length = 22098) + v0
+
 # 12808, 12837, 12865, 12872, 13005, 13061, 13195, 13217, 13389, 13412, 13486, 13625, 13750, 13795, 13889, 13900,
 # 13943, 13996, 14038, 14081, 14140, 14167, 14465, 14610, 14647, 14664, 14725, 14754, 14785, 14835, 14840, 15059,
 # 15116, 15333, 15392, 15593, 15672, 15831, 16037, 16174, 16266, 16459, 16654, 16790, 16983, 17129, 17190, 17248,
@@ -183,12 +216,15 @@ v0 = v0.blankClip(length = 17138) + v0
 # 16   16     18     18     18     18     18     18     16     18     18     18     18     18
 # 28644, 28686, 28877, 29051, 29288, 29509, 29747, 29869, 30006, 30212, 30242, 30320, 30357, 30459, 30525, 30572,
 # 30649, 30790, 30944, 31083, 31142, 31215, 31279, 31394, 31519, 31569, 31726, 31849, 32028, 32146, 32239, 32240,
-#                    16                   16     16
-# 32405
+#                    16                   16     16     18     18     18     18     18     18     18     18
+# 32405, 32505, 32596, 32798, 33007, 33221, 33235, 33426, 33433, 33596, 33775, 33882, 33968, 34109, 34118, 34129,
+# 18v3 16v4   18v5   16v6   16v7   18v8   16v9  16v10   12v11  16v12  16v13
+# 34187, 34297, 34383, 34470, 34537, 34666, 34776, 34873, 34908
 
 v0 = v0.trim(3, 27) + v001.trim(25, 30) + v0.trim(28, 0)
 v0o = v0
 v0o = v0o.info
+#return v0o
 /*
 #v001 - v032
 v0 = v0o.trim(0, 255) + v0o.trim(255, 317) + v0o.trim(317, 338) + v0o.trim(338, 402) + v0o.trim(402, 683) + v0o.trim(683, 995) +\
@@ -242,13 +278,21 @@ v0 = v0o.trim(14797, -1) + v0o.trim(14797, 15195) + v0o.trim(15195, 15345) + v0o
 
 v0 = v0o.trim(17141, 17336) + v0o.trim(17336, 17425) + v0o.trim(17425, 17601) + v0o.trim(17601, -1) + v0o.trim(17601, 17915) +\
      v0o.trim(17915, 18007) + v0o.trim(18007, 18679) + v0o.trim(18679, 18939) + v0o.trim(18939, 19072) + v0o.trim(19072, 19294) + v0o.trim(19294, -1)
-*/
+
 v0 = v0o.trim(19295, 19405) + v0o.trim(19405, 19530) + v0o.trim(19530, 19673) + v0o.trim(19673, 19804) + v0o.trim(19804, 20326) +\
      v0o.trim(20326, 20675) + v0o.trim(20675, 20756) + v0o.trim(20756, 20860) + v0o.trim(20860, 21224) + v0o.trim(21224, 21416) +\
-     v0o.trim(21416, 21631) + v0o.trim(21631, 21667) + v0o.trim(21667, 21785) + v0o.trim(21785, 22011) + v0o.trim(22011, 0)
-
+     v0o.trim(21416, 21631) + v0o.trim(21631, 21667) + v0o.trim(21667, 21785) + v0o.trim(21785, 22011) + v0o.trim(22011, 22100) + v0o.trim(22100, -1)
+*/
+v0 = v0o.trim(22101, 22564) + v0o.trim(22564, 22703) + v0o.trim(22703, 22863) + v0o.trim(22863, 22872) + v0o.trim(22872, 22999) +\
+     v0o.trim(22999, -1) + v0o.trim(22999, 23231) + v0o.trim(23231, 23488) + v0o.trim(23488, 23496) + v0o.trim(23496, 23687) +\
+     v0o.trim(23687, 23752) + v0o.trim(23752, 23982) + v0o.trim(23982, 24054) + v0o.trim(24054, -1) + v0o.trim(24054, -1) +\
+     v0o.trim(24054, -1) + v0o.trim(24054, -1) + v0o.trim(24054, -1) + v0o.trim(24054, -1) + v0o.trim(24054, -1) +\
+     v0o.trim(24054, 24055) +\
+     v0o.trim(24056, 24062).assumeFps(6).FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18).trim(0, 17) +\
+     v0o.trim(24062, 24071).assumeFps(9).FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18).trim(0, 15) +\
+     v0o.trim(24071, 24080) + v0o.trim(24080, -1) +\
+     v0o.trim(24082, 24095) + v0o.trim(24095, -1)
 #################
-#return v0.info
 /*
 v002 = LSMASHVideoSource(dir + "v2r.mp4").assumeFPS(18)
 v003 = LSMASHVideoSource(dir + "v3r.mp4").assumeFPS(18)
@@ -648,7 +692,7 @@ v349 = LSMASHVideoSource(dir + "v349r.mp4").assumeFPS(18)
 v350 = LSMASHVideoSource(dir + "v350r.mp4").assumeFPS(18)
 v351 = LSMASHVideoSource(dir + "v351r.mp4").assumeFPS(18).trim(1, 0)
 v352 = LSMASHVideoSource(dir + "v352r.mp4").assumeFPS(18)
-*/
+
 v353 = LSMASHVideoSource(dir + "v353r.mp4").assumeFPS(18)
 v353 = v353.trim(0, v353.frameCount - 3)
 v354 = LSMASHVideoSource(dir + "v354r.mp4").assumeFPS(18).trim(1, 0)
@@ -685,6 +729,36 @@ v381 = LSMASHVideoSource(dir + "v381r.mp4").assumeFPS(18)
 v382 = LSMASHVideoSource(dir + "v382r.mp4").assumeFPS(18)
 v383 = LSMASHVideoSource(dir + "v383r.mp4").assumeFPS(18).trim(3, 0)
 v384 = LSMASHVideoSource(dir + "v384r.mp4").assumeFPS(18)
+*/
+v385 = LSMASHVideoSource(dir + "v385r.mp4").assumeFPS(18)
+v386 = LSMASHVideoSource(dir + "v386r.mp4").assumeFPS(18)
+v387 = LSMASHVideoSource(dir + "v387r.mp4").assumeFPS(18)
+v388 = LSMASHVideoSource(dir + "v388r.mp4").assumeFPS(18)
+v388 = v388.trim(0, v388.frameCount - 2)
+v389 = LSMASHVideoSource(dir + "v389r.mp4").assumeFPS(18).trim(1, 0)
+v390 = LSMASHVideoSource(dir + "v390r.mp4").assumeFPS(18)
+v391 = LSMASHVideoSource(dir + "v391r.mp4").assumeFPS(18)
+v392 = LSMASHVideoSource(dir + "v392r.mp4").assumeFPS(18)
+v393 = LSMASHVideoSource(dir + "v393r.mp4").assumeFPS(18)
+v394 = LSMASHVideoSource(dir + "v394r.mp4").assumeFPS(18)
+v395 = LSMASHVideoSource(dir + "v395r.mp4").assumeFPS(18)
+v396 = LSMASHVideoSource(dir + "v396r.mp4").assumeFPS(18)
+v397 = LSMASHVideoSource(dir + "v397r.mp4").assumeFPS(18)
+v398 = LSMASHVideoSource(dir + "v398r.mp4").assumeFPS(18).trim(1, 0)
+v399 = LSMASHVideoSource(dir + "v399r.mp4").assumeFPS(18)
+v400 = LSMASHVideoSource(dir + "v400r.mp4").assumeFPS(18)
+v401 = LSMASHVideoSource(dir + "v401r.mp4").assumeFPS(18)
+v402 = LSMASHVideoSource(dir + "v402r.mp4").assumeFPS(18).trim(1, 0)
+v403 = LSMASHVideoSource(dir + "v403r.mp4").assumeFPS(18).trim(1, 0)
+v404 = LSMASHVideoSource(dir + "v404r.mp4").assumeFPS(18)
+v405 = LSMASHVideoSource(dir + "v405r.mp4").assumeFPS(18)
+v406 = LSMASHVideoSource(dir + "v406r.mp4").assumeFPS(18)
+v406 = v406.trim(0, v406.frameCount - 2)
+v407 = LSMASHVideoSource(dir + "v407r.mp4").assumeFPS(18)
+v408 = LSMASHVideoSource(dir + "v408r.mp4").assumeFPS(18)
+v409 = LSMASHVideoSource(dir + "v409r.mp4").assumeFPS(18)
+v410 = LSMASHVideoSource(dir + "v410r.mp4").assumeFPS(18)
+v411 = LSMASHVideoSource(dir + "v411r.mp4").assumeFPS(18)
 
 #return v138
 #+79000550430
@@ -710,8 +784,10 @@ v384 = LSMASHVideoSource(dir + "v384r.mp4").assumeFPS(18)
 #     v305 + v306 + v307 + v308 + v309 + v310 + v311 + v312 + v313 + v314 + v315/*+ v316*/+ v317 + v318 + v319 + v320
 #v1 = v321 + v322 + v323 + v324/*+ v325*/+ v326 + v327 + v328 + v329 + v330 + v331 + v332 + v333 + v334 + v335 + v336 +\
 #     v337 + v338 + v339 + v340 + v341 + v342 + v343 + v344 + v345 + v346 + v347 + v348 + v349 + v350 + v351 + v352
-v1 = v353 + v354 + v355 + v356 + v357 + v358 + v359 + v360 + v361 + v362 + v363 + v364 + v365 + v366 + v367 + v368 +\
-     v369 + v370 + v371 + v372 + v373 + v374 + v375 + v376 + v377 + v378 + v379 + v380 + v381 + v382 + v383 + v384
+#v1 = v353 + v354 + v355 + v356 + v357 + v358 + v359 + v360 + v361 + v362 + v363 + v364 + v365 + v366 + v367 + v368 +\
+#     v369 + v370 + v371 + v372 + v373 + v374 + v375 + v376 + v377 + v378 + v379 + v380 + v381 + v382 + v383 + v384
+v1 =  v385 + v386 + v387 + v388 + v389 + v390 + v391 + v392 + v393 + v394 + v395 + v396 + v397 + v398 + v399 + v400 +\
+      v401 + v402 + v403 + v404 + v405 + v406 + v407 + v408 + v409 + v410 + v411
 
 #return v0
 return v0.interleave(v1)
@@ -742,18 +818,27 @@ function FR_MVT(clip c, string "preset_p", string "output_p", int "blksize_p", i
 
 function FR_RIFE(clip c, int "fps", int "model")
 {
+    model = Default(model, 12)
+    fps = Default(fps, 60)
+
     last = c.frameCount - 1
-    rem = last - last/3*3
-    rem = rem == 0 ? 0 : 3 - rem
+
+fps_in = 18
+
+#    rem = last - last/3*3
+#    rem = rem == 0 ? 0 : 3 - rem
+    num = ContinuedNumerator(fps, fps_in)
+    den = ContinuedDenominator(fps, fps_in)
+    rem = (den - last % den) % den
+
     c = c.loop(rem + 1, last, last)
     c = c.assumeFPS(18)
     rate = c.FrameRate
 #return c
-    model = Default(model, 12)
-    fps = Default(fps, 60)
 
     c = c.ConvertToPlanarRGB().ConvertBits(32)
-    c = c.RIFE(gpu_thread = 2, sc_threshold = 1, factor_num = fps, factor_den = int(rate), model = model)
+#    c = c.RIFE(gpu_thread = 2, sc_threshold = 1, factor_num = fps, factor_den = int(rate), model = model)
+    c = c.RIFE(gpu_thread = 2, factor_num = num, factor_den = den, model = model)
     c = c.ConvertBits(8, dither=1)
     c = c.ConvertToYV12()
 
@@ -765,7 +850,7 @@ function FR_RIFE(clip c, int "fps", int "model")
 function FR(clip c, int "model")
 {
 #return c.assumeFPS(18)
-    model = Default(model, 44)
+    model = Default(model, 69)
     r = c.FR_RIFE(model = model)
     return r
 
@@ -774,10 +859,13 @@ function FR(clip c, int "model")
 #           c.FR_MVT.trim(r.frameCount - 1, -1)
 }
 #return v006.FR_MVT()#(model=48)
+#return v002.FR(model=69).interleave(v002.FR(model=58)).prefetch
 v001_032 =        v001.FR + v002.FR + v003.FR + v004.FR + v005.FR + v006.FR_MVT + v007.FR + v008.FR + v009.FR +\
         v010.FR + v011.FR + v012.FR + v013.FR + v014.FR + v015.FR + v016.FR + v017.FR + v018.FR + v019.FR +\
         v020.FR + v021.FR + v022.FR + v023.FR + v024.FR + v025.FR + v026.FR + v027.FR + v028.FR + v029.FR +\
         v030.FR + v031.FR + v032.FR
+v0org = v0org.trim(3, 0)
+return /*v001_032*/v001.FR.interleave(v0org.changeFPS(60)).prefetch
 /*
 v033_064 =                            v033.FR + v034.FR + v035.FR + v036.FR + v037.FR + v038.FR + v039.FR +\
         v040.FR + v041.FR + v042.FR + v043.FR + v044.FR + v045.FR + v046.FR + v047.FR + v048.FR + v049.FR +\
