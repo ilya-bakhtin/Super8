@@ -279,10 +279,10 @@ b_ex = undefined
 v1o = v1
 v1 = v1.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v1i = v1
 v1 = expr(v1.extractY, v1.extractU, v1.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v1 = v1.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -290,6 +290,7 @@ v1a = v1i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.0
 v1 = v1.adjustSize
 v1 = v1.assumeFPS(18)
 v1 = v1.add_blank_audio
+v1 = v1.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v1.prefetch
 #adjustframerate
 
@@ -298,10 +299,10 @@ b_ex = undefined
 v2o = v2
 v2 = v2.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v2i = v2
 v2 = expr(v2.extractY, v2.extractU, v2.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v2 = v2.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -309,6 +310,7 @@ v2a = v2i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.0
 v2 = v2.adjustSize
 v2 = v2.assumeFPS(18)
 v2 = v2.add_blank_audio
+v2 = v2.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v2.prefetch
 #adjustframerate
 
@@ -317,10 +319,10 @@ b_ex = undefined
 v3o = v3
 v3 = v3.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v3i = v3
 v3 = expr(v3.extractY, v3.extractU, v3.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v3 = v3.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -328,6 +330,7 @@ v3a = v3i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.0
 v3 = v3.adjustSize
 v3 = v3.assumeFPS(18)
 v3 = v3.add_blank_audio
+v3 = v3.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v3.prefetch
 #adjustframerate
 
@@ -336,10 +339,10 @@ b_ex = undefined
 v4o = v4
 v4 = v4.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v4i = v4
 v4 = expr(v4.extractY, v4.extractU, v4.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v4 = v4.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -347,6 +350,7 @@ v4a = v4i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.0
 v4 = v4.adjustSize
 v4 = v4.assumeFPS(18)
 v4 = v4.add_blank_audio
+v4 = v4.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v4.prefetch
 #adjustframerate
 
@@ -355,10 +359,10 @@ b_ex = undefined
 v5o = v5
 v5 = v5.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v5i = v5
 v5 = expr(v5.extractY, v5.extractU, v5.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v5 = v5.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -366,6 +370,7 @@ v5a = v5i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.0
 v5 = v5.adjustSize
 v5 = v5.assumeFPS(18)
 v5 = v5.add_blank_audio
+v5 = v5.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v5.prefetch
 #adjustframerate
 
@@ -374,10 +379,10 @@ b_ex = undefined
 v6o = v6
 v6 = v6.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v6i = v6
 v6 = expr(v6.extractY, v6.extractU, v6.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v6 = v6.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -385,6 +390,7 @@ v6a = v6i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.0
 v6 = v6.adjustSize
 v6 = v6.assumeFPS(18)
 v6 = v6.add_blank_audio
+v6 = v6.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v6.prefetch
 #adjustframerate
 
@@ -393,10 +399,10 @@ b_ex = undefined
 v7o = v7
 v7 = v7.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v7i = v7
 v7 = expr(v7.extractY, v7.extractU, v7.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v7 = v7.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -404,6 +410,7 @@ v7a = v7i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.0
 v7 = v7.adjustSize
 v7 = v7.assumeFPS(18)
 v7 = v7.add_blank_audio
+v7 = v7.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v7.prefetch
 #adjustframerate
 
@@ -412,10 +419,10 @@ b_ex = undefined
 v8o = v8
 v8 = v8.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v8i = v8
 v8 = expr(v8.extractY, v8.extractU, v8.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v8 = v8.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -423,6 +430,7 @@ v8a = v8i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.0
 v8 = v8.adjustSize
 v8 = v8.assumeFPS(18)
 v8 = v8.add_blank_audio
+v8 = v8.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v8.prefetch
 #adjustframerate
 
@@ -431,10 +439,10 @@ b_ex = undefined
 v9o = v9
 v9 = v9.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v9i = v9
 v9 = expr(v9.extractY, v9.extractU, v9.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v9 = v9.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -442,6 +450,7 @@ v9a = v9i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.0
 v9 = v9.adjustSize
 v9 = v9.assumeFPS(18)
 v9 = v9.add_blank_audio
+v9 = v9.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v9.prefetch
 #adjustframerate
 
@@ -450,10 +459,10 @@ b_ex = undefined
 v10o = v10
 v10 = v10.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v10i = v10
 v10 = expr(v10.extractY, v10.extractU, v10.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v10 = v10.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -461,6 +470,7 @@ v10a = v10i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v10 = v10.adjustSize
 v10 = v10.assumeFPS(18)
 v10 = v10.add_blank_audio
+v10 = v10.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v10.prefetch
 #adjustframerate
 
@@ -469,10 +479,10 @@ b_ex = undefined
 v11o = v11
 v11 = v11.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v11i = v11
 v11 = expr(v11.extractY, v11.extractU, v11.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v11 = v11.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -480,6 +490,7 @@ v11a = v11i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v11 = v11.adjustSize
 v11 = v11.assumeFPS(18)
 v11 = v11.add_blank_audio
+v11 = v11.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v11.prefetch
 #adjustframerate
 
@@ -488,10 +499,10 @@ b_ex = undefined
 v12o = v12
 v12 = v12.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v12i = v12
 v12 = expr(v12.extractY, v12.extractU, v12.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v12 = v12.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -499,6 +510,7 @@ v12a = v12i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v12 = v12.adjustSize
 v12 = v12.assumeFPS(18)
 v12 = v12.add_blank_audio
+v12 = v12.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v12.prefetch
 #adjustframerate
 
@@ -507,10 +519,10 @@ b_ex = undefined
 v13o = v13
 v13 = v13.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v13i = v13
 v13 = expr(v13.extractY, v13.extractU, v13.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v13 = v13.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -518,6 +530,7 @@ v13a = v13i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v13 = v13.adjustSize
 v13 = v13.assumeFPS(18)
 v13 = v13.add_blank_audio
+v13 = v13.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v13.prefetch
 #adjustframerate
 
@@ -526,10 +539,10 @@ b_ex = undefined
 v14o = v14
 v14 = v14.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v14i = v14
 v14 = expr(v14.extractY, v14.extractU, v14.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v14 = v14.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -537,6 +550,7 @@ v14a = v14i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v14 = v14.adjustSize
 v14 = v14.assumeFPS(18)
 v14 = v14.add_blank_audio
+v14 = v14.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v14.prefetch
 #adjustframerate
 
@@ -545,10 +559,10 @@ b_ex = undefined
 v15o = v15
 v15 = v15.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v15i = v15
 v15 = expr(v15.extractY, v15.extractU, v15.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v15 = v15.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -556,6 +570,7 @@ v15a = v15i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v15 = v15.adjustSize
 v15 = v15.assumeFPS(18)
 v15 = v15.add_blank_audio
+v15 = v15.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v15.prefetch
 #adjustframerate
 
@@ -564,10 +579,10 @@ b_ex = undefined
 v16o = v16
 v16 = v16.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v16i = v16
 v16 = expr(v16.extractY, v16.extractU, v16.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v16 = v16.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -575,6 +590,7 @@ v16a = v16i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v16 = v16.adjustSize
 v16 = v16.assumeFPS(18)
 v16 = v16.add_blank_audio
+v16 = v16.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v16.prefetch
 #adjustframerate
 
@@ -583,10 +599,10 @@ b_ex = undefined
 v17o = v17
 v17 = v17.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v17i = v17
 v17 = expr(v17.extractY, v17.extractU, v17.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v17 = v17.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -594,6 +610,7 @@ v17a = v17i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v17 = v17.adjustSize
 v17 = v17.assumeFPS(18)
 v17 = v17.add_blank_audio
+v17 = v17.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v17.prefetch
 #adjustframerate
 
@@ -602,10 +619,10 @@ b_ex = undefined
 v18o = v18
 v18 = v18.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v18i = v18
 v18 = expr(v18.extractY, v18.extractU, v18.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v18 = v18.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -613,6 +630,7 @@ v18a = v18i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v18 = v18.adjustSize
 v18 = v18.assumeFPS(18)
 v18 = v18.add_blank_audio
+v18 = v18.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v18.prefetch
 #adjustframerate
 
@@ -621,10 +639,10 @@ b_ex = undefined
 v19o = v19
 v19 = v19.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v19i = v19
 v19 = expr(v19.extractY, v19.extractU, v19.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v19 = v19.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -632,6 +650,7 @@ v19a = v19i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v19 = v19.adjustSize
 v19 = v19.assumeFPS(18)
 v19 = v19.add_blank_audio
+v19 = v19.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v19.prefetch
 #adjustframerate
 
@@ -640,10 +659,10 @@ b_ex = undefined
 v20o = v20
 v20 = v20.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v20i = v20
 v20 = expr(v20.extractY, v20.extractU, v20.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v20 = v20.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -651,6 +670,7 @@ v20a = v20i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v20 = v20.adjustSize
 v20 = v20.assumeFPS(18)
 v20 = v20.add_blank_audio
+v20 = v20.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v20.prefetch
 #adjustframerate
 
@@ -659,10 +679,10 @@ b_ex = undefined
 v21o = v21
 v21 = v21.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v21i = v21
 v21 = expr(v21.extractY, v21.extractU, v21.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v21 = v21.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -670,6 +690,7 @@ v21a = v21i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v21 = v21.adjustSize
 v21 = v21.assumeFPS(18)
 v21 = v21.add_blank_audio
+v21 = v21.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v21.prefetch
 #adjustframerate
 
@@ -678,10 +699,10 @@ b_ex = undefined
 v22o = v22
 v22 = v22.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v22i = v22
 v22 = expr(v22.extractY, v22.extractU, v22.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v22 = v22.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -689,6 +710,7 @@ v22a = v22i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v22 = v22.adjustSize
 v22 = v22.assumeFPS(18)
 v22 = v22.add_blank_audio
+v22 = v22.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v22.prefetch
 #adjustframerate
 
@@ -697,10 +719,10 @@ b_ex = undefined
 v23o = v23
 v23 = v23.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v23i = v23
 v23 = expr(v23.extractY, v23.extractU, v23.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v23 = v23.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -708,6 +730,7 @@ v23a = v23i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v23 = v23.adjustSize
 v23 = v23.assumeFPS(18)
 v23 = v23.add_blank_audio
+v23 = v23.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v23.prefetch
 #adjustframerate
 
@@ -716,10 +739,10 @@ b_ex = undefined
 v24o = v24
 v24 = v24.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v24i = v24
 v24 = expr(v24.extractY, v24.extractU, v24.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v24 = v24.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -727,6 +750,7 @@ v24a = v24i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v24 = v24.adjustSize
 v24 = v24.assumeFPS(18)
 v24 = v24.add_blank_audio
+v24 = v24.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v24.prefetch
 #adjustframerate
 
@@ -735,10 +759,10 @@ b_ex = undefined
 v25o = v25
 v25 = v25.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v25i = v25
 v25 = expr(v25.extractY, v25.extractU, v25.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v25 = v25.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -746,6 +770,7 @@ v25a = v25i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v25 = v25.adjustSize
 v25 = v25.assumeFPS(18)
 v25 = v25.add_blank_audio
+v25 = v25.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v25.prefetch
 #adjustframerate
 
@@ -754,10 +779,10 @@ b_ex = undefined
 v26o = v26
 v26 = v26.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v26i = v26
 v26 = expr(v26.extractY, v26.extractU, v26.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v26 = v26.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -765,6 +790,7 @@ v26a = v26i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v26 = v26.adjustSize
 v26 = v26.assumeFPS(18)
 v26 = v26.add_blank_audio
+v26 = v26.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v26.prefetch
 #adjustframerate
 
@@ -773,10 +799,10 @@ b_ex = undefined
 v27o = v27
 v27 = v27.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v27i = v27
 v27 = expr(v27.extractY, v27.extractU, v27.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v27 = v27.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -784,6 +810,7 @@ v27a = v27i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v27 = v27.adjustSize
 v27 = v27.assumeFPS(18)
 v27 = v27.add_blank_audio
+v27 = v27.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v27.prefetch
 #adjustframerate
 
@@ -792,10 +819,10 @@ b_ex = undefined
 v28o = v28
 v28 = v28.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v28i = v28
 v28 = expr(v28.extractY, v28.extractU, v28.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v28 = v28.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -803,6 +830,7 @@ v28a = v28i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v28 = v28.adjustSize
 v28 = v28.assumeFPS(18)
 v28 = v28.add_blank_audio
+v28 = v28.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v28.prefetch
 #adjustframerate
 
@@ -811,10 +839,10 @@ b_ex = undefined
 v29o = v29
 v29 = v29.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v29i = v29
 v29 = expr(v29.extractY, v29.extractU, v29.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v29 = v29.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -822,6 +850,7 @@ v29a = v29i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v29 = v29.adjustSize
 v29 = v29.assumeFPS(18)
 v29 = v29.add_blank_audio
+v29 = v29.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v29.prefetch
 #adjustframerate
 
@@ -830,10 +859,10 @@ b_ex = undefined
 v30o = v30
 v30 = v30.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v30i = v30
 v30 = expr(v30.extractY, v30.extractU, v30.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v30 = v30.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -841,6 +870,7 @@ v30a = v30i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v30 = v30.adjustSize
 v30 = v30.assumeFPS(18)
 v30 = v30.add_blank_audio
+v30 = v30.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v30.prefetch
 #adjustframerate
 
@@ -849,10 +879,10 @@ b_ex = undefined
 v31o = v31
 v31 = v31.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v31i = v31
 v31 = expr(v31.extractY, v31.extractU, v31.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v31 = v31.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -860,6 +890,7 @@ v31a = v31i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v31 = v31.adjustSize
 v31 = v31.assumeFPS(18)
 v31 = v31.add_blank_audio
+v31 = v31.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v31.prefetch
 #adjustframerate
 
@@ -878,10 +909,10 @@ v32 = v32.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore
 #return v32.hist_levels.prefetch
 #v32 = v32.expr("x 16 - 220 / V@ 0.3 < V 0.4 ^ V 0.3 - 0.5 * 0.3 0.4 ^ + ? 220 * 16 +", "x", "x")
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 128. - 128. / * 128. * 128. +"
-ex_v = "z" #ex_uv + "z 128. - 128. / * 128. * 128. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 #                             V < P0 ? (V ^ G0) : (V > P1 ? (V ^ G1) : (V - P0) * D + P0)
 #                     1     1 1     1      2      3      4      5   5     5 4 3     3    3
 #v32 = expr(v32.extractY, v32.extractU, v32.extractV, "x 16 - 220 / V@ 0.3 < V 0.4 ^ V 0.3 - 0.5 * 0.3 0.4 ^ + ? 220 * 16 +", "y", "z", format = "YUV444P8")
@@ -899,6 +930,7 @@ v32a = v32i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 v32 = v32.adjustSize
 v32 = v32.assumeFPS(18)
 v32 = v32.add_blank_audio
+v32 = v32.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v32.prefetch
 #adjustframerate
 
