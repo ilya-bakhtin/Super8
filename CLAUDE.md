@@ -106,14 +106,32 @@ Suffixes: `m` = delogo output, `f` = deshaked, `rc` = colour-corrected, `r` = fi
 
 ## prepare_avs.exe
 
-The user's own generator; its source is not on this machine (it was built from
-`git_repo#\video_utilities\prepare_avs`) and `*.exe` is git-ignored. It reads `entries.txt` and the
-stage `template*.avs` / `template*.vdscript` / `template.render` files and expands placeholders
-(`$$$clip$$$`, `$$$dir$$$`, `$$$dir_ds$$$`, `$$$clip_c$$$`, `$$$sad$$$`, …) into the per-clip files
-and `render*.bat`. It also appears to split the colour blocks of the batch master into
-`color/vNNNr.avs` (switches seen in the binary: `-s8-avs`, `-split-avs`). Generated files are often
-hand-tuned afterwards (e.g. thSAD 300 in `vNNN-1.avs` vs 900 in the template), so re-generating can
-overwrite tuning.
+The user's own generator; source on the build VM share `Z:\video_utilities\prepare_avs`
+(`s8-avs-creator.cpp`, `split_avs.cpp`); the `*.exe` (film root) is git-ignored. The copies in the film
+folders are the Jan-2023 build, except `1977-1979\prepare_avs.exe` (old one kept as `prepare_avs.exe#`):
+the fixed build (2026-12-14, `build.bat` → `Release\prepare_avs.exe`, md5 1221b1d3…) adds `-o`/`-e` and
+the fixes below. It produces byte-identical files otherwise.
+- `prepare_avs -s8-avs [-o <out dir>] [-e <entries>] [template]` (run inside a stage folder): for each set
+  `template[-N].avs` / `.vdscript` / `.render` writes `vNNN[-N].avs`, `vNNN[-N].vdscript` and
+  `render[-N].bat` (one block of `template[-N].render` per clip, or `call render-step.bat %1 vNNN`
+  without a `.render`). Placeholders: `$$$clip$$$`, `$$$dir$$$` (`\\` in `.vdscript`), `$$$dir_ds$$$`,
+  `$$$sad$$$`, `$$$sadc$$$`. Entries come from `-e`, else redirected stdin (`< ..\entries.txt`); the
+  fixed build falls back to `..\entries.txt` when stdin is a console (the old one waits for input).
+  An entry line is `vNNN [sad [sadc]]`; a missing sad is `1100`. Old build: a lone sad value is dropped
+  (→ 1100) and double spaces give an empty value; fixed build: any whitespace, sadc defaults to sad.
+  An explicit `template-1.avs` writes `vNNN-1.avs` in the fixed build, `vNNN.avs` (!) in the old one.
+  `$$$dir$$$` is the current folder as the shell spells it (`c:\` vs `C:\` shows up as a diff).
+- `prepare_avs -split-avs [-o <out dir>] <master.avs>` (inside `color/`): between two `#******` lines, the
+  first `#<n>` comment is the first clip number; each blank-line-separated block whose last line contains
+  `adjustframerate` or `assumefps(24)` becomes `v<n>r.avs` = `import("<master>")` + the block. The old
+  build numbers blocks by position (a block without the marker shifts all later clips) and drops a final
+  block not followed by an empty line; the fixed build takes `n` from the block's `vNNN = …` line, warns on
+  mismatches, treats whitespace-only lines as blank and writes the final block.
+- Use `-o` to regenerate into a scratch folder and diff before overwriting: regeneration replaces all
+  per-clip files and `render*.bat` (hand `rem`s, hand tuning).
+- The 1977-1979 templates hard-code thSAD 900, while the generated `vNNN-1.avs` / `sharp\vNNN.avs`
+  were hand-tuned (e.g. v9 = 300, plus USM 300 in `sharp\v9.avs`), so re-generating overwrites the
+  tuning unless the templates use `$$$sad$$$` and `entries.txt` carries the values.
 
 ## Running
 
@@ -130,9 +148,11 @@ overwrite tuning.
 
 ## Gotchas
 
-- `render-step.bat` derives the MP4Box temp dir by replacing the NAS drive letter with `e:\` and
-  `video\` with `video\tmp\`. Some copies replace `m:\` while 1977-1979 passes `n:\`, so the temp dir
-  ends up on the NAS instead of local `e:\` (works, just slower).
+- All drive letters except `c:` are NAS shares (`e:` `f:` `m:` = `\\seiki15`, `n:` = `\\seiki5`).
+  `render-step.bat` derives the MP4Box temp dir by replacing the output drive letter with `e:\` and
+  `video\` with `video\tmp\`. Some copies replace `m:\` while 1977-1979 passes `n:\`, so the
+  replacement does nothing and the temp dir stays on `n:` (works either way).
+- Silent audio track: colour-stage `render-step.bat` must write AAC (`.m4a`), not AC3 (user's rule).
 - Because every stage imports the batch master, an uncommented clip block with heavy deflicker chains is
   re-built each time a color/sharp script loads (slow open, same output).
 - Media (`*.mov`, `*.mp4`, `*.avi`, `*.lwi`, `*.tiff`), `*.exe` and `*.bak` are git-ignored. Tracked:
@@ -151,9 +171,28 @@ overwrite tuning.
   `cmp.avs` (film root) aligns the two scans frame by frame.
 - Clips v1…v411 in batches `001-032` … `353-384`, `385-411` (last batch, renamed from `385-416`).
   No delogo stage.
-- Colour stage = tone curve: `ex_pfx` sets P0=0.1, P1=0.9, G0=1/X, G1=Y; luma below P0 gets `V^G0`
-  (shadow lift), above P1 `V^G1`, linear in between, then `autolevels(filterRadius=9)` (temporally
-  smoothed levels). X and Y (1.1–1.9) are the per-clip knobs.
+- Colour stage = tone curve: per-frame `extractY.autoLevels(filterRadius=0)` stretches the 0.3 %/99.7 %
+  points to 16..235, then `ex_pfx` sets P0=0.1, P1=0.9, G0=1/X, G1=Y; luma below P0 gets `V^G0`
+  (shadow lift), above P1 `V^G1`, linear in between (normalised with 219 = 235−16; 001-256 still had 220,
+  001-032 fixed), then `autolevels(filterRadius=9)`. X and Y (1.1–1.9) are the per-clip knobs. The second
+  `autolevels` is a no-op after the per-frame one (the curve keeps 16 and 235); it only acts where the
+  first is missing (the colour clips of 129-258) or has smaller `ignore_` values (097-128 v107–v110).
+  AutoLevels (0.12 Beta03, `plugins64`) is 8-bit only, ignores frame props and drops them from its output.
+  Colour output is Y 16..235, U = V = 128 (matrix irrelevant, range matters). 001-032 so far: each colour
+  block ends with `propSet` `_Matrix`/`_Primaries`/`_Transfer` = 1 (BT.709), `_ColorRange` = 1 (limited)
+  — not `propCopy` from the source, which is tagged full range — and `color\render-step.bat` encodes x265
+  `--lossless --bframes 0 --range limited --colormatrix bt709 --colorprim bt709 --transfer bt709` (about 4× crf 12,
+  ~0.57 MB/frame). With B-frames MP4Box writes an edit list and LSMASH (r1194) falls back to 25 fps — all
+  older stage mp4s read as 25 fps (harmless: combined forces `assumeFPS(18)`); `--bframes 0` makes them
+  read as 18/1 (lossless output is even ~2 % smaller).
+- Deshake matrix (001-032 so far, user's choice): to RGB with `ConvertToRGB32FromProps` (s8_functions;
+  frame-0 `_Matrix`/`_ColorRange` of the scan = 601 full, Assert if missing), back with `PC.709`, so the
+  deshake output is a 601 → 709 conversion. Frame props must survive the batch master: donor frames run
+  through AutoLevels get them back with `propCopy` from their source (v1). thSAD stays hard-coded 900 in
+  `template-1.avs` (`entries.txt` = clip names only); after regenerating, set `v9-1.avs` back to 300 by hand.
+  The deshake `render-step.bat` (001-032 so far) encodes x265 `--lossless --bframes 0 --range full --colormatrix bt709`
+  (about 5× the crf-12 size). Without the flags x265 ignores the y4m `XCOLORRANGE=FULL`, so the `vNNNf.mp4`
+  say tv / matrix unknown and LSMASH hands the next stage `_ColorRange=1`, `_Matrix=2`.
 - `DeflickIncrementalInc.avs` — experimental `deFlickOverlappedIncMC`: motion-compensates the reference
   frame onto the target (MVTools `MCompensate`) before deflickering. Not imported anywhere yet.
 - `385-411/11214 Bakhtin 02 S8.720p_15.mov.avs` (2019 render script, part 15) and `cmp.avs` are
