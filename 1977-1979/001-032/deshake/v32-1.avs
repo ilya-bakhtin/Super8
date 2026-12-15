@@ -10,7 +10,7 @@ LoadVirtualdubPlugin("C:\Program Files\VirtualDub\plugins64\Deshaker_64.vdf", "D
 
 #v32 = LSMASHVideoSource(dst_dir + "v32m.mp4")
 
-v32 = v32.convertToRGB32(interlaced=false, matrix="PC.709")
+v32 = v32.ConvertToRGB32FromProps(interlaced=false)
 
 v32 = v32 + v32.loop(30, 0, 0).trim(0, 29)
 

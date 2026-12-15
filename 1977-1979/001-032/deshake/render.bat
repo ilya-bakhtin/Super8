@@ -1,6 +1,6 @@
-rem "C:\Program Files\VirtualDub\vdub64.exe" /s c:\Users\ilx\wrk\video\Super8\1977-1979\001-032\deshake\v1.vdscript
+"C:\Program Files\VirtualDub\vdub64.exe" /s c:\Users\ilx\wrk\video\Super8\1977-1979\001-032\deshake\v1.vdscript
 
-rem "C:\Program Files\VirtualDub\vdub64.exe" /s c:\Users\ilx\wrk\video\Super8\1977-1979\001-032\deshake\v2.vdscript
+"C:\Program Files\VirtualDub\vdub64.exe" /s c:\Users\ilx\wrk\video\Super8\1977-1979\001-032\deshake\v2.vdscript
 
 "C:\Program Files\VirtualDub\vdub64.exe" /s c:\Users\ilx\wrk\video\Super8\1977-1979\001-032\deshake\v3.vdscript
 

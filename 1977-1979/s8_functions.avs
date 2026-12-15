@@ -466,3 +466,60 @@ function deScratchBlock(clip c, clip "in_mask", clip "in_block", int "x", int "w
 #    return c.interleave(cds)
     return cds
 }
+
+# deblockJpeg - removes the JPEG block structure of the 2K MJPEG scans with SmoothD2
+# (needs our own SmoothD2.dll build >= b10c964: AviSynth+ interface, Y8/YV24, Qtype 3).
+#
+# The scanner's lossy stage coded luma in 8x8 blocks and chroma at half resolution (4:2:0, one sample per
+# pixel pair 0-1, 2-3, ... in both directions) in 8x8 blocks, i.e. 16x16 in the 4:4:4 file. The grid starts
+# at (0,0), so apply it to the uncropped scan (full = last), before any crop, resize or rotation.
+# Do not apply it to the 720p scan (v0): it has no block grid.
+#
+# Each plane is deblocked separately as Y8. Chroma is halved by averaging the pixel pairs exactly (the
+# 8x8 blocks line up again), deblocked there and resized back with `upsize`.
+#
+#   quant   luma strength (SmoothD2 quant)                                    default 10
+#   quantc  chroma strength, 0 = chroma untouched                              default 6
+#   qtype   SmoothD2 Qtype; 3 = mpeg inter (the plugin's default 1 hardly deblocks)   default 3
+#   upsize  resizer for the chroma back to full size                          default "Spline36Resize"
+#           (round trip of the scanner's chroma: Bicubic b=0 c=0.5, Blackman, Spline16/36/64, Lanczos3 all equal)
+#
+# Input Y8 (luma only, returns Y8) or YV24. Frame properties are kept.
+# Tested 2026-12-14 on v165 (colour) and v391 (B&W), wrk\1977-1979-0\tests\2026-12-14-smoothd2.
+function deblockJpeg(clip c, int "quant", int "quantc", int "qtype", string "upsize")
+{
+    quant  = Default(quant, 10)
+    quantc = Default(quantc, 6)
+    qtype  = Default(qtype, 3)
+    upsize = Default(upsize, "Spline36Resize")
+    Assert(c.BitsPerComponent == 8 && (c.IsY || (c.Is444 && !c.IsRGB && !c.IsYUVA)), "deblockJpeg: input must be 8-bit Y8 or YV24")
+    Assert(c.width % 2 == 0 && c.height % 2 == 0, "deblockJpeg: width and height must be even")
+
+    y = c.ExtractY.SmoothD2(quant = quant, Qtype = qtype)
+    r = c.IsY ? y : \
+        quantc == 0 ? CombinePlanes(y, c, c, planes = "YUV", source_planes = "YUV", pixel_type = "YUV444P8") : \
+        CombinePlanes(y, c.ExtractU.deblockJpegChroma(quantc, qtype, upsize), c.ExtractV.deblockJpegChroma(quantc, qtype, upsize), \
+                      planes = "YUV", source_planes = "YYY", pixel_type = "YUV444P8")
+    return r.propCopy(c)   # ExtractY drops a frame property; give back exactly the input's
+}
+
+# one full-size chroma plane (Y8): exact pair average to half size, deblock, back to full size
+function deblockJpegChroma(clip p, int quantc, int qtype, string upsize)
+{
+    h = p.Expr("x x[1,0] + x[0,1] + x[1,1] + 4 /").SeparateColumns(2).SelectEvery(2, 0).SeparateRows(2).SelectEvery(2, 0)
+    return Apply(upsize, h.SmoothD2(quant = quantc, Qtype = qtype), p.width, p.height)
+}
+
+# ConvertToRGB32 with the clip's own matrix and range. Like ConvertToRGB32() without a matrix it takes
+# _Matrix/_ColorRange from the frame properties of frame 0 (one matrix for the whole clip), but stops
+# with an error instead of silently assuming Rec601 limited when they are missing: old plugins
+# (AutoLevels, Deflicker before 2026-12-14) drop the properties. The 1977-1979 scans (2K and 720p) are
+# BT.601 full range (_Matrix=5, _ColorRange=0), i.e. "601:f".
+# RGB frames carry _Matrix=0, so the way back to YUV needs an explicit matrix.
+function ConvertToRGB32FromProps(clip c, bool "interlaced")
+{
+    Assert(c.propGetType("_Matrix") == 1 && c.propGetType("_ColorRange") == 1, \
+           "ConvertToRGB32FromProps: frame 0 has no _Matrix/_ColorRange frame property")
+    Assert(c.propGetInt("_Matrix") != 2, "ConvertToRGB32FromProps: _Matrix of frame 0 is 2 (unspecified)")
+    return c.ConvertToRGB32(interlaced = Default(interlaced, false))
+}

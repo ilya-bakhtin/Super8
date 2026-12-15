@@ -21,6 +21,7 @@ last = v1
 assumefps(18)
 
 full = last
+full = full.deblockJpeg()
 
 crop(56, 94, -100, -98)
 
@@ -46,7 +47,6 @@ lo = left
 ro = right
 to = top
 bo = bot
-/*
 v1 = full.trim(0, 68)
 v1 = v1.crop(left + 30, top - 0, right + 30, bot - 0)
 #return v1.adjustSize.hist_levels
@@ -57,6 +57,7 @@ v0 = v0.crop(160, 4, -160, -4)
 v0 = v0.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 255, autolevel = false)
 v0 = v0.colorYUV(off_u = 4, off_v = -4)
 v0 = v0.spline64resize(v1.width, v1.height, -30, -60, v0.width + 70, v0.height + 20)
+v0 = v0.propCopy(v0o.trim(3, 23))  # AutoLevels drops the frame props (then ColorYUV marks limited): the scan's, 601 full
 v1 = v0 + v1
 #return v1.hist_levels
 
@@ -103,13 +104,12 @@ v8 = v8.crop(left + 30, top + 0, right + 30, bot + 0)
 v8 = v8.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
      v8.trim(3, 0)
 #return v8.hist_levels
-*/
 v9 = full.trim(366, 386)
 v9 = v9.crop(left + 30, top + 0, right + 30, bot + 0)
 v9 = v9.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
-     v9.trim(3, 0)
+     v9.trim(3, 19) +\
+     v9.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(20, 0)
 #return v9.hist_levels
-/*
 v10 = full.trim(387, 424)
 v10 = v10.crop(left + 30, top + 0, right + 30, bot + 0)
 v10 = v10.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
@@ -119,7 +119,8 @@ v10 = v10.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right
 v11 = full.trim(425, 454)
 v11 = v11.crop(left + 30, top + 0, right + 30, bot + 0)
 v11 = v11.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
-      v11.trim(3, 0)
+      v11.trim(3, 28) +\
+      v11.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(29, 0)
 #return v11.hist_levels
 
 v12 = full.trim(455, 475)
@@ -131,7 +132,8 @@ v12 = v12.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right
 v13 = full.trim(476, 615)
 v13 = v13.crop(left + 30, top + 0, right + 30, bot + 0)
 v13 = v13.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
-      v13.trim(3, 0)
+      v13.trim(3, 138) +\
+      v13.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(139, 0)
 #return v13.hist_levels
 
 v14 = full.trim(616, 668)
@@ -261,7 +263,6 @@ v32 = v32.crop(left + 30, top + 0, right + 30, bot + 0)
 v32 = v32.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v32.trim(3, 0)
 #return v32.hist_levels
-*/
 #global filter16 = true
 
 import("..\common.avs")
