@@ -3,7 +3,7 @@ import("..\..\s8_functions.avs")
 import("..\1977-1979.avs")
 v26 = LSMASHVideoSource(dst_dir + "v26rc.mp4")
 
-v26 = v26.Filter(th_SAD=900, th_SADC=900, dct=1, tr=3, RefineMotion=false, contrasharp=false, blksize=16, overlap=8,\
+v26 = v26.Filter(th_SAD=400, th_SADC=400, dct=1, tr=3, RefineMotion=false, contrasharp=false, blksize=16, overlap=8,\
                                truemotion=false, sigma_y=0, sigma_c=0, fft_sharp=0)
 
 v26 = v26.convertToYV12(interlaced=false)

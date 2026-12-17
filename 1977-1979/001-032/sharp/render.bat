@@ -1,5 +1,5 @@
-rem call render-step.bat %1 v1
-rem call render-step.bat %1 v2
+call render-step.bat %1 v1
+call render-step.bat %1 v2
 call render-step.bat %1 v3
 call render-step.bat %1 v4
 call render-step.bat %1 v5
