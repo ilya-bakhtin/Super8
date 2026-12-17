@@ -7,17 +7,19 @@ SetFilterMTMode("MaskUpdate", MT_SERIALIZED)
 import("..\s8_functions.avs")
 import("..\deflick_overlapped.avs")
 
+#global s8_preview = "v1"    # preview with this master opened by itself: build only this clip ("all" = every clip; s8_want)
+
 v0 = LSMASHVideoSource("E:\media\video\Super8\Sources\1977-1979\11214 Bakhtin 02 S8.720p.mov")
 v0 = v0.assumefps(18)
 #return v0
 
-v1 = LSMASHVideoSource("E:\media\video\Super8\Sources\1977-1979\1 cast.Res2K43.Aspect43In43.Speed18Fps.mov")
-v1 = v1.assumefps(18)
-v2 = LSMASHVideoSource("E:\media\video\Super8\Sources\1977-1979\2 cast.Res2K43.Aspect43In43.Speed18Fps.mov")
-v2 = v2.assumefps(18)
-v1 = v1.trim(0, v1.frameCount - 2) + v2.trim(108, 0)
+scan1 = LSMASHVideoSource("E:\media\video\Super8\Sources\1977-1979\1 cast.Res2K43.Aspect43In43.Speed18Fps.mov")
+scan1 = scan1.assumefps(18)
+scan2 = LSMASHVideoSource("E:\media\video\Super8\Sources\1977-1979\2 cast.Res2K43.Aspect43In43.Speed18Fps.mov")
+scan2 = scan2.assumefps(18)
+scan1 = scan1.trim(0, scan1.frameCount - 2) + scan2.trim(108, 0)
 
-last = v1
+last = scan1
 assumefps(18)
 
 full = last
@@ -47,6 +49,7 @@ lo = left
 ro = right
 to = top
 bo = bot
+if (s8_want("v1")) {
 v1 = full.trim(0, 68)
 v1 = v1.crop(left + 30, top - 0, right + 30, bot - 0)
 #return v1.adjustSize.hist_levels
@@ -60,25 +63,33 @@ v0 = v0.spline64resize(v1.width, v1.height, -30, -60, v0.width + 70, v0.height +
 v0 = v0.propCopy(v0o.trim(3, 23))  # AutoLevels drops the frame props (then ColorYUV marks limited): the scan's, 601 full
 v1 = v0 + v1
 #return v1.hist_levels
+}
 
+if (s8_want("v2")) {
 v2 = full.trim(69, 138)
 v2 = v2.crop(left + 30, top - 0, right + 30, bot - 0)
 v2 = v2.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
      v2.trim(3, 0)
 #return v2.hist_levels
+}
 
+if (s8_want("v3")) {
 v3 = full.trim(139, 173)
 v3 = v3.crop(left + 30, top - 0, right + 30, bot - 0)
 v3 = v3.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
      v3.trim(3, 0)
 #return v3.hist_levels
+}
 
+if (s8_want("v4")) {
 v4 = full.trim(174, 212)
 v4 = v4.crop(left + 30, top - 0, right + 30, bot - 0)
 v4 = v4.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
      v4.trim(3, 0)
 #return v4.hist_levels
+}
 
+if (s8_want("v5")) {
 v5 = full.trim(213, 236)
 v5 = v5.crop(left + 30, top + 0, right + 30, bot + 0)
 v5 = v5.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
@@ -86,95 +97,125 @@ v5 = v5.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2l
      v5.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(10, 10) +\
      v5.trim(11, 0)
 #return v5.hist_levels
+}
 
+if (s8_want("v6")) {
 v6 = full.trim(237, 299)
 v6 = v6.crop(left + 30, top + 0, right + 30, bot + 0)
 v6 = v6.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
      v6.trim(3, 0)
 #return v6.hist_levels
+}
 
+if (s8_want("v7")) {
 v7 = full.trim(300, 319)
 v7 = v7.crop(left + 30, top + 0, right + 30, bot + 0)
 v7 = v7.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
      v7.trim(3, 0)
 #return v7.hist_levels
+}
 
+if (s8_want("v8")) {
 v8 = full.trim(320, 365)
 v8 = v8.crop(left + 30, top + 0, right + 30, bot + 0)
 v8 = v8.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
      v8.trim(3, 0)
 #return v8.hist_levels
+}
+if (s8_want("v9")) {
 v9 = full.trim(366, 386)
 v9 = v9.crop(left + 30, top + 0, right + 30, bot + 0)
 v9 = v9.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
      v9.trim(3, 19) +\
      v9.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(20, 0)
 #return v9.hist_levels
+}
+if (s8_want("v10")) {
 v10 = full.trim(387, 424)
 v10 = v10.crop(left + 30, top + 0, right + 30, bot + 0)
 v10 = v10.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v10.trim(3, 0)
 #return v10.hist_levels
+}
 
+if (s8_want("v11")) {
 v11 = full.trim(425, 454)
 v11 = v11.crop(left + 30, top + 0, right + 30, bot + 0)
 v11 = v11.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v11.trim(3, 28) +\
       v11.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(29, 0)
 #return v11.hist_levels
+}
 
+if (s8_want("v12")) {
 v12 = full.trim(455, 475)
 v12 = v12.crop(left + 30, top + 0, right + 30, bot + 0)
 v12 = v12.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v12.trim(3, 0)
 #return v12.hist_levels
+}
 
+if (s8_want("v13")) {
 v13 = full.trim(476, 615)
 v13 = v13.crop(left + 30, top + 0, right + 30, bot + 0)
 v13 = v13.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v13.trim(3, 138) +\
       v13.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(139, 0)
 #return v13.hist_levels
+}
 
+if (s8_want("v14")) {
 v14 = full.trim(616, 668)
 v14 = v14.crop(left + 30, top + 0, right + 30, bot + 0)
 v14 = v14.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v14.trim(3, 51) +\
       v14.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(52, 0)
 #return v14.hist_levels
+}
 
+if (s8_want("v15")) {
 v15 = full.trim(669, 968)
 v15 = v15.crop(left + 30, top - 0, right + 30, bot - 0)
 v15 = v15.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v15.trim(3, 298) +\
       v15.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(299, 0)
 #return v15.hist_levels
+}
 
+if (s8_want("v16")) {
 v16 = full.trim(969, 983)
 v16 = v16.crop(left + 30, top + 0, right + 30, bot + 0)
 v16 = v16.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v16.trim(3, 0)
 #return v16.hist_levels
+}
 
+if (s8_want("v17")) {
 v17 = full.trim(984, 1226)
 v17 = v17.crop(left + 30, top + 0, right + 30, bot + 0)
 v17 = v17.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v17.trim(3, 241) +\
       v17.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(242, 0)
 #return v17.hist_levels
+}
 
+if (s8_want("v18")) {
 v18 = full.trim(1227, 1334)
 v18 = v18.crop(left + 30, top + 0, right + 30, bot + 0)
 v18 = v18.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v18.trim(3, 0)
 #return v18.hist_levels
+}
 
+if (s8_want("v19")) {
 v19 = full.trim(1335, 1376)
 v19 = v19.crop(left + 30, top + 0, right + 30, bot + 0)
 v19 = v19.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v19.trim(3, 0)
 #return v19.hist_levels
+}
 
+if (s8_want("v20")) {
 v20 = full.trim(1377, 1463)
 v20 = v20.crop(left + 30, top + 0, right + 30, bot + 0).trim(0, 23) +\
       v20.crop(left + 30, top - 20, right + 30, bot - 20).trim(24, 24) +\
@@ -185,84 +226,109 @@ v20 = v20.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right
       v20.trim(25, 85) +\
       v20.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(86, 0)
 #return v20.hist_levels
+}
 
+if (s8_want("v21")) {
 v21 = full.trim(1465, 1677)
 v21 = v21.crop(left + 30, top + 0, right + 30, bot + 0)
 v21 = v21.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v21.trim(3, 0)
 #return v21.hist_levels
+}
 
+if (s8_want("v22")) {
 v22 = full.trim(1678, 1789)
 v22 = v22.crop(left + 30, top + 0, right + 30, bot + 0)
 v22 = v22.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v22.trim(3, 110) +\
       v22.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(111, 0)
 #return v22.hist_levels
+}
 
+if (s8_want("v23")) {
 v23 = full.trim(1791, 1935)
 v23 = v23.crop(left + 30, top + 0, right + 30, bot + 0)
 v23 = v23.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v23.trim(3, 143) +\
       v23.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(144, 0)
 #return v23.hist_levels
+}
 
+if (s8_want("v24")) {
 v24 = full.trim(1936, 2010)
 v24 = v24.crop(left + 30, top + 0, right + 30, bot + 0)
 v24 = v24.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v24.trim(3, 0)
 #return v24.hist_levels
+}
 
+if (s8_want("v25")) {
 v25 = full.trim(2011, 2089)
 v25 = v25.crop(left + 30, top + 0, right + 30, bot + 0)
 v25 = v25.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v25.trim(3, 77) +\
       v25.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(78, 0)
 #return v25.hist_levels
+}
 
+if (s8_want("v26")) {
 v26 = full.trim(2090, 2132)
 v26 = v26.crop(left + 30, top + 0, right + 30, bot + 0)
 v26 = v26.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v26.trim(3, 0)
 #return v26.hist_levels
+}
 
+if (s8_want("v27")) {
 v27 = full.trim(2133, 2156)
 v27 = v27.crop(left + 30, top + 0, right + 30, bot + 0)
 v27 = v27.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v27.trim(3, 0)
 #return v27.hist_levels
+}
 
+if (s8_want("v28")) {
 v28 = full.trim(2157, 2222)
 v28 = v28.crop(left + 30, top + 0, right + 30, bot + 0)
 v28 = v28.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v28.trim(3, 0)
 #return v28.hist_levels
+}
 
+if (s8_want("v29")) {
 v29 = full.trim(2223, 2275)
 v29 = v29.crop(left + 30, top + 0, right + 30, bot + 0)
 v29 = v29.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v29.trim(3, 0)
 #return v29.hist_levels
+}
 
+if (s8_want("v30")) {
 v30 = full.trim(2276, 2294)
 v30 = v30.crop(left + 30, top + 0, right + 30, bot + 0)
 v30 = v30.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v30.trim(3, 17) +\
       v30.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(18, 0)
 #return v30.hist_levels
+}
 
+if (s8_want("v31")) {
 v31 = full.trim(2295, 2311)
 v31 = v31.crop(left + 30, top + 0, right + 30, bot + 0)
 v31 = v31.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v31.trim(3, 15) +\
       v31.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(16, 0)
 #return v31.hist_levels
+}
 
 # 1678, 1790, 1936, 2011, 2090, 2133, 2157, 2223, 2276, 2295, 2312, 2368, 2430, 2478, 2483, 2540, 2607, 2635, 2703, 2748, #40
+if (s8_want("v32")) {
 v32 = full.trim(2312, 2367)
 v32 = v32.crop(left + 30, top + 0, right + 30, bot + 0)
 v32 = v32.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v32.trim(3, 0)
 #return v32.hist_levels
+}
 #global filter16 = true
 
 import("..\common.avs")

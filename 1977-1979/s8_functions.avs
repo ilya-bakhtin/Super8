@@ -1,5 +1,15 @@
 global filter16 = true
 
+# The batch master wraps each clip block in  if (s8_want("vNNN")) { ... }: building the deflicker chains of all clips takes
+# ~2 min and ~5 GB per import (001-032). A stage script that needs a clip sets  global s8_clip = "vNNN"  before it imports
+# the master: only that block is built ("" = none). Without s8_clip no block is built (colour scripts: they read an mp4),
+# unless the master sets  global s8_preview = "vNNN"  (or "all") to preview with the master opened by itself; stage
+# scripts that set s8_clip ignore s8_preview. Both must be global: a function does not see a script's local variables.
+function s8_want(string name)
+{
+    return VarExist("s8_clip") ? s8_clip == name : (VarExist("s8_preview") ? (s8_preview == name || s8_preview == "all") : false)
+}
+
 function hist_levels(clip c)
 {
     hist = c.histogram("levels", keepsource = false)

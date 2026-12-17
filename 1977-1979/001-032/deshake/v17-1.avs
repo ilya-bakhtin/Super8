@@ -3,6 +3,7 @@ SetFilterMTMode("Deshaker", MT_SERIALIZED)
 import("..\..\s8_functions.avs")
 import("..\..\spots.avs")
 import("..\..\common.avs")
+global s8_clip = "v17"    # build only the block of this clip in the batch master (s8_want, s8_functions.avs)
 import("..\1977-1979.avs")
 
 source_dir = "c:\\Users\\ilx\\wrk\\video\\Super8\\1977-1979\\001-032\\deshake\\"

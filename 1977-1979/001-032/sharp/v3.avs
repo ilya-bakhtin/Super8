@@ -1,5 +1,6 @@
 import("..\..\common.avs")
 import("..\..\s8_functions.avs")
+global s8_clip = ""    # reads vNNNrc.mp4: no clip block of the batch master needed (s8_want, s8_functions.avs)
 import("..\1977-1979.avs")
 v3 = LSMASHVideoSource(dst_dir + "v3rc.mp4")
 
