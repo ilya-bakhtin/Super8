@@ -533,3 +533,32 @@ function ConvertToRGB32FromProps(clip c, bool "interlaced")
     Assert(c.propGetInt("_Matrix") != 2, "ConvertToRGB32FromProps: _Matrix of frame 0 is 2 (unspecified)")
     return c.ConvertToRGB32(interlaced = Default(interlaced, false))
 }
+
+# Exact replica of UnsharpMask from warpsharp.dll (plugins64, 2011 x64 build of the WarpSharp package) in AviSynth+ Expr,
+# for any 8-bit planar YUV clip: the plugin takes only YV12 / YUY2, and YV24 crashes the process without an error message.
+# blur = (2*radius+1)^2 box mean, truncated, frame edges repeated; where |x - blur| > threshold:
+# x + floor((x - blur) * strength / 128), clipped to 0..255. Luma only, chroma passes through (as in the plugin).
+# Bit-identical to the plugin (2026-12-17, YV12, strength/radius/threshold 500/5/1, 64/3/8, 128/1/0), on YV24 the same
+# luma as convertToYV12().UnsharpMask(); defaults as in the plugin.
+function UnsharpMaskExpr(clip c, int "strength", int "radius", int "threshold")
+{
+    strength  = Default(strength, 64)
+    radius    = Default(radius, 3)
+    threshold = Default(threshold, 8)
+    Assert(c.IsPlanar() && c.IsYUV() && c.BitsPerComponent() == 8, "UnsharpMaskExpr: 8-bit planar YUV only")
+    Assert(radius >= 1 && radius <= 7, "UnsharpMaskExpr: radius 1..7 (the box sums are kept in 16 bit)")
+    n = 2 * radius + 1
+    h = ""
+    v = ""
+    for (i = -radius, radius) {
+        h = h + "x[" + String(i) + ",0] " + (i > -radius ? "+ " : "")
+        v = v + "x[0," + String(i) + "] " + (i > -radius ? "+ " : "")
+    }
+    y  = c.ExtractY()
+    hs = y.Expr(h, format="Y16", scale_inputs="none")      # horizontal sums (at most n * 255)
+    bs = hs.Expr(v, scale_inputs="none")                    # box sums (at most n * n * 255)
+    e  = "y " + String(n * n) + " / floor B^ x B - D@ abs " + String(threshold) + " > x D " + String(strength) +\
+         " * 128 / floor + x ? 0 max 255 min"
+    ys = Expr(y, bs, e, format="Y8", scale_inputs="none")
+    return CombinePlanes(ys, c, c, planes="YUV", source_planes="YUV", sample_clip=c)
+}

@@ -19,6 +19,7 @@ Two generations of workflow exist:
   common.avs              global source_dir / destination_dir / dst_dir (NAS working folder)
   s8_functions.avs        shared function library (Filter, AdjustColor, adjustSize, adjustBorders, deScratchBlock, …)
   deflick_overlapped.avs  tiled local deflicker + Fwd/Bck/Inc propagation wrappers
+  spots.avs               (1977-1979 only) dust / scratch removal used by deshake pass 2
   prepare_avs.exe         per-clip script generator (see below)
   mask*.png               optional scratch masks for deScratchMask*
   NNN-MMM/                one batch of ≤32 clips (001-032, 033-064, …)
@@ -37,7 +38,8 @@ The shared scripts (`s8_functions.avs`, `deflick_overlapped.avs`, `common.avs`, 
 ## Data flow and file naming
 
 Every stage is a separate render: an `.avs` is piped by ffmpeg (yuv4mpegpipe) into x265 `--crf 12
---preset slow --tune grain`, muxed by MP4Box into an mp4 on the NAS working folder (`dst_dir` from
+--preset slow --tune grain` (1977-1979 001-032: lossless 4:4:4 in deshake, colour and sharp; see 1977-1979 below),
+muxed by MP4Box into an mp4 on the NAS working folder (`dst_dir` from
 `common.avs`, `\\seiki5\n\Media\video\Super8\wrk\<film>\`; the `.bat` files address it as a drive letter,
 `n:\` for 1977-1979, `m:\` for older films). The next stage reads that mp4 with `LSMASHVideoSource`.
 
@@ -47,12 +49,16 @@ sources (E:\media\video\Super8\Sources\<film>\*.mov)
   ├─ delogo/vNNN.avs     corner-defect inpaint (+ rotate / deScratch)    → vNNNm.mp4   (optional stage)
   ├─ deshake/ pass 1     VirtualDub /s vNNN.vdscript (Deshaker pass 1)   → deshake/vNNN.log
   │           pass 2     vNNN-1.avs: Deshaker pass 2 + SMDegrain         → vNNNf.mp4
+  │                      1977-1979 001-032, two renders:
+  │                      vNNN-1.avs: descratch + Deshaker pass 2         → vNNNd.mp4 (lossless, no audio)
+  │                      vNNN-2.avs: spot removal + SMDegrain            → vNNNf.mp4
   ├─ color/vNNNr.avs     levels / tone curve / colour, resize to 1080h  → vNNNrc.mp4
   ├─ sharp/vNNN.avs      SMDegrain + UnsharpMask + adjustBorders         → vNNNr.mp4
   └─ combined/<film>.avs all vNNNr.mp4, RIFE 18→60 fps, concatenated     → final mp4 (x265 crf 21, 60 fps)
 ```
 
-Suffixes: `m` = delogo output, `f` = deshaked, `rc` = colour-corrected, `r` = final per-clip.
+Suffixes: `m` = delogo output, `d` = deshaked before spot removal (001-032), `f` = deshaked, `rc` = colour-corrected,
+`r` = final per-clip.
 
 ## Stage details
 
@@ -65,6 +71,14 @@ Suffixes: `m` = delogo output, `f` = deshaked, `rc` = colour-corrected, `r` = fi
   for the delogo/deshake stages to see `vNNN`. Working convention: all clip blocks are wrapped in
   `/* … */` except the one(s) being worked on; `#return vNNN.histogram…` lines are previews.
   The bottom `/* … */` section holds the colour-stage blocks (one per clip, ending in `#adjustframerate`).
+  1977-1979 001-032 (all 32 blocks uncommented): each block is wrapped in `if (s8_want("vNNN")) { … }`
+  (`s8_functions.avs`). A stage script sets `global s8_clip = "vNNN"` (deshake pass 1 and part 1) or `""`
+  (sharp) before it imports the master, and only that block is built: the master loads in ~3 s, not
+  ~2 min / ~5 GB. Without `s8_clip` no block is built (colour scripts: their `split-avs` output starts with
+  the `import` and reads `vNNNf.mp4`), unless the master sets `global s8_preview = "vNNN"` (or `"all"`; a
+  commented line sits below its imports) to preview with the master opened by itself. `s8_clip` wins over
+  `s8_preview`. The two scan files at the top are `scan1` / `scan2` (were `v1` / `v2`), so a clip whose block
+  is not built is undefined (error) instead of silently meaning a scan file.
 - **delogo** — despite the name, not a logo: it removes a defect that sits at a fixed position in the
   frame, before stabilization starts moving it around. `PrepareMask` builds a mask from the **dark**
   pixels in the top-left `mask_w × mask_h` corner (in 1983 footage this is a dark notch hanging off the
@@ -76,17 +90,32 @@ Suffixes: `m` = delogo output, `f` = deshaked, `rc` = colour-corrected, `r` = fi
   per-frame dx, dy, rotation, zoom). `vNNN-1.avs` loads `Deshaker_64.vdf` via `LoadVirtualdubPlugin`
   (MT_SERIALIZED), appends 30 padding frames and trims 30 at the start to compensate Deshaker's 30-frame
   look-ahead, then runs `Filter(...)` (SMDegrain, tr=3). Deshaker config strings are inline (`19|1|…`
-  pass 1, `19|2|…` pass 2).
+  pass 1, `19|2|…` pass 2). 1977-1979 001-032 so far: pass 2 also removes dust and scratches (see 1977-1979
+  below), so it reads the clip's pass-1 log twice (Deshaker and `deScratchFilm`). It is split in two:
+  `vNNN-1.avs` (descratch → `Prefetch(6)` → Deshaker → `vNNNd.mp4`; `render-1.bat` → `render-step.bat`) and
+  `vNNN-2.avs` (reads `vNNNd.mp4`, no master import: `spotRemoveMC` + `Filter` → `vNNNf.mp4`; `render-2.bat` →
+  `render-step-2.bat`). Reason: Deshaker is MT_SERIALIZED and pre-rolls 30 frames. Temporal filters after it
+  request frames out of order, and each request makes it re-run the pre-roll (the one-script version gave
+  no v32 frame in 100 min). Without a `Prefetch` before it, its upstream filters also run inside its lock.
 - **color** — `vNNNr.avs` = `import` of the batch script + that clip's colour block. Colour films use
   `AdjustColor` (ColorYUV offsets → GamMac auto white balance → optional R/B gradation curves / Expr →
   saturation). B&W films use a 3-segment luma tone curve in `Expr` (see 1977-1979 below). Then
   `autolevels`, `adjustSize` (gaussResize to 1080 high), `assumeFPS(18)`, blank audio.
 - **sharp** — `Filter` (SMDegrain again), YV12, `UnsharpMask(strength=500, radius=5, threshold=1)`
   (large-radius local contrast), `adjustBorders` (1080 high, right-padded to the common mod-16 width so
-  all clips can be concatenated).
+  all clips can be concatenated). `UnsharpMask` is warpsharp.dll (2011 x64 build of the WarpSharp package): it
+  takes only YV12 / YUY2 (YV24 crashes the process without an error message) and sharpens only the luma.
+  1977-1979 001-032 so far: stays YV24 and uses `UnsharpMaskExpr` (s8_functions), an exact Expr replica of the
+  plugin (blur = (2r+1)² box mean truncated, edges repeated; where |x − blur| > threshold: x + floor((x − blur) ·
+  strength / 128)): same luma as before, chroma at full size; props BT.709 tv; `sharp\render-step.bat` x265
+  `--lossless --bframes 0 --keyint 1` + the colour stage's tags, so `vNNNr.mp4` is lossless 4:4:4 (most likely
+  too much for the TV; the final film stays 4:2:0).
 - **combined** — loads every `vNNNr.mp4`, `FR()` = `FR_RIFE` (RIFE model 69, 18→60 fps, pads the tail
   so the 10/3 ratio divides cleanly); `FR_MVT` (FrameRateConverter) is the fallback for clips RIFE
-  handles badly. Clips are concatenated in batch groups (`v001_032 + …`). The script is often left in a
+  handles badly. Both end in YV12 (`FR_MVT` got a `ConvertToYV12()` for the YV24 sharp output: spliced clips
+  must share a format). `FR_RIFE`'s `ConvertToPlanarRGB()` reads `_Matrix` from the clip (tagged 709 from
+  001-032 on) and goes back with the default (601): no effect on B&W, set one matrix before the colour bundles.
+  Clips are concatenated in batch groups (`v001_032 + …`). The script is often left in a
   comparison state (`interleave` with an older transfer) — check the final `return`/`last` before
   rendering.
 
@@ -115,7 +144,8 @@ the fixes below. It produces byte-identical files otherwise.
   `template[-N].avs` / `.vdscript` / `.render` writes `vNNN[-N].avs`, `vNNN[-N].vdscript` and
   `render[-N].bat` (one block of `template[-N].render` per clip, or `call render-step.bat %1 vNNN`
   without a `.render`). Placeholders: `$$$clip$$$`, `$$$dir$$$` (`\\` in `.vdscript`), `$$$dir_ds$$$`,
-  `$$$sad$$$`, `$$$sadc$$$`. Entries come from `-e`, else redirected stdin (`< ..\entries.txt`); the
+  `$$$sad$$$`, `$$$sadc$$$`. In a `.render`, `$$$clip$$$` / `$$$clip_c$$$` are the generated script's full
+  path without extension and `$$$clip_name$$$` its file name (`vNNN-2.avs`); there is no bare clip name. Entries come from `-e`, else redirected stdin (`< ..\entries.txt`); the
   fixed build falls back to `..\entries.txt` when stdin is a console (the old one waits for input).
   An entry line is `vNNN [sad [sadc]]`; a missing sad is `1100`. Old build: a lone sad value is dropped
   (→ 1100) and double spaces give an empty value; fixed build: any whitespace, sadc defaults to sad.
@@ -129,19 +159,21 @@ the fixes below. It produces byte-identical files otherwise.
   mismatches, treats whitespace-only lines as blank and writes the final block.
 - Use `-o` to regenerate into a scratch folder and diff before overwriting: regeneration replaces all
   per-clip files and `render*.bat` (hand `rem`s, hand tuning).
-- The 1977-1979 templates hard-code thSAD 900, while the generated `vNNN-1.avs` / `sharp\vNNN.avs`
-  were hand-tuned (e.g. v9 = 300, plus USM 300 in `sharp\v9.avs`), so re-generating overwrites the
-  tuning unless the templates use `$$$sad$$$` and `entries.txt` carries the values.
+- The 1977-1979 templates hard-code thSAD (900; 400 in 001-032 with spot removal), while the generated
+  `vNNN-1.avs` (001-032: `vNNN-2.avs`) / `sharp\vNNN.avs` were hand-tuned (e.g. v9 = 300, plus USM 300 in
+  `sharp\v9.avs`), so re-generating overwrites the tuning unless the templates use `$$$sad$$$` and
+  `entries.txt` carries the values.
 
 ## Running
 
 - Pass 1 for a batch: `deshake\render.bat` (VirtualDub null pass per clip).
 - One clip through all later stages: `render_one_clip.bat <N>` from the batch folder (lines are
-  `rem`-ed in and out depending on which stages need re-rendering).
+  `rem`-ed in and out depending on which stages need re-rendering). 1977-1979 has it from 129-160 on.
 - One stage for the whole batch: `<stage>\render.bat <NAS dir>` (calls `render-step.bat` per clip).
+  Deshake pass 2: `deshake\render-1.bat <NAS dir>`; in 1977-1979 001-032 followed by `deshake\render-2.bat <NAS dir>`.
 - Final: `combined\render-step.bat <NAS dir> <film>`.
-- Toolchain: AviSynth+ (64-bit) with LSMASHSource, MVTools2/SMDegrain, fft3dfilter, masktools2,
-  DeScratch, GamMac, ExInpaint, FrameRateConverter, RIFE; VirtualDub2 + Deshaker 3.1;
+- Toolchain: AviSynth+ (64-bit) with LSMASHSource, MVTools2/SMDegrain (+ DePan, DePanEstimate), fft3dfilter,
+  masktools2, RgTools, DeScratch, GamMac, ExInpaint, FrameRateConverter, RIFE; VirtualDub2 + Deshaker 3.1;
   `C:\Users\ilx\wrk\ffmpeg\ffmpeg.exe`, `C:\Users\ilx\wrk\x265\x265.exe`, `C:\Program Files\GPAC\mp4box.exe`.
   These are Windows-only; nothing here can be rendered from a POSIX shell, but scripts can be read and
   edited anywhere.
@@ -152,9 +184,23 @@ the fixes below. It produces byte-identical files otherwise.
   `render-step.bat` derives the MP4Box temp dir by replacing the output drive letter with `e:\` and
   `video\` with `video\tmp\`. Some copies replace `m:\` while 1977-1979 passes `n:\`, so the
   replacement does nothing and the temp dir stays on `n:` (works either way).
-- Silent audio track: colour-stage `render-step.bat` must write AAC (`.m4a`), not AC3 (user's rule).
+- Silent audio track: the stage mp4s carry a silent audio track because the user's TV shows an annoying banner
+  whenever it opens a video-only mp4. `render-step.bat` gets it with a second ffmpeg pass that opens the script
+  again for its blank audio. The older copies write AC3 (`-acodec ac3`, `.ac3`); it must be AAC (`.m4a`, as in
+  1977-1979 001-032; user's rule). Exception: `vNNNd.mp4` (001-032, part 1 of the split pass 2) has no track.
 - Because every stage imports the batch master, an uncommented clip block with heavy deflicker chains is
-  re-built each time a color/sharp script loads (slow open, same output).
+  re-built each time a color/sharp script loads (slow open, same output; 001-032 with all 32 blocks:
+  ~2 min and ~5 GB per load, avoided by the `s8_want` guard, see Batch master).
+- Git Bash `sed -i` reads CRLF files in text mode: a `\r` in the pattern never matches and the file is
+  written back with LF. Edit CRLF scripts with Python (`newline=''`) or re-add the CRs afterwards. `grep`
+  is no CR detector either (`grep -c $'\r$'` gives wrong counts): count `\r\n` with Python. Git stores LF
+  (`core.autocrlf=true`, `git ls-files --eol`: `i/lf w/crlf`).
+- Keyframes in the lossless intermediates: x265's default keyint is 250, so a clip (`--bframes 0`) has one
+  keyframe per 250 frames, and LSMASH decodes again from the last keyframe on every backward request. The
+  colour chain (`autolevels(filterRadius=9)` + `Prefetch`) makes many: in the 001-032 bundle run the colour
+  stage averaged 2.9 s/frame and v15 slowed from 2.6 to 7.7 s/frame towards frame 200. `--keyint 1`
+  (all-intra) costs +1.5 % size, encodes faster and made the colour chain ~9× faster on v15
+  (`tests\2026-12-17-keyint`). The 001-032 sharp render-step uses it; deshake and colour still use the default.
 - Media (`*.mov`, `*.mp4`, `*.avi`, `*.lwi`, `*.tiff`), `*.exe` and `*.bak` are git-ignored. Tracked:
   `.avs`, `.bat`, generated `.vdscript`/`.render`, Deshaker `.log` files, `entries.txt`, mask `.png`.
   Commits are named after film/batch, e.g. `1977-1979/353-384`.
@@ -188,11 +234,30 @@ the fixes below. It produces byte-identical files otherwise.
 - Deshake matrix (001-032 so far, user's choice): to RGB with `ConvertToRGB32FromProps` (s8_functions;
   frame-0 `_Matrix`/`_ColorRange` of the scan = 601 full, Assert if missing), back with `PC.709`, so the
   deshake output is a 601 → 709 conversion. Frame props must survive the batch master: donor frames run
-  through AutoLevels get them back with `propCopy` from their source (v1). thSAD stays hard-coded 900 in
-  `template-1.avs` (`entries.txt` = clip names only); after regenerating, set `v9-1.avs` back to 300 by hand.
-  The deshake `render-step.bat` (001-032 so far) encodes x265 `--lossless --bframes 0 --range full --colormatrix bt709`
-  (about 5× the crf-12 size). Without the flags x265 ignores the y4m `XCOLORRANGE=FULL`, so the `vNNNf.mp4`
-  say tv / matrix unknown and LSMASH hands the next stage `_ColorRange=1`, `_Matrix=2`.
+  through AutoLevels get them back with `propCopy` from their source (v1). thSAD is hard-coded in
+  `template-2.avs` and `sharp\template.avs` (`entries.txt` = clip names only); after regenerating, set
+  `v9-2.avs` back to 300 by hand and keep `sharp\v9.avs` (thSAD 300, USM 300).
+  The deshake `render-step.bat` and `render-step-2.bat` (001-032 so far) encode x265 `--lossless --bframes 0
+  --range full --colormatrix bt709` (about 5× the crf-12 size). Without the flags x265 ignores the y4m
+  `XCOLORRANGE=FULL`, so the mp4s say tv / matrix unknown and LSMASH hands the next stage `_ColorRange=1`,
+  `_Matrix=2`. Checked 2026-12-16 (v32): frame 0 of all 32 raw clips, v1's donor frame included, is
+  `_Matrix` 5 / `_ColorRange` 0 and stays so through the descratch. Part 1 ends with 1 / 0. `vNNNd.mp4` and
+  `vNNNf.mp4` are tagged pc / bt709 (primaries and transfer unspecified), and LSMASH reads both as 1 / 0 / 2 / 2.
+  SMDegrain ignores the props (`TV_range` defaults to `!IsRGB`).
+- Dust and scratch removal (001-032 so far, 2026-12-16; developed in `tests\2026-12-15-spots` on the NAS
+  working folder, `NOTES.md` there): `spots.avs` (film root). `deshake\template-1.avs` runs
+  `deScratchFilm(source_dir + "vNNN.log").deScratchMC()` on the raw clip before `ConvertToRGB32FromProps`.
+  `template-2.avs` runs `spotRemoveMC()` on the deshaked `vNNNd.mp4`, then `Filter` with thSAD 400 (was 900;
+  the old value was set high to fight dust). The sharp stage's SMDegrain is also 400. `deScratchFilm` removes long
+  scratches that stay on the film while the scene moves: film weave from the line pattern (DePanEstimate),
+  scene motion from the pass-1 log (DePan; a `skipped` log line = zero motion). Static shots give no
+  evidence and stay untouched. `deScratchMC` handles short scratches with a motion-compensated vote.
+  `spotRemoveMC` handles dust and hair. The pass-1 log must match the clip (lines = frames − 1). The
+  first and last frame of a clip get no spot removal. Cost, measured on the whole 001-032 bundle (2026-12-17,
+  laptop Ryzen 5 PRO 5650U, 2387 frames, `tests\2026-12-16-pipeline\bundle`): part 1 2.1 s/frame, part 2 4.9,
+  colour 2.9, sharp 2.3; all four stages 8.0 h (12.1 s/frame), at most ~6 GB RAM per render. The colour figure is
+  inflated by keyframe seeking (keyint test in `tests\2026-12-17-keyint`). The split pass 2 is frame-identical to the tested chain (v32;
+  `tests\2026-12-16-pipeline`, `NOTES.md` there).
 - `DeflickIncrementalInc.avs` — experimental `deFlickOverlappedIncMC`: motion-compensates the reference
   frame onto the target (MVTools `MCompensate`) before deflickering. Not imported anywhere yet.
 - `385-411/11214 Bakhtin 02 S8.720p_15.mov.avs` (2019 render script, part 15) and `cmp.avs` are

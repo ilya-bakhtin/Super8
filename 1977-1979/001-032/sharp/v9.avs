@@ -7,10 +7,10 @@ v9 = LSMASHVideoSource(dst_dir + "v9rc.mp4")
 v9 = v9.Filter(th_SAD=300, th_SADC=300, dct=1, tr=3, RefineMotion=false, contrasharp=false, blksize=16, overlap=8,\
                                truemotion=false, sigma_y=0, sigma_c=0, fft_sharp=0)
 
-v9 = v9.convertToYV12(interlaced=false)
-
-v9 = v9.UnsharpMask(strength=300, radius=5, threshold=1)
+# stays YV24 (was convertToYV12 for warpsharp's UnsharpMask): UnsharpMaskExpr gives the same luma, chroma at full size
+v9 = v9.UnsharpMaskExpr(strength=300, radius=5, threshold=1)
 v9 = v9.adjustBorders
+v9 = v9.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range
 
 va = BlankClip(v9, audio_rate = 48000, channels = 2).killVideo
 v9 = v9.audioDub(va)

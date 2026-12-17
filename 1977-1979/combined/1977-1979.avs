@@ -813,6 +813,7 @@ function FR_MVT(clip c, string "preset_p", string "output_p", int "blksize_p", i
     blksize_p = Default(blksize_p, 12)
     fps = Default(fps, 60)
     c = c.FrameRateConverter(Output=output_p, Preset=preset_p, NewNum=fps, NewDen=1, blksize=blksize_p)#, Dct=1, DctRe=1)#, stp=false)
+    c = c.ConvertToYV12()    # as FR_RIFE: the clips are spliced, and sharp output is YV24 (from 001-032 on)
     return c.assumeFPS(fps)
 }
 
