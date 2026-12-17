@@ -12,8 +12,5 @@ v24 = v24.UnsharpMaskExpr(strength=500, radius=5, threshold=1)
 v24 = v24.adjustBorders
 v24 = v24.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range
 
-va = BlankClip(v24, audio_rate = 48000, channels = 2).killVideo
-v24 = v24.audioDub(va)
-
 return v24.Prefetch
 

@@ -14,7 +14,6 @@ v28 = v28.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v28a = v28i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v28 = v28.adjustSize
 v28 = v28.assumeFPS(18)
-v28 = v28.add_blank_audio
 v28 = v28.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v28.prefetch
 #adjustframerate

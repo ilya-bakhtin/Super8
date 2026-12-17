@@ -50,7 +50,7 @@ sources (E:\media\video\Super8\Sources\<film>\*.mov)
   ├─ deshake/ pass 1     VirtualDub /s vNNN.vdscript (Deshaker pass 1)   → deshake/vNNN.log
   │           pass 2     vNNN-1.avs: Deshaker pass 2 + SMDegrain         → vNNNf.mp4
   │                      1977-1979 001-032, two renders:
-  │                      vNNN-1.avs: descratch + Deshaker pass 2         → vNNNd.mp4 (lossless, no audio)
+  │                      vNNN-1.avs: descratch + Deshaker pass 2         → vNNNd.mp4 (lossless)
   │                      vNNN-2.avs: spot removal + SMDegrain            → vNNNf.mp4
   ├─ color/vNNNr.avs     levels / tone curve / colour, resize to 1080h  → vNNNrc.mp4
   ├─ sharp/vNNN.avs      SMDegrain + UnsharpMask + adjustBorders         → vNNNr.mp4
@@ -100,7 +100,8 @@ Suffixes: `m` = delogo output, `d` = deshaked before spot removal (001-032), `f`
 - **color** — `vNNNr.avs` = `import` of the batch script + that clip's colour block. Colour films use
   `AdjustColor` (ColorYUV offsets → GamMac auto white balance → optional R/B gradation curves / Expr →
   saturation). B&W films use a 3-segment luma tone curve in `Expr` (see 1977-1979 below). Then
-  `autolevels`, `adjustSize` (gaussResize to 1080 high), `assumeFPS(18)`, blank audio.
+  `autolevels`, `adjustSize` (gaussResize to 1080 high), `assumeFPS(18)`, blank audio (001-032: none, see Silent
+  audio under Gotchas).
 - **sharp** — `Filter` (SMDegrain again), YV12, `UnsharpMask(strength=500, radius=5, threshold=1)`
   (large-radius local contrast), `adjustBorders` (1080 high, right-padded to the common mod-16 width so
   all clips can be concatenated). `UnsharpMask` is warpsharp.dll (2011 x64 build of the WarpSharp package): it
@@ -185,9 +186,13 @@ the fixes below. It produces byte-identical files otherwise.
   `video\` with `video\tmp\`. Some copies replace `m:\` while 1977-1979 passes `n:\`, so the
   replacement does nothing and the temp dir stays on `n:` (works either way).
 - Silent audio track: the stage mp4s carry a silent audio track because the user's TV shows an annoying banner
-  whenever it opens a video-only mp4. `render-step.bat` gets it with a second ffmpeg pass that opens the script
-  again for its blank audio. The older copies write AC3 (`-acodec ac3`, `.ac3`); it must be AAC (`.m4a`, as in
-  1977-1979 001-032; user's rule). Exception: `vNNNd.mp4` (001-032, part 1 of the split pass 2) has no track.
+  whenever it opens a video-only mp4. Older copies: the scripts add blank audio (`BlankClip` + `audioDub`, or
+  `add_blank_audio` in the colour blocks) and `render-step.bat` gets it with a second ffmpeg pass that opens the
+  script again. 1977-1979 001-032: the scripts have no audio; each render-step counts the frames of the encoded
+  `.h265` (ffprobe `-count_packets`), `set /a ms=frames*1000/18`, and makes the track from ffmpeg
+  `-f lavfi -i anullsrc=r=48000:cl=stereo -t <ms>ms` (same length and AAC frame count as the script's track; `vNNNd.mp4`
+  has one now too). The older copies write AC3 (`-acodec ac3`, `.ac3`); it must be AAC (`.m4a`, user's rule).
+  The combined script still adds its own blank audio (end of `combined/1977-1979.avs`).
 - Because every stage imports the batch master, an uncommented clip block with heavy deflicker chains is
   re-built each time a color/sharp script loads (slow open, same output; 001-032 with all 32 blocks:
   ~2 min and ~5 GB per load, avoided by the `s8_want` guard, see Batch master).
@@ -200,7 +205,7 @@ the fixes below. It produces byte-identical files otherwise.
   colour chain (`autolevels(filterRadius=9)` + `Prefetch`) makes many: in the 001-032 bundle run the colour
   stage averaged 2.9 s/frame and v15 slowed from 2.6 to 7.7 s/frame towards frame 200. `--keyint 1`
   (all-intra) costs +1.5 % size, encodes faster and made the colour chain ~9× faster on v15
-  (`tests\2026-12-17-keyint`). The 001-032 sharp render-step uses it; deshake and colour still use the default.
+  (`tests\2026-12-17-keyint`). All four 001-032 render-steps (d, f, rc, r) use it; the other bundles do not.
 - Media (`*.mov`, `*.mp4`, `*.avi`, `*.lwi`, `*.tiff`), `*.exe` and `*.bak` are git-ignored. Tracked:
   `.avs`, `.bat`, generated `.vdscript`/`.render`, Deshaker `.log` files, `entries.txt`, mask `.png`.
   Commits are named after film/batch, e.g. `1977-1979/353-384`.
@@ -227,7 +232,7 @@ the fixes below. It produces byte-identical files otherwise.
   Colour output is Y 16..235, U = V = 128 (matrix irrelevant, range matters). 001-032 so far: each colour
   block ends with `propSet` `_Matrix`/`_Primaries`/`_Transfer` = 1 (BT.709), `_ColorRange` = 1 (limited)
   — not `propCopy` from the source, which is tagged full range — and `color\render-step.bat` encodes x265
-  `--lossless --bframes 0 --range limited --colormatrix bt709 --colorprim bt709 --transfer bt709` (about 4× crf 12,
+  `--lossless --bframes 0 --keyint 1 --range limited --colormatrix bt709 --colorprim bt709 --transfer bt709` (about 4× crf 12,
   ~0.57 MB/frame). With B-frames MP4Box writes an edit list and LSMASH (r1194) falls back to 25 fps — all
   older stage mp4s read as 25 fps (harmless: combined forces `assumeFPS(18)`); `--bframes 0` makes them
   read as 18/1 (lossless output is even ~2 % smaller).
@@ -238,7 +243,7 @@ the fixes below. It produces byte-identical files otherwise.
   `template-2.avs` and `sharp\template.avs` (`entries.txt` = clip names only); after regenerating, set
   `v9-2.avs` back to 300 by hand and keep `sharp\v9.avs` (thSAD 300, USM 300).
   The deshake `render-step.bat` and `render-step-2.bat` (001-032 so far) encode x265 `--lossless --bframes 0
-  --range full --colormatrix bt709` (about 5× the crf-12 size). Without the flags x265 ignores the y4m
+  --keyint 1 --range full --colormatrix bt709` (about 5× the crf-12 size). Without the flags x265 ignores the y4m
   `XCOLORRANGE=FULL`, so the mp4s say tv / matrix unknown and LSMASH hands the next stage `_ColorRange=1`,
   `_Matrix=2`. Checked 2026-12-16 (v32): frame 0 of all 32 raw clips, v1's donor frame included, is
   `_Matrix` 5 / `_ColorRange` 0 and stays so through the descratch. Part 1 ends with 1 / 0. `vNNNd.mp4` and

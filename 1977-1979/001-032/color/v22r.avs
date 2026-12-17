@@ -14,7 +14,6 @@ v22 = v22.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v22a = v22i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v22 = v22.adjustSize
 v22 = v22.assumeFPS(18)
-v22 = v22.add_blank_audio
 v22 = v22.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v22.prefetch
 #adjustframerate

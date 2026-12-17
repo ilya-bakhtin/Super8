@@ -355,7 +355,6 @@ v1 = v1.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003
 v1a = v1i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v1 = v1.adjustSize
 v1 = v1.assumeFPS(18)
-v1 = v1.add_blank_audio
 v1 = v1.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v1.prefetch
 #adjustframerate
@@ -375,7 +374,6 @@ v2 = v2.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003
 v2a = v2i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v2 = v2.adjustSize
 v2 = v2.assumeFPS(18)
-v2 = v2.add_blank_audio
 v2 = v2.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v2.prefetch
 #adjustframerate
@@ -395,7 +393,6 @@ v3 = v3.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003
 v3a = v3i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v3 = v3.adjustSize
 v3 = v3.assumeFPS(18)
-v3 = v3.add_blank_audio
 v3 = v3.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v3.prefetch
 #adjustframerate
@@ -415,7 +412,6 @@ v4 = v4.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003
 v4a = v4i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v4 = v4.adjustSize
 v4 = v4.assumeFPS(18)
-v4 = v4.add_blank_audio
 v4 = v4.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v4.prefetch
 #adjustframerate
@@ -435,7 +431,6 @@ v5 = v5.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003
 v5a = v5i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v5 = v5.adjustSize
 v5 = v5.assumeFPS(18)
-v5 = v5.add_blank_audio
 v5 = v5.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v5.prefetch
 #adjustframerate
@@ -455,7 +450,6 @@ v6 = v6.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003
 v6a = v6i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v6 = v6.adjustSize
 v6 = v6.assumeFPS(18)
-v6 = v6.add_blank_audio
 v6 = v6.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v6.prefetch
 #adjustframerate
@@ -475,7 +469,6 @@ v7 = v7.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003
 v7a = v7i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v7 = v7.adjustSize
 v7 = v7.assumeFPS(18)
-v7 = v7.add_blank_audio
 v7 = v7.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v7.prefetch
 #adjustframerate
@@ -495,7 +488,6 @@ v8 = v8.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003
 v8a = v8i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v8 = v8.adjustSize
 v8 = v8.assumeFPS(18)
-v8 = v8.add_blank_audio
 v8 = v8.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v8.prefetch
 #adjustframerate
@@ -515,7 +507,6 @@ v9 = v9.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003
 v9a = v9i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v9 = v9.adjustSize
 v9 = v9.assumeFPS(18)
-v9 = v9.add_blank_audio
 v9 = v9.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v9.prefetch
 #adjustframerate
@@ -535,7 +526,6 @@ v10 = v10.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v10a = v10i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v10 = v10.adjustSize
 v10 = v10.assumeFPS(18)
-v10 = v10.add_blank_audio
 v10 = v10.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v10.prefetch
 #adjustframerate
@@ -555,7 +545,6 @@ v11 = v11.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v11a = v11i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v11 = v11.adjustSize
 v11 = v11.assumeFPS(18)
-v11 = v11.add_blank_audio
 v11 = v11.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v11.prefetch
 #adjustframerate
@@ -575,7 +564,6 @@ v12 = v12.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v12a = v12i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v12 = v12.adjustSize
 v12 = v12.assumeFPS(18)
-v12 = v12.add_blank_audio
 v12 = v12.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v12.prefetch
 #adjustframerate
@@ -595,7 +583,6 @@ v13 = v13.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v13a = v13i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v13 = v13.adjustSize
 v13 = v13.assumeFPS(18)
-v13 = v13.add_blank_audio
 v13 = v13.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v13.prefetch
 #adjustframerate
@@ -615,7 +602,6 @@ v14 = v14.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v14a = v14i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v14 = v14.adjustSize
 v14 = v14.assumeFPS(18)
-v14 = v14.add_blank_audio
 v14 = v14.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v14.prefetch
 #adjustframerate
@@ -635,7 +621,6 @@ v15 = v15.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v15a = v15i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v15 = v15.adjustSize
 v15 = v15.assumeFPS(18)
-v15 = v15.add_blank_audio
 v15 = v15.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v15.prefetch
 #adjustframerate
@@ -655,7 +640,6 @@ v16 = v16.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v16a = v16i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v16 = v16.adjustSize
 v16 = v16.assumeFPS(18)
-v16 = v16.add_blank_audio
 v16 = v16.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v16.prefetch
 #adjustframerate
@@ -675,7 +659,6 @@ v17 = v17.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v17a = v17i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v17 = v17.adjustSize
 v17 = v17.assumeFPS(18)
-v17 = v17.add_blank_audio
 v17 = v17.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v17.prefetch
 #adjustframerate
@@ -695,7 +678,6 @@ v18 = v18.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v18a = v18i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v18 = v18.adjustSize
 v18 = v18.assumeFPS(18)
-v18 = v18.add_blank_audio
 v18 = v18.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v18.prefetch
 #adjustframerate
@@ -715,7 +697,6 @@ v19 = v19.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v19a = v19i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v19 = v19.adjustSize
 v19 = v19.assumeFPS(18)
-v19 = v19.add_blank_audio
 v19 = v19.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v19.prefetch
 #adjustframerate
@@ -735,7 +716,6 @@ v20 = v20.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v20a = v20i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v20 = v20.adjustSize
 v20 = v20.assumeFPS(18)
-v20 = v20.add_blank_audio
 v20 = v20.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v20.prefetch
 #adjustframerate
@@ -755,7 +735,6 @@ v21 = v21.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v21a = v21i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v21 = v21.adjustSize
 v21 = v21.assumeFPS(18)
-v21 = v21.add_blank_audio
 v21 = v21.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v21.prefetch
 #adjustframerate
@@ -775,7 +754,6 @@ v22 = v22.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v22a = v22i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v22 = v22.adjustSize
 v22 = v22.assumeFPS(18)
-v22 = v22.add_blank_audio
 v22 = v22.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v22.prefetch
 #adjustframerate
@@ -795,7 +773,6 @@ v23 = v23.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v23a = v23i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v23 = v23.adjustSize
 v23 = v23.assumeFPS(18)
-v23 = v23.add_blank_audio
 v23 = v23.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v23.prefetch
 #adjustframerate
@@ -815,7 +792,6 @@ v24 = v24.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v24a = v24i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v24 = v24.adjustSize
 v24 = v24.assumeFPS(18)
-v24 = v24.add_blank_audio
 v24 = v24.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v24.prefetch
 #adjustframerate
@@ -835,7 +811,6 @@ v25 = v25.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v25a = v25i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v25 = v25.adjustSize
 v25 = v25.assumeFPS(18)
-v25 = v25.add_blank_audio
 v25 = v25.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v25.prefetch
 #adjustframerate
@@ -855,7 +830,6 @@ v26 = v26.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v26a = v26i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v26 = v26.adjustSize
 v26 = v26.assumeFPS(18)
-v26 = v26.add_blank_audio
 v26 = v26.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v26.prefetch
 #adjustframerate
@@ -875,7 +849,6 @@ v27 = v27.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v27a = v27i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v27 = v27.adjustSize
 v27 = v27.assumeFPS(18)
-v27 = v27.add_blank_audio
 v27 = v27.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v27.prefetch
 #adjustframerate
@@ -895,7 +868,6 @@ v28 = v28.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v28a = v28i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v28 = v28.adjustSize
 v28 = v28.assumeFPS(18)
-v28 = v28.add_blank_audio
 v28 = v28.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v28.prefetch
 #adjustframerate
@@ -915,7 +887,6 @@ v29 = v29.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v29a = v29i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v29 = v29.adjustSize
 v29 = v29.assumeFPS(18)
-v29 = v29.add_blank_audio
 v29 = v29.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v29.prefetch
 #adjustframerate
@@ -935,7 +906,6 @@ v30 = v30.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v30a = v30i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v30 = v30.adjustSize
 v30 = v30.assumeFPS(18)
-v30 = v30.add_blank_audio
 v30 = v30.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v30.prefetch
 #adjustframerate
@@ -955,7 +925,6 @@ v31 = v31.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0
 v31a = v31i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v31 = v31.adjustSize
 v31 = v31.assumeFPS(18)
-v31 = v31.add_blank_audio
 v31 = v31.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v31.prefetch
 #adjustframerate
@@ -995,7 +964,6 @@ v32a = v32i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0
 #return v32i.interleave(v32).hist_levels.prefetch
 v32 = v32.adjustSize
 v32 = v32.assumeFPS(18)
-v32 = v32.add_blank_audio
 v32 = v32.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v32.prefetch
 #adjustframerate

@@ -9,9 +9,6 @@ v3 = v3.spotRemoveMC()     # dust and hair on the stabilised clip (spots.avs)
 v3 = v3.Filter(th_SAD=400, th_SADC=400, dct=1, tr=3, RefineMotion=false, contrasharp=false, blksize=16, overlap=8,\
                                truemotion=false, sigma_y=0, sigma_c=0, prefilter=2)
 
-va = BlankClip(v3, audio_rate = 48000, channels = 2).killVideo
-v3 = v3.audioDub(va)
-
 last = v3
 prefetch(6)
 

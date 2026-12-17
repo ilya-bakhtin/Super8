@@ -28,8 +28,5 @@ v21 = v21.convertToYV24(interlaced=false, matrix="PC.709")
 # no temporal filter after Deshaker here: their out-of-order requests make Deshaker re-run its 30-frame preroll again
 # and again. Dust removal and SMDegrain are the next render (vNNN-2.avs, reads vNNNd.mp4); no Prefetch after Deshaker
 
-va = BlankClip(v21, audio_rate = 48000, channels = 2).killVideo
-v21 = v21.audioDub(va)
-
 return v21
 
