@@ -1,5 +1,6 @@
-LoadPlugin("C:\Program Files (x86)\AviSynth+\plugins64\rife\RIFE.dll")
-#LoadPlugin("d:\Program Files (x86)\AviSynth+\plugins64\rife\RIFE.dll")
+rife_dll = "C:\Program Files (x86)\AviSynth+\plugins64\rife\RIFE.dll"
+rife_dll = Exist(rife_dll) ? rife_dll : "D:\Program Files (x86)\AviSynth+\plugins64\rife\RIFE.dll"    # seiki15
+LoadPlugin(rife_dll)    # model = 69 needs RIFE with models 0-73 (laptop, seiki15 from 2026-12-19); RIFE 1.2 has 0-55
 
 dir = "\\seiki5\n\Media\video\Super8\wrk\1977-1979\"
 
@@ -839,7 +840,9 @@ fps_in = 18
 
     c = c.ConvertToPlanarRGB().ConvertBits(32)
 #    c = c.RIFE(gpu_thread = 2, sc_threshold = 1, factor_num = fps, factor_den = int(rate), model = model)
-    c = c.RIFE(gpu_thread = 2, factor_num = num, factor_den = den, model = model)
+    # gpu_thread 1: the laptop's Radeon allows 2, seiki15's Intel UHD 630 only 1 (1 compute queue); on the laptop 1 and 2 give
+    # the same frames at the same speed (2026-12-19, 1520x1080, model 69: 0.45-0.53 s/frame)
+    c = c.RIFE(gpu_thread = 1, factor_num = num, factor_den = den, model = model)
     c = c.ConvertBits(8, dither=1)
     c = c.ConvertToYV12()
 

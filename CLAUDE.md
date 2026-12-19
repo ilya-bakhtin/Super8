@@ -42,6 +42,8 @@ Every stage is a separate render: an `.avs` is piped by ffmpeg (yuv4mpegpipe) in
 muxed by MP4Box into an mp4 on the NAS working folder (`dst_dir` from
 `common.avs`, `\\seiki5\n\Media\video\Super8\wrk\<film>\`; the `.bat` files address it as a drive letter,
 `n:\` for 1977-1979, `m:\` for older films). The next stage reads that mp4 with `LSMASHVideoSource`.
+1977-1979 001-032 and `combined` (2026-12-19): one ffmpeg process opens the script, encodes with libx265 and writes the
+mp4 itself (no `.h265`, no MP4Box, no temp dir; see Running).
 
 ```
 sources (E:\media\video\Super8\Sources\<film>\*.mov)
@@ -178,21 +180,49 @@ the fixes below. It produces byte-identical files otherwise.
   `C:\Users\ilx\wrk\ffmpeg\ffmpeg.exe`, `C:\Users\ilx\wrk\x265\x265.exe`, `C:\Program Files\GPAC\mp4box.exe`.
   These are Windows-only; nothing here can be rendered from a POSIX shell, but scripts can be read and
   edited anywhere.
+- Two render machines: this laptop and seiki15 (repo at `D:\Users\ilx\wrk\video\Super8`, tools under `D:\`; git is
+  `D:\Program Files\Git\cmd\git.exe`, not on PATH; no `C:\Users\ilx\wrk`). In the desktop session on seiki15, no drive
+  letters are mapped: `\\seiki5\n` is connected by UNC, so pass the UNC path to `render*.bat`
+  (`\\seiki5\n\Media\video\Super8\wrk\1977-1979`). seiki15's ffmpeg has libx265 4.3+45 (the laptop's 4.3+2).
+  1977-1979 001-032 and `combined` run on both (2026-12-19):
+  - the render-steps need only ffmpeg (gyan.dev build: AviSynth input, libx265, aac). `1977-1979\tools.bat`
+    sets `FFMPEG`: the laptop path, else seiki15's `D:\Program Files\ffmpeg\bin\ffmpeg.exe`. Each render-step
+    calls it via `%~dp0`;
+  - the Deshaker vdf (`deshake\template-1.avs`) and `RIFE.dll` (`combined`) are taken from `C:\Program Files…`
+    if `Exist()`, else from `D:\Program Files…`;
+  - the deshake part 1 scripts set `source_dir = ScriptDir()` (their own folder, which holds the pass-1 logs)
+    instead of the `$$$dir_ds$$$` path prepare_avs writes in. `ScriptDir()` is absolute, ends with `\`, and
+    returns the main script's folder again after an `Import`.
+  - Pass 1 (`deshake\render.bat`, `vNNN.vdscript`) is still tied to the machine prepare_avs ran on: absolute
+    paths, `C:\Program Files\VirtualDub`. seiki15 has VirtualDub 1.9.11 in `D:\Program Files\VirtualDub`.
+  - `combined\render-step-264.bat` (x264, `m:`) is a stale alternative.
+  - RIFE: until 2026-12-19 seiki15 had RIFE 1.2 (= the laptop's `plugins64\rife.1.2`), models 0-55, so `model = 69`
+    failed there. Since 2026-12-19 seiki15's `plugins64\rife` is the laptop's (1.5 GB, models 0-73; all 191 files
+    md5-identical, `model=69` with `gpu_thread=1` runs on the UHD 630). The old one is `rife.1.2` there too.
+    GPUs: laptop AMD Radeon (5650U), 2 compute queues; seiki15 only Intel UHD 630, 1 queue (Vulkan lists it twice,
+    devices 0 and 1). `gpu_thread = 2` fails there ("must be between 1 and 1"). So `FR_RIFE` uses
+    `gpu_thread = 1`: on the laptop, 1 and 2 give the same frames at the same speed (0.45-0.53 s per output frame at
+    1520x1080). RIFE is deterministic per GPU, but AMD and Intel will hardly give identical frames: render all of
+    combined on one machine. Keep `model` as an index: `model_path=` gave different frames on every run (2026-12-19).
+  - The other bundles still have the laptop paths.
 
 ## Gotchas
 
 - All drive letters except `c:` are NAS shares (`e:` `f:` `m:` = `\\seiki15`, `n:` = `\\seiki5`).
   `render-step.bat` derives the MP4Box temp dir by replacing the output drive letter with `e:\` and
   `video\` with `video\tmp\`. Some copies replace `m:\` while 1977-1979 passes `n:\`, so the
-  replacement does nothing and the temp dir stays on `n:` (works either way).
+  replacement does nothing and the temp dir stays on `n:` (works either way). 1977-1979 001-032 and `combined`
+  have no MP4Box and no temp dir; the output folder may be `n:\…` or `\\seiki5\n\…`.
 - Silent audio track: the stage mp4s carry a silent audio track because the user's TV shows an annoying banner
   whenever it opens a video-only mp4. Older copies: the scripts add blank audio (`BlankClip` + `audioDub`, or
   `add_blank_audio` in the colour blocks) and `render-step.bat` gets it with a second ffmpeg pass that opens the
-  script again. 1977-1979 001-032: the scripts have no audio; each render-step counts the frames of the encoded
-  `.h265` (ffprobe `-count_packets`), `set /a ms=frames*1000/18`, and makes the track from ffmpeg
-  `-f lavfi -i anullsrc=r=48000:cl=stereo -t <ms>ms` (same length and AAC frame count as the script's track; `vNNNd.mp4`
-  has one now too). The older copies write AC3 (`-acodec ac3`, `.ac3`); it must be AAC (`.m4a`, user's rule).
-  The combined script still adds its own blank audio (end of `combined/1977-1979.avs`).
+  script again. 1977-1979 001-032: the scripts have no audio. The render-step's ffmpeg takes a second input,
+  `-f lavfi -i anullsrc=r=48000:cl=stereo`, encodes it to AAC, and `-shortest` cuts it at the end of the video
+  (101 frames: video 5.6111 s, audio 5.6107 s). Until 2026-12-19 the render-step counted the frames of the `.h265`
+  with ffprobe and used `-t <ms>ms` instead. `vNNNd.mp4` has the track too. The older copies write AC3
+  (`-acodec ac3`, `.ac3`); it must be AAC (`.m4a`, user's rule). The combined script still adds its own blank audio
+  (end of `combined/1977-1979.avs`). `combined\render-step.bat` now takes video and audio from one open of the
+  script (`-map 0:v -map 0:a`).
 - Because every stage imports the batch master, an uncommented clip block with heavy deflicker chains is
   re-built each time a color/sharp script loads (slow open, same output; 001-032 with all 32 blocks:
   ~2 min and ~5 GB per load, avoided by the `s8_want` guard, see Batch master).
@@ -205,7 +235,21 @@ the fixes below. It produces byte-identical files otherwise.
   colour chain (`autolevels(filterRadius=9)` + `Prefetch`) makes many: in the 001-032 bundle run the colour
   stage averaged 2.9 s/frame and v15 slowed from 2.6 to 7.7 s/frame towards frame 200. `--keyint 1`
   (all-intra) costs +1.5 % size, encodes faster and made the colour chain ~9× faster on v15
-  (`tests\2026-12-17-keyint`). All four 001-032 render-steps (d, f, rc, r) use it; the other bundles do not.
+  (`tests\2026-12-17-keyint`). All four 001-032 render-steps (d, f, rc, r) use it (`keyint=1` in `-x265-params`);
+  the other bundles do not.
+- libx265 in ffmpeg (laptop: x265 4.3+2) vs the old x265.exe (3.5+1), checked 2026-12-19 on 101 frames of v31 (scratch,
+  not on the NAS):
+  - lossless output decodes to the same frames;
+  - size +0.006 %, same speed;
+  - same tags (hvc1, pc/tv, bt709, SAR 1:1);
+  - LSMASH reads 18/1 fps, the frame count and the props the same. ffmpeg's mp4 has an edit list, but without
+    B-frames that does not trigger the 25 fps fallback.
+
+  `-x265-params` override the colour tags that ffmpeg reads from the script's frame props. Without them,
+  frame 0's props end up in the file. ffmpeg's mp4 has no `colr` box (MP4Box copied the VUI tags into one): the tags
+  are in the HEVC VUI only. Besides that it writes `pasp 1:1`. `combined\render-step.bat` therefore pins
+  `range=limited` + bt709; x265.exe had written no tags there. `-loglevel level+error -stats` shows only the progress
+  line. Lossy encodes (combined crf 21) will differ a little from the old x265.exe.
 - Media (`*.mov`, `*.mp4`, `*.avi`, `*.lwi`, `*.tiff`), `*.exe` and `*.bak` are git-ignored. Tracked:
   `.avs`, `.bat`, generated `.vdscript`/`.render`, Deshaker `.log` files, `entries.txt`, mask `.png`.
   Commits are named after film/batch, e.g. `1977-1979/353-384`.
@@ -231,8 +275,8 @@ the fixes below. It produces byte-identical files otherwise.
   AutoLevels (0.12 Beta03, `plugins64`) is 8-bit only, ignores frame props and drops them from its output.
   Colour output is Y 16..235, U = V = 128 (matrix irrelevant, range matters). 001-032 so far: each colour
   block ends with `propSet` `_Matrix`/`_Primaries`/`_Transfer` = 1 (BT.709), `_ColorRange` = 1 (limited)
-  — not `propCopy` from the source, which is tagged full range — and `color\render-step.bat` encodes x265
-  `--lossless --bframes 0 --keyint 1 --range limited --colormatrix bt709 --colorprim bt709 --transfer bt709` (about 4× crf 12,
+  — not `propCopy` from the source, which is tagged full range — and `color\render-step.bat` encodes libx265
+  `-x265-params lossless=1:bframes=0:keyint=1:range=limited:colormatrix=bt709:colorprim=bt709:transfer=bt709` (about 4× crf 12,
   ~0.57 MB/frame). With B-frames MP4Box writes an edit list and LSMASH (r1194) falls back to 25 fps — all
   older stage mp4s read as 25 fps (harmless: combined forces `assumeFPS(18)`); `--bframes 0` makes them
   read as 18/1 (lossless output is even ~2 % smaller).
@@ -242,9 +286,9 @@ the fixes below. It produces byte-identical files otherwise.
   through AutoLevels get them back with `propCopy` from their source (v1). thSAD is hard-coded in
   `template-2.avs` and `sharp\template.avs` (`entries.txt` = clip names only); after regenerating, set
   `v9-2.avs` back to 300 by hand and keep `sharp\v9.avs` (thSAD 300, USM 300).
-  The deshake `render-step.bat` and `render-step-2.bat` (001-032 so far) encode x265 `--lossless --bframes 0
-  --keyint 1 --range full --colormatrix bt709` (about 5× the crf-12 size). Without the flags x265 ignores the y4m
-  `XCOLORRANGE=FULL`, so the mp4s say tv / matrix unknown and LSMASH hands the next stage `_ColorRange=1`,
+  The deshake `render-step.bat` and `render-step-2.bat` (001-032 so far) encode libx265 `lossless=1:bframes=0:keyint=1:
+  range=full:colormatrix=bt709` (about 5× the crf-12 size). Without these flags x265.exe ignored the y4m
+  `XCOLORRANGE=FULL`, so the mp4s said tv / matrix unknown, and LSMASH handed the next stage `_ColorRange=1`,
   `_Matrix=2`. Checked 2026-12-16 (v32): frame 0 of all 32 raw clips, v1's donor frame included, is
   `_Matrix` 5 / `_ColorRange` 0 and stays so through the descratch. Part 1 ends with 1 / 0. `vNNNd.mp4` and
   `vNNNf.mp4` are tagged pc / bt709 (primaries and transfer unspecified), and LSMASH reads both as 1 / 0 / 2 / 2.

@@ -6,9 +6,12 @@ import("..\..\common.avs")
 global s8_clip = "v3"    # build only the block of this clip in the batch master (s8_want, s8_functions.avs)
 import("..\1977-1979.avs")
 
-source_dir = "c:\\Users\\ilx\\wrk\\video\\Super8\\1977-1979\\001-032\\deshake\\"
+# this folder (the pass-1 logs): ScriptDir() instead of the path prepare_avs wrote in, so the script runs on any machine
+source_dir = ScriptDir()
 
-LoadVirtualdubPlugin("C:\Program Files\VirtualDub\plugins64\Deshaker_64.vdf", "Deshaker", preroll=30)
+deshaker_vdf = "C:\Program Files\VirtualDub\plugins64\Deshaker_64.vdf"
+deshaker_vdf = Exist(deshaker_vdf) ? deshaker_vdf : "D:\Program Files\VirtualDub\plugins64\Deshaker_64.vdf"    # seiki15
+LoadVirtualdubPlugin(deshaker_vdf, "Deshaker", preroll=30)
 
 #v3 = LSMASHVideoSource(dst_dir + "v3m.mp4")
 
