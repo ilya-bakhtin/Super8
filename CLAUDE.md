@@ -250,6 +250,18 @@ the fixes below. It produces byte-identical files otherwise.
   are in the HEVC VUI only. Besides that it writes `pasp 1:1`. `combined\render-step.bat` therefore pins
   `range=limited` + bt709; x265.exe had written no tags there. `-loglevel level+error -stats` shows only the progress
   line. Lossy encodes (combined crf 21) will differ a little from the old x265.exe.
+- mvtools2 runs multithreaded inside (`mt=true` by default, through `avstp.dll`) and splits each frame into one strip per avstp
+  thread; the vectors at the strip borders depend on the strip count. Without a fixed count the output depended on the machine's
+  logical CPUs: laptop 12, seiki15 6. v32 then differed in every frame of d, f and rc; d only on the scratch repairs (checked
+  2026-12-19, `tests\2026-12-19-s15-determinism` on the NAS).
+  - 1977-1979 `common.avs`, imported by every stage that uses mvtools, sets
+    `avstp_threads = BlankClip(length = 1).avstp_set_threads(6)`; `combined/1977-1979.avs` sets it too. It is an assignment, so an
+    Import does not change `last`.
+  - With it, everything except RIFE is byte-identical on both machines. A synthetic suite of 32 cases showed every other filter
+    identical on AMD and Intel: float Expr, masktools, RgTools, DePan(Estimate), DeScratch, Deflicker, SmoothD2, Deshaker, the
+    colour chain. So were v32 parts 1 and 2 with a fixed count.
+  - 12 made seiki15's part 2 65 % slower; 1 (= `mt=false`) slows SMDegrain. Laptop renders made before this (12 strips) cannot be
+    reproduced bit-exactly any more. The other films' `common.avs` copies don't have the line.
 - Media (`*.mov`, `*.mp4`, `*.avi`, `*.lwi`, `*.tiff`), `*.exe` and `*.bak` are git-ignored. Tracked:
   `.avs`, `.bat`, generated `.vdscript`/`.render`, Deshaker `.log` files, `entries.txt`, mask `.png`.
   Commits are named after film/batch, e.g. `1977-1979/353-384`.

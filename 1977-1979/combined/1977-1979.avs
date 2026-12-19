@@ -2,6 +2,10 @@ rife_dll = "C:\Program Files (x86)\AviSynth+\plugins64\rife\RIFE.dll"
 rife_dll = Exist(rife_dll) ? rife_dll : "D:\Program Files (x86)\AviSynth+\plugins64\rife\RIFE.dll"    # seiki15
 LoadPlugin(rife_dll)    # model = 69 needs RIFE with models 0-73 (laptop, seiki15 from 2026-12-19); RIFE 1.2 has 0-55
 
+# mvtools (FrameRateConverter, FR_MVT): fixed avstp thread count = the same frames on every machine; see common.avs
+# (this script imports nothing)
+avstp_threads = BlankClip(length = 1).avstp_set_threads(6)
+
 dir = "\\seiki5\n\Media\video\Super8\wrk\1977-1979\"
 
 v001 = LSMASHVideoSource(dir + "v1r.mp4").assumeFPS(18)
