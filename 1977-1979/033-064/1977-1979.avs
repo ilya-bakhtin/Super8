@@ -188,7 +188,7 @@ v47 = v47.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right
 }
 
 if (s8_want("v48")) {
-v48 = full.trim(3109, 3162)
+v48 = full.trim(3109, 3161)    # was 3162: a torn splice (bottom quarter broken, white tears; seiki15 review 2026-12-21)
 v48 = v48.crop(left + 30, top + 0, right + 30, bot + 0)
 v48 = v48.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v48.trim(3, 0)
@@ -339,7 +339,7 @@ v62 = v62.deScratchBlock
 
 if (s8_want("v63")) {
 v63 = full.trim(3878, 3888)
-v63 = v63.crop(left + 30, top + 0, right + 30, bot + 0)
+v63 = v63.crop(left + 30, top + 14, right + 30, bot + 14)    # was top / bot + 0: a dark frame line with a bright edge in scan rows 94-105 (2026-12-21)
 v63 = v63.deflickOverlapped(step = 100, radius = 3, toward_darkest = true, right2left = false).trim(0, 3) +\
      v63.trim(4, 0)
 v63 = v63.deScratchBlock
@@ -349,10 +349,10 @@ v63 = v63.deScratchBlock
 # 3570, 3853, 3870, 3878, 3889, 4215, 4227, 4240, 4245, 4364, 4379, 4401, 4525, 4604, 4714, 4774, 4807, 4838, 4873, 4889, #80
 if (s8_want("v64")) {
 v64 = full.trim(3889, 4214)
-v64 = v64.crop(left + 60, top + 0, right + 60, bot + 0)
+v64 = v64.crop(left + 44, top + 0, right + 44, bot + 0)    # was + 60: a bright band in scan x 1988-2004 at the right edge (2026-12-21)
 v64 = v64.deflickOverlapped(step = 100, radius = 3, toward_darkest = true, right2left = false).trim(0, 3) +\
      v64.trim(4, 0)
-v64 = v64.deScratchBlock(x = 1080)
+v64 = v64.deScratchBlock(x = 1096)    # was 1080 with the crop at + 60: the same scan position
 #return v64.hist_levels
 }
 #global filter16 = true

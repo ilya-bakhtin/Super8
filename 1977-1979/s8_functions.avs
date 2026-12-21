@@ -85,6 +85,11 @@ function AdjustColor(clip c, int "ou", int "ov", float "red", float "grn", float
     sat = Default(sat, 1)
     sat_0 = Default(sat_0, 1)
 
+    # The 2025 colour stage read its input as limited range (LSMASH and ColorYUV tagged it so), also in the RGB conversion
+    # below, and the per-clip values were tuned on that reading. The new deshake output is tagged full range (BT.709): it is
+    # read as limited range here too (2026-12-21), so a clip without ou / ov looks as before. The matrix comes from _Matrix
+    # (2025: BT.601 data, now BT.709 data, each decoded with its own); the way back is BT.601, as in 2025.
+    c = c.propSet("_ColorRange", 1)
     c = (ou == 0 && ov == 0) ? c : c.ColorYUV(off_u=ou, off_v=ov)
 #return c.histogram("levels")
 #return c.ConvertToRGB.histogram("levels").ConvertToYV24()
@@ -570,4 +575,48 @@ function UnsharpMaskPre(clip c, int "strength", int "radius", int "threshold")
 {
     pre = c.RemoveGrain(12)
     return Expr(c, pre.UnsharpMaskExpr(strength = strength, radius = radius, threshold = threshold), pre, "x y + z -", "x", "x")
+}
+
+# ConvertYUVMatrix: 8-bit YV24 -> YV24 with another matrix and/or range, as one Expr per plane in float (one rounding, no RGB
+# clipping; within 1 of AviSynth's 32-bit float RGB round trip on all U/V pairs, tested 2026-12-21). from / to: "Rec601", "PC.601", "Rec709", "PC.709" (Rec = limited range 16..235 / 16..240, PC = full range).
+# Sets _Matrix (601: 6, 709: 1) and _ColorRange (PC: 0, Rec: 1) for "to".
+function s8_kr(string m) { return (FindStr(m, "601") > 0) ? 0.299 : 0.2126 }
+function s8_kb(string m) { return (FindStr(m, "601") > 0) ? 0.114 : 0.0722 }
+function s8_full(string m) { return LeftStr(m, 3) == "PC." }
+function s8_f(float x) { return String(x, "%.12f") }
+
+function ConvertYUVMatrix(clip c, string from, string to)
+{
+    Assert(c.BitsPerComponent == 8 && c.Is444 && !c.IsRGB, "ConvertYUVMatrix: input must be 8-bit YV24")
+    Assert((from == "Rec601" || from == "PC.601" || from == "Rec709" || from == "PC.709") && \
+           (to == "Rec601" || to == "PC.601" || to == "Rec709" || to == "PC.709"), "ConvertYUVMatrix: unknown matrix")
+    kr  = s8_kr(from)
+    kb  = s8_kb(from)
+    kg  = 1. - kr - kb
+    kr2 = s8_kr(to)
+    kb2 = s8_kb(to)
+    kg2 = 1. - kr2 - kb2
+    a   = 2. * (1. - kr)
+    b   = 2. * (1. - kb)
+    a2  = 2. * (1. - kr2)
+    b2  = 2. * (1. - kb2)
+    # normalised input: y 0..1, u v -0.5..0.5
+    sy  = s8_full(from) ? 255. : 219.
+    oy  = s8_full(from) ? 0. : 16.
+    sc  = s8_full(from) ? 255. : 224.
+    pre = "x " + s8_f(oy) + " - " + s8_f(sy) + " / YN^ y 128 - " + s8_f(sc) + " / UN^ z 128 - " + s8_f(sc) + " / VN^ "
+    # through RGB (R = y + a v, B = y + b u, G = (y - kr R - kb B) / kg) into the target matrix, all linear:
+    cyu = b * (kb2 - kg2 * kb / kg)
+    cyv = a * (kr2 - kg2 * kr / kg)
+    ty  = "YN UN " + s8_f(cyu) + " * + VN " + s8_f(cyv) + " * + "
+    tu  = "UN " + s8_f((b - cyu) / b2) + " * VN " + s8_f(cyv / b2) + " * - "
+    tv  = "VN " + s8_f((a - cyv) / a2) + " * UN " + s8_f(cyu / a2) + " * - "
+    sy2 = s8_full(to) ? 255. : 219.
+    oy2 = s8_full(to) ? 0. : 16.
+    sc2 = s8_full(to) ? 255. : 224.
+    ey  = pre + ty + s8_f(sy2) + " * " + s8_f(oy2) + " +"
+    eu  = pre + tu + s8_f(sc2) + " * 128 +"
+    ev  = pre + tv + s8_f(sc2) + " * 128 +"
+    r = Expr(c.ExtractY, c.ExtractU, c.ExtractV, ey, eu, ev, format = "YUV444P8")
+    return r.propCopy(c).propSet("_Matrix", (FindStr(to, "601") > 0) ? 6 : 1).propSet("_ColorRange", s8_full(to) ? 0 : 1)
 }

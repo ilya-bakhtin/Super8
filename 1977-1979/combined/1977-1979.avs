@@ -240,8 +240,9 @@ v0 = v0o.trim(0, 255) + v0o.trim(255, 317) + v0o.trim(317, 338) + v0o.trim(338, 
 
 # start from v033
 # v55 has 27 frames since 2026-12-21 (the 2025 render had 28, frame 19 twice): v0o 3330 no longer shown twice
+# v48 has 53 frames since 2026-12-21 (ends before the torn splice, was 54): its last v0 frame, v0o 3149, is skipped
 v0 = v0o.trim(2368, 2532) + v0o.trim(2532, 2627) + v0o.trim(2627, 2739) + v0o.trim(2739, 2767) + v0o.trim(2767, 2835) +\
-     v0o.trim(2835, 2926) + v0o.trim(2926, 2951) + v0o.trim(2951, 3095) + v0o.trim(3095, 3296) + v0o.trim(3296, 3304) +\
+     v0o.trim(2835, 2926) + v0o.trim(2926, 2951) + v0o.trim(2951, 3095) + v0o.trim(3095, 3148) + v0o.trim(3150, 3296) + v0o.trim(3296, 3304) +\
      v0o.trim(3304, 3329) + v0o.trim(3330, 3368) + v0o.trim(3368, 3510) + v0o.trim(3513, 3528) + v0o.trim(3528, 3846) +\
      v0o.trim(3846, 0)
 # here will be trim(3846, 4182)
@@ -849,7 +850,9 @@ fps_in = 18
     # the same frames at the same speed (2026-12-19, 1520x1080, model 69: 0.45-0.53 s/frame)
     c = c.RIFE(gpu_thread = 1, factor_num = num, factor_den = den, model = model)
     c = c.ConvertBits(8, dither=1)
-    c = c.ConvertToYV12()
+    # back with BT.709, the matrix ConvertToPlanarRGB read from the clip (the sharp output is tagged BT.709 tv); the default
+    # (BT.601) left B&W unchanged but would shift colours: Y up to 19, U 9 levels off on a synthetic colour clip (2026-12-21)
+    c = c.ConvertToYV12(matrix = "Rec709")
 
     c = c.trim(0, last * fps / int(rate))
 

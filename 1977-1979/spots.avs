@@ -8,7 +8,9 @@
 # (tune\spots_test5_film1.avsi) + the option prop of deScratchFilm (default 0 = off, output identical).
 # Plugins: mvtools2 (+ DePan, DePanEstimate), masktools2, RgTools, DeScratch; AviSynth+ 3.7 (Expr, ScriptClip, for).
 #
-# Luma only: the colour stage of the B&W clips keeps only Y. Input 8-bit Y8 or YV24; YV24 chroma is copied.
+# Luma: the colour stage of the B&W clips keeps only Y. Input 8-bit Y8 or YV24; YV24 chroma is copied unless chroma = true
+# (colour film, 2026-12-21): the pixels whose luma is replaced also get new chroma, from the compensated neighbours
+# (spotRemoveMC) or by removing the line's chroma profile (deScratchMC, deScratchFilm; see scratchChromaFix).
 # Both functions only accept a change that the motion-compensated neighbour frames confirm:
 #
 # spotRemoveMC - dust, hair and other one-frame defects; meant for the stabilised clip (after Deshaker).
@@ -58,7 +60,7 @@ function edgeValid(clip y, clip sa, clip bv, clip b2, clip fv, clip f2, int pel)
 
 function spotRemoveMC(clip c, int "thr", float "tex", int "agree", int "maxr", int "grow", int "blksize", int "pel", int "show", \
                       float "lowf", int "wide", float "widef", int "sharp", float "focus", int "fgrow", int "bipol", float "blurk", float "sharpk", float "edgeb", int "edsad", int "find", int "fbad", int "frange", float "fth", bool "fboth", int "fzone", int "fero", int "fseed", int "fctx", float "fk", bool "fspread", int "fsharp", int "cont", float "cmarg", float "cfrac", \
-                      int "feather", int "lvl")
+                      int "feather", int "lvl", bool "chroma")
 {
     thr     = default(thr, 20)
     tex     = default(tex, 0.25)             # + tex * local contrast (3x3 range of the neighbours): textures need more
@@ -117,6 +119,8 @@ function spotRemoveMC(clip c, int "thr", float "tex", int "agree", int "maxr", i
     grow    = default(grow, 2)
     feather = default(feather, 2)            # soft edge of the replaced area (px); 0 = hard
     lvl     = default(lvl, 12)               # replacement level-matched to the frame within +-lvl px around the patch; 0 = off
+    chroma  = default(chroma, false)         # YV24: the replaced pixels also get the mean of the compensated neighbours' U and V
+                                             # (same vectors and clip-edge handling as the luma, no level matching); false = chroma kept
     blksize = default(blksize, 16)
     pel     = default(pel, 2)
     show    = default(show, 0)
@@ -361,6 +365,14 @@ function spotRemoveMC(clip c, int "thr", float "tex", int "agree", int "maxr", i
         mf = Expr(small, small.mt_convolution(horizontal = kf, vertical = kf), "x y max")   # full inside, ramp outside
     }
     yr = y.mt_merge(rep, mf, luma = true)
+    if (chroma && !c.IsY) {
+        # one merge of all three planes (the mask chain is requested once per frame, as for the luma alone)
+        e3 = n >= 3
+        rr = CombinePlanes(rep, spotMCPlane(c.ExtractU, bv, fv, e3 ? b2 : bv, e3 ? f2 : fv, e3 ? ok : y, pel, edsad, e3), \
+                           spotMCPlane(c.ExtractV, bv, fv, e3 ? b2 : bv, e3 ? f2 : fv, e3 ? ok : y, pel, edsad, e3), \
+                           planes = "YUV", source_planes = "YYY", pixel_type = "YUV444P8")
+        cr = c.mt_merge(rr, mf.ConvertToYV24(), luma = true)
+    }
 
     diag = small
     if (show == 3) {
@@ -386,7 +398,7 @@ function spotRemoveMC(clip c, int "thr", float "tex", int "agree", int "maxr", i
            show == 4 ? CombinePlanes(y, Expr(md, mb, small, "x 0 > 70 y 0 > 230 z 0 > 128 128 ? ? ?"), \
                                      Expr(md, mb, small, "x 0 > 230 y 0 > 70 z 0 > 60 128 ? ? ?"), planes = "YUV", source_planes = "YYY", \
                                      pixel_type = "YUV444P8") : \
-           (c.IsY ? yr : CombinePlanes(yr, c, c, planes = "YUV", source_planes = "YUV", pixel_type = "YUV444P8")).propCopy(c)
+           (c.IsY ? yr : chroma ? cr : CombinePlanes(yr, c, c, planes = "YUV", source_planes = "YUV", pixel_type = "YUV444P8")).propCopy(c)
 }
 
 # add-back of the large regions the size test dropped: cores (with a sharp edge within 3 px when usesharp), grown inside bigl
@@ -408,7 +420,8 @@ function spotAddBack(clip core, clip bigl, clip edg, bool usesharp, int fgrow)
 }
 
 function deScratchMC(clip c, int "mindif", int "maxwidth", int "minlen", int "modeY", int "vlen", int "tol", float "frac", int "vavg", clip "fast", int "stol", \
-                     int "blksize", int "pel", string "log", int "pers", int "prad", int "pvb", float "pfrac", int "pmin", int "ptol", int "show")
+                     int "blksize", int "pel", string "log", int "pers", int "prad", int "pvb", float "pfrac", int "pmin", int "ptol", int "show", \
+                     bool "chroma", int "cb")
 {
     mindif   = default(mindif, 4)
     maxwidth = default(maxwidth, 7)
@@ -431,6 +444,8 @@ function deScratchMC(clip c, int "mindif", int "maxwidth", int "minlen", int "mo
     blksize  = default(blksize, 16)
     pel      = default(pel, 2)
     show     = default(show, 0)
+    chroma   = default(chroma, false)          # YV24: the line's chroma profile is removed where the luma is corrected (+1 px); false = kept
+    cb       = default(cb, 21)                 #   ... profile averaged over cb rows (see scratchChromaPlane)
     Assert(c.BitsPerComponent == 8 && (c.IsY || (c.Is444 && !c.IsRGB)), "deScratchMC: input must be 8-bit Y8 or YV24")
 
     y = c.ExtractY
@@ -546,6 +561,12 @@ function deScratchMC(clip c, int "mindif", int "maxwidth", int "minlen", int "mo
     ac  = cm.mt_convolution(horizontal = "1", vertical = kv)
     acc = Expr(av, ac, cm, "z 0 > y 0 > x y / 0.6 > & & 255 0 ?")
     yr  = y.mt_merge(d, acc, luma = true)
+    if (chroma && !c.IsY) {
+        cmk = acc.mt_expand(mode = "horizontal")
+        cr  = c.mt_merge(CombinePlanes(d, scratchChromaFix(c.ExtractU, cb), scratchChromaFix(c.ExtractV, cb), planes = "YUV", \
+                                       source_planes = "YYY", pixel_type = "YUV444P8"), \
+                         CombinePlanes(acc, cmk, cmk, planes = "YUV", source_planes = "YYY", pixel_type = "YUV444P8"), luma = false)
+    }
 
     return show == 3 ? CombinePlanes(y, Expr(acc, cm, pv, "x 0 > z 0 > 30 70 ? z 0 > 200 y 0 > 200 128 ? ? ?"), \
                                         Expr(acc, cm, pv, "x 0 > z 0 > 160 70 ? z 0 > 200 y 0 > 90 128 ? ? ?"), \
@@ -553,7 +574,7 @@ function deScratchMC(clip c, int "mindif", int "maxwidth", int "minlen", int "mo
            show == 1 ? Expr(acc, cm, "x 0 > 255 y 0 > 128 0 ? ?") : \
            show == 2 ? CombinePlanes(y, Expr(acc, cm, "x 0 > 70 y 0 > 200 128 ? ?"), Expr(acc, cm, "x 0 > 70 y 0 > 90 128 ? ?"), \
                                      planes = "YUV", source_planes = "YYY", pixel_type = "YUV444P8") : \
-           (c.IsY ? yr : CombinePlanes(yr, c, c, planes = "YUV", source_planes = "YUV", pixel_type = "YUV444P8")).propCopy(c)
+           (c.IsY ? yr : chroma ? cr : CombinePlanes(yr, c, c, planes = "YUV", source_planes = "YUV", pixel_type = "YUV444P8")).propCopy(c)
 }
 
 # deScratchFilm: removes long vertical lines that stay at the same place on the film while the scene moves under them
@@ -569,7 +590,7 @@ function deScratchMC(clip c, int "mindif", int "maxwidth", int "minlen", int "mo
 # show: 1 = accepted mask (255) / candidates (128); 3 = corrected pixels green; 2 = overlay (green = corrected, yellow = voted but dropped by the
 #       vertical vote, blue = candidates with scene votes, grey = other candidates)
 function deScratchFilm(clip c, string log, int "rad", int "pers", int "vb", int "cb", float "frac", float "thr", int "tol", \
-                       int "vlen", float "vfrac", int "grow", float "asym", int "prop", int "show")
+                       int "vlen", float "vfrac", int "grow", float "asym", int "prop", int "show", bool "chroma")
 {
     rad   = default(rad, 3)
     pers  = default(pers, 3)
@@ -585,6 +606,7 @@ function deScratchFilm(clip c, string log, int "rad", int "pers", int "vb", int 
     prop  = default(prop, 0)                    # passes of temporal propagation: a candidate without scene votes is also
                                                 # accepted where a neighbour (n+-rad, film-aligned) accepted a line (slow frames)
     show  = default(show, 0)
+    chroma = default(chroma, false)             # YV24: the line's chroma profile is removed under the same mask (cb rows); false = kept
     Assert(c.BitsPerComponent == 8 && (c.IsY || (c.Is444 && !c.IsRGB)), "deScratchFilm: input must be 8-bit Y8 or YV24")
 
     y   = c.ExtractY
@@ -641,11 +663,50 @@ function deScratchFilm(clip c, string log, int "rad", int "pers", int "vb", int 
     for (i = 1, cb) { kc = kc + "1 " }
     yc  = Expr(y, lsy.mt_convolution(horizontal = "1", vertical = kc), "x y -", format = "Y8")
     yr  = y.mt_merge(yc, msk, luma = true)
+    if (chroma && !c.IsY) {
+        # one merge of all three planes: msk is requested once per frame, as for the luma alone (DePanEstimate's weave data in
+        # msk gave other values when two instances in one script were requested in an irregular pattern, 2026-12-21 test)
+        cr  = c.mt_merge(CombinePlanes(yc, scratchChromaFix(c.ExtractU, cb), scratchChromaFix(c.ExtractV, cb), planes = "YUV", \
+                                       source_planes = "YYY", pixel_type = "YUV444P8"), msk.ConvertToYV24(), luma = true)
+    }
 
     return show == 1 ? Expr(msk, cnd, "x 0 > 255 y 0 > 128 0 ? ?") : \
            show == 3 ? CombinePlanes(y, Expr(msk, "x 0 > 40 128 ?"), Expr(msk, "x 0 > 40 128 ?"), planes = "YUV", source_planes = "YYY", pixel_type = "YUV444P8") : \
            show == 2 ? CombinePlanes(y, Expr(msk, pv, sv, cnd, "x 0 > 70 y 0 > 30 a 0 > z 16 >= & 200 a 0 > 150 128 ? ? ? ?"), \
                                         Expr(msk, pv, sv, cnd, "x 0 > 70 y 0 > 160 a 0 > z 16 >= & 90 a 0 > 120 128 ? ? ? ?"), \
                                      planes = "YUV", source_planes = "YYY", pixel_type = "YUV444P8") : \
-           (c.IsY ? yr : CombinePlanes(yr, c, c, planes = "YUV", source_planes = "YUV", pixel_type = "YUV444P8")).propCopy(c)
+           (c.IsY ? yr : chroma ? cr : CombinePlanes(yr, c, c, planes = "YUV", source_planes = "YUV", pixel_type = "YUV444P8")).propCopy(c)
+}
+
+# spotRemoveMC, chroma = true: one chroma plane (U or V of a YV24 clip, as Y8) as the mean of the previous and next frame,
+# compensated with the luma vectors; at the clip edges (edges = n >= 3) the same delta-2 references, thSAD fallback and
+# border check as the luma
+function spotMCPlane(clip p, clip bv, clip fv, clip b2, clip f2, clip ok, int pel, int edsad, bool edges)
+{
+    n  = p.FrameCount
+    sp = p.MSuper(pel = pel, hpad = 16, vpad = 16, sharp = 1, levels = 1)
+    bc = p.MCompensate(sp, bv, thSCD1 = 10000, thSCD2 = 255)
+    fc = p.MCompensate(sp, fv, thSCD1 = 10000, thSCD2 = 255)
+    if (edges) {
+        fc = p.MCompensate(sp, b2, thSAD = edsad, thSCD1 = 10000, thSCD2 = 255).Trim(0, -1) + fc.Trim(1, 0)
+        bc = p.MCompensate(sp, bv, thSAD = edsad, thSCD1 = 10000, thSCD2 = 255).Trim(0, -1) + bc.Trim(1, 0)
+        bc = bc.Trim(0, -(n - 1)) + p.MCompensate(sp, f2, thSAD = edsad, thSCD1 = 10000, thSCD2 = 255).Trim(n - 1, -1)
+        fc = fc.Trim(0, -(n - 1)) + p.MCompensate(sp, fv, thSAD = edsad, thSCD1 = 10000, thSCD2 = 255).Trim(n - 1, -1)
+        bc = mt_merge(p, bc, ok, luma = true)
+        fc = mt_merge(p, fc, ok, luma = true)
+    }
+    return Expr(bc, fc, "x y + 2 /")
+}
+
+# deScratchMC / deScratchFilm, chroma = true: one chroma plane with vertical lines' chroma removed (the caller merges it under
+# its mask), the way deScratchFilm corrects the luma: the line profile = deviation from the mean of two 4-px reference bands
+# 5-8 px left and right, averaged over cb rows, is subtracted (the texture along the line stays)
+function scratchChromaFix(clip p, int cb)
+{
+    ml = p.mt_convolution(horizontal = "1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0", vertical = "1")
+    mr = p.mt_convolution(horizontal = "0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1", vertical = "1")
+    ls = Expr(p, ml, mr, "x y z + 2 / -", format = "Y32")
+    kc = ""
+    for (i = 1, cb) { kc = kc + "1 " }
+    return Expr(p, ls.mt_convolution(horizontal = "1", vertical = kc), "x y -", format = "Y8")
 }

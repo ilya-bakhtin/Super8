@@ -121,7 +121,8 @@ Suffixes: `m` = delogo output, `d` = deshaked before spot removal (001-032), `f`
   so the 10/3 ratio divides cleanly); `FR_MVT` (FrameRateConverter) is the fallback for clips RIFE
   handles badly. Both end in YV12 (`FR_MVT` got a `ConvertToYV12()` for the YV24 sharp output: spliced clips
   must share a format). `FR_RIFE`'s `ConvertToPlanarRGB()` reads `_Matrix` from the clip (tagged 709 from
-  001-032 on) and goes back with the default (601): no effect on B&W, set one matrix before the colour bundles.
+  001-032 on). Since 2026-12-21 it goes back with `matrix = "Rec709"`. The default (601) did not change B&W, but it would
+  have shifted colours by up to 19 levels in Y and 9 in U, on a synthetic colour clip.
   Clips are concatenated in batch groups (`v001_032 + …`). The script is often left in a
   comparison state (`interleave` with an older transfer) — check the final `return`/`last` before
   rendering.
@@ -304,19 +305,39 @@ the fixes below. It produces byte-identical files otherwise.
   No delogo stage.
 - Re-render with the new pipeline, bundle by bundle. Wherever this file says "001-032" about it (deblockJpeg, `s8_want`,
   dust and scratch removal with pass 2 split in two, lossless keyint-1 intermediates, ffmpeg-only render-steps, colour 219
-  and props, sharp 4:4:4 pre500), 033-064 and 065-096 have the same too (prepared 2026-12-21, not rendered). The
-  differences:
+  and props, sharp 4:4:4 pre500), 033-064, 065-096 and 097-128 have the same too (prepared 2026-12-21, not rendered).
+  The differences:
   - thSAD 400 everywhere, so no per-clip values. 033-064 v52 v55 v56 v57 v60 had 500 when the default was 900. 065-096
-    v71 v74 v75 v76 v81 v90 v93 had 400, which is now the default (until then v71 v74 v93 had 900 in the sharp stage);
-  - neither bundle has 720p donor frames;
+    v71 v74 v75 v76 v81 v90 v93 and 097-128 v97 v101 had 400, which is now the default (until then v71 v74 v93 had 900 in
+    the sharp stage);
+  - none of these bundles has 720p donor frames;
   - pass 1 was not re-run; the 2025 logs match the clips (log lines = frames − 1), v55 after the fix below;
-  - 065-096 has hair-removal functions in the master header (`deScratchMask`, `deScratchMask2` with `mask1.png` /
-    `mask2.png`, `solid_mask` + `ExInpaint` on the top strip). These stay outside the `s8_want` guards. Some blocks
-    lose the scan's frame props on frame 0 (see Deshake matrix): v66–v72 through the `ExInpaint` round trip, v75 and
-    v77–v79 through `colorYUV` on frame 0. They end with `vNN = vNN.propCopy(full.trim(a, b))`.
+  - from 065-096 on, the master header has hair-removal functions: `deScratchMask` and `deScratchMask2` with the
+    bundle's `maskN.png` (1–2 in 065-096, 1–6 in 097-128), and `solid_mask` + `ExInpaint` on the top strip. They are
+    kept as they are (user 2026-12-21; the motion-compensated hair fill of `tests\2026-12-10-masks` is postponed) and stay
+    outside the `s8_want` guards;
+  - some blocks lose the scan's frame props on frame 0 (see Deshake matrix) and end with
+    `vNN = vNN.propCopy(full.trim(a, b))`:
+    - 065-096: v66–v72 through the `ExInpaint` round trip; v75, v77–v79 through `colorYUV` on frame 0;
+    - 097-128: v102–v104, v106, v110, v112–v114, v118–v120, v122, v123 through the round trip; v121 through `colorYUV`
+      on frame 0. v107 (`autolevels` on frame 0) and v115 and v116 (`autolevels` over the whole clip) had no props at
+      all, and part 1 would have stopped with an error.
+    The `colorYUV` clips of 065-096 lie inside 16..235 (seiki15 measured the scan, 2026-12-21). Without the fix part 1
+    would have stretched their contrast by 255/219 but clipped nothing visible;
+  - 097-128 `deshake\` held 32 stray copies of the colour scripts (`split-avs` output of 2025-05-13), now deleted. In
+    `color\`, `v116r.avs` still had X 1.9, while the master and the stray copy have 2.1. The regenerated script uses 2.1,
+    while the old render most likely used 1.9.
   `deFlickOverlappedInc` bug (see Deflicker): 033-064 v55 `trim(18, 20)` had frame 19 twice (28 frames, in the old render
   as well). With the fixed function it has 27. Its pass-1 log lost line 20, the zero-motion step between the two copies,
   and lines 21–27 were renumbered 20–26: the log a new pass 1 would give.
+  033-064 after seiki15's review of the master against the scans (2026-12-21, `tests\2026-12-21-033-064-review\NOTES.md`
+  on the NAS; approved by the user, to be judged in the new render):
+  - v48 ends at 3161 (3162 is a torn splice). The log lost its last line, and the combined v0 list skips v0o 3149;
+  - v63 crop top / bot + 14: a frame line in the top rows;
+  - v64 crop + 44 (was + 60) and `deScratchBlock(x = 1096)` (was 1080, the same scan position): a bright band at the
+    right edge;
+  - v60 / v61: frame 3852 is dropped between them (a jump in a pan). Restoring it needs a new pass 1 for v61; the
+    user decides after the render.
 - Colour stage = tone curve: per-frame `extractY.autoLevels(filterRadius=0)` stretches the 0.3 %/99.7 %
   points to 16..235, then `ex_pfx` sets P0=0.1, P1=0.9, G0=1/X, G1=Y; luma below P0 gets `V^G0`
   (shadow lift), above P1 `V^G1`, linear in between (normalised with 219 = 235−16; 001-256 still had 220,
@@ -366,6 +387,32 @@ the fixes below. It produces byte-identical files otherwise.
   colour 2.9, sharp 2.3; all four stages 8.0 h (12.1 s/frame), at most ~6 GB RAM per render. The colour figure is
   inflated by keyframe seeking (keyint test in `tests\2026-12-17-keyint`). The split pass 2 is frame-identical to the tested chain (v32;
   `tests\2026-12-16-pipeline`, `NOTES.md` there).
+- Colour film (v132 to about v258, and 2 clips in 257-288; prepared on the laptop 2026-12-21, not yet tested on real scans):
+  - **`spots.avs`:** the three functions repair only the luma by default; the B&W colour stage keeps only Y. With
+    `chroma = true` (YV24), the pixels whose luma is replaced also get new chroma, merged in one step under the same mask:
+    - `spotRemoveMC`: the mean of the compensated neighbours' U and V;
+    - `deScratchMC`, `deScratchFilm`: the line's chroma profile is subtracted (`scratchChromaFix`).
+  - **Synthetic test** (`chroma = false` stays bit-identical to the 2026-12-16 functions):
+    - mean chroma error inside dark neutral dust specks 29 → 0.8, inside a film-fixed scratch 11.9 → 0.9;
+    - luma unchanged, also under `Prefetch(6)`.
+  - **Test caveat:** two `deScratchFilm` instances in one script can disturb each other. In this test, DePan with
+    DePanEstimate's weave data differed by up to 147 levels on some frames when two instances were requested irregularly.
+    One instance per script, as in the renders, is stable: requests out of order and `Prefetch(6)` give identical output.
+    So compare variants in separate scripts.
+  - **Colour stage:** the 2025 deshake converted with `PC.709` both ways. The scan's 601 full-range values therefore
+    reached the colour stage unchanged. There `AdjustColor` read them as limited range: LSMASH tagged them so, and so does
+    `ColorYUV`. Shadows below 16 and highlights above 235 were clipped in its RGB step, and the per-clip values were tuned
+    on that reading.
+    - With the new 709 full-range intermediate, `AdjustColor` decodes 709 and reads the range as limited. Since
+      2026-12-21 it sets `_ColorRange = 1` itself, also for clips without `ou` / `ov`. GamMac then gets the same RGB as
+      in 2025 (within 3–5 levels, synthetic test).
+    - Its way back, `ConvertToYV24()`, stays BT.601, so the colour blocks' output is BT.601 limited range.
+    - User's choice 2026-12-21: convert it exactly, for one consistent BT.709 film. A block that calls `AdjustColor`
+      (all colour clips, all with GamMac) ends with `vNNN = vNNN.ConvertYUVMatrix("Rec601", "Rec709")` before the BT.709
+      `propSet` line. `ConvertYUVMatrix` (s8_functions) does it as float Expr, within 1 of AviSynth's float RGB round
+      trip. The rejected alternative, tagging unchanged, is what an untagged 2025 film probably showed on a TV (HD is
+      assumed BT.709). On saturated synthetic colours the two differ by up to 39 levels in G. To be compared on the TV
+      once a colour clip is rendered.
 - `DeflickIncrementalInc.avs` — experimental `deFlickOverlappedIncMC`: motion-compensates the reference
   frame onto the target (MVTools `MCompensate`) before deflickering. Not imported anywhere yet.
 - `385-411/11214 Bakhtin 02 S8.720p_15.mov.avs` (2019 render script, part 15) and `cmp.avs` are

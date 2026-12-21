@@ -1,16 +1,25 @@
 SetFilterMTMode("Deshaker", MT_SERIALIZED)
 
 import("..\..\s8_functions.avs")
+import("..\..\spots.avs")
 import("..\..\common.avs")
+global s8_clip = "v98"    # build only the block of this clip in the batch master (s8_want, s8_functions.avs)
 import("..\1977-1979.avs")
 
-source_dir = "c:\\Users\\ilx\\wrk\\video\\Super8\\1977-1979\\097-128\\deshake\\"
+# this folder (the pass-1 logs): ScriptDir() instead of the path prepare_avs wrote in, so the script runs on any machine
+source_dir = ScriptDir()
 
-LoadVirtualdubPlugin("C:\Program Files\VirtualDub\plugins64\Deshaker_64.vdf", "Deshaker", preroll=30)
+deshaker_vdf = "C:\Program Files\VirtualDub\plugins64\Deshaker_64.vdf"
+deshaker_vdf = Exist(deshaker_vdf) ? deshaker_vdf : "D:\Program Files\VirtualDub\plugins64\Deshaker_64.vdf"    # seiki15
+LoadVirtualdubPlugin(deshaker_vdf, "Deshaker", preroll=30)
 
 #v98 = LSMASHVideoSource(dst_dir + "v98m.mp4")
 
-v98 = v98.convertToRGB32(interlaced=false, matrix="PC.709")
+# scratches on the raw clip (spots.avs): long ones that stay on the film (scene motion from the pass-1 log), then short ones.
+# Prefetch before Deshaker: Deshaker is serialized, so its input is computed in parallel ahead of it, not inside its lock
+v98 = v98.deScratchFilm(source_dir + "v98.log").deScratchMC().Prefetch(6)
+
+v98 = v98.ConvertToRGB32FromProps(interlaced=false)
 
 v98 = v98 + v98.loop(30, 0, 0).trim(0, 29)
 
@@ -19,12 +28,8 @@ config = "19|2|30|4|1|0|1|0|640|480|0|1|100|100|100|100|4|1|0|2|2|30|300|4|" + s
 v98 = v98.Deshaker(config).trim(30, 0)
 
 v98 = v98.convertToYV24(interlaced=false, matrix="PC.709")
-v98 = v98.Filter(th_SAD=900, th_SADC=900, dct=1, tr=3, RefineMotion=false, contrasharp=false, blksize=16, overlap=8,\
-                               truemotion=false, sigma_y=0, sigma_c=0, prefilter=2)
+# no temporal filter after Deshaker here: their out-of-order requests make Deshaker re-run its 30-frame preroll again
+# and again. Dust removal and SMDegrain are the next render (vNNN-2.avs, reads vNNNd.mp4); no Prefetch after Deshaker
 
-va = BlankClip(v98, audio_rate = 48000, channels = 2).killVideo
-v98 = v98.audioDub(va)
-
-last = v98
-prefetch(6)
+return v98
 
