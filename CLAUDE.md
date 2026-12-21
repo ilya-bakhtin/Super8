@@ -304,10 +304,16 @@ the fixes below. It produces byte-identical files otherwise.
   No delogo stage.
 - Re-render with the new pipeline, bundle by bundle. Wherever this file says "001-032" about it (deblockJpeg, `s8_want`,
   dust and scratch removal with pass 2 split in two, lossless keyint-1 intermediates, ffmpeg-only render-steps, colour 219
-  and props, sharp 4:4:4 pre500), 033-064 has the same too (prepared 2026-12-21, not rendered). The differences:
-  - 033-064 has no hand-tuned clips: thSAD 400 everywhere, including v52 v55 v56 v57 v60 (500 when the default was 900);
-  - 033-064 has no 720p donor frames;
-  - pass 1 was not re-run; the 2025 logs match the clips (log lines = frames − 1), v55 after the fix below.
+  and props, sharp 4:4:4 pre500), 033-064 and 065-096 have the same too (prepared 2026-12-21, not rendered). The
+  differences:
+  - thSAD 400 everywhere, so no per-clip values. 033-064 v52 v55 v56 v57 v60 had 500 when the default was 900. 065-096
+    v71 v74 v75 v76 v81 v90 v93 had 400, which is now the default (until then v71 v74 v93 had 900 in the sharp stage);
+  - neither bundle has 720p donor frames;
+  - pass 1 was not re-run; the 2025 logs match the clips (log lines = frames − 1), v55 after the fix below;
+  - 065-096 has hair-removal functions in the master header (`deScratchMask`, `deScratchMask2` with `mask1.png` /
+    `mask2.png`, `solid_mask` + `ExInpaint` on the top strip). These stay outside the `s8_want` guards. Some blocks
+    lose the scan's frame props on frame 0 (see Deshake matrix): v66–v72 through the `ExInpaint` round trip, v75 and
+    v77–v79 through `colorYUV` on frame 0. They end with `vNN = vNN.propCopy(full.trim(a, b))`.
   `deFlickOverlappedInc` bug (see Deflicker): 033-064 v55 `trim(18, 20)` had frame 19 twice (28 frames, in the old render
   as well). With the fixed function it has 27. Its pass-1 log lost line 20, the zero-motion step between the two copies,
   and lines 21–27 were renumbered 20–26: the log a new pass 1 would give.
@@ -327,8 +333,16 @@ the fixes below. It produces byte-identical files otherwise.
   read as 18/1 (lossless output is even ~2 % smaller).
 - Deshake matrix (001-032 so far, user's choice): to RGB with `ConvertToRGB32FromProps` (s8_functions;
   frame-0 `_Matrix`/`_ColorRange` of the scan = 601 full, Assert if missing), back with `PC.709`, so the
-  deshake output is a 601 → 709 conversion. Frame props must survive the batch master: donor frames run
-  through AutoLevels get them back with `propCopy` from their source (v1). thSAD is hard-coded in
+  deshake output is a 601 → 709 conversion. Frame props must survive the batch master, at least on frame 0 (checked
+  2026-12-21 on a clip tagged 601 full):
+  - AutoLevels drops them;
+  - `colorYUV`, even with only `off_y` / `gain_y`, sets `_ColorRange` = 1 (limited), and part 1 would then stretch the
+    levels;
+  - an RGB round trip with `matrix="PC.709"` (`ExInpaint`) followed by `stackVertical` gives `_Matrix` = 1 (BT.709);
+  - `deScratchBlock`, `deflickOverlapped*` and crop keep them.
+
+  Such a block gets the props back with `propCopy` from its source: v1's donor frames in 001-032, and in 065-096
+  `propCopy(full.trim(a, b))` at the end of the block. thSAD is hard-coded in
   `template-2.avs` and `sharp\template.avs` (`entries.txt` = clip names only); after regenerating, set
   `v9-2.avs` back to 300 by hand and keep `sharp\v9.avs` (thSAD 300, plain USM 300; the others use `UnsharpMaskPre` 500).
   The deshake `render-step.bat` and `render-step-2.bat` (001-032 so far) encode libx265 `lossless=1:bframes=0:keyint=1:

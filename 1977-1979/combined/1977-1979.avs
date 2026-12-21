@@ -239,9 +239,10 @@ v0 = v0o.trim(0, 255) + v0o.trim(255, 317) + v0o.trim(317, 338) + v0o.trim(338, 
 # here will be trim(2367, 2532)
 
 # start from v033
+# v55 has 27 frames since 2026-12-21 (the 2025 render had 28, frame 19 twice): v0o 3330 no longer shown twice
 v0 = v0o.trim(2368, 2532) + v0o.trim(2532, 2627) + v0o.trim(2627, 2739) + v0o.trim(2739, 2767) + v0o.trim(2767, 2835) +\
      v0o.trim(2835, 2926) + v0o.trim(2926, 2951) + v0o.trim(2951, 3095) + v0o.trim(3095, 3296) + v0o.trim(3296, 3304) +\
-     v0o.trim(3304, 3330) + v0o.trim(3330, 3368) + v0o.trim(3368, 3510) + v0o.trim(3513, 3528) + v0o.trim(3528, 3846) +\
+     v0o.trim(3304, 3329) + v0o.trim(3330, 3368) + v0o.trim(3368, 3510) + v0o.trim(3513, 3528) + v0o.trim(3528, 3846) +\
      v0o.trim(3846, 0)
 # here will be trim(3846, 4182)
 
