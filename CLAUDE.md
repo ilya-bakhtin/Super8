@@ -137,6 +137,26 @@ Suffixes: `m` = delogo output, `d` = deshaked before spot removal (001-032), `f`
     camera start-up exposure).
   - `deFlickOverlappedFwd` — anchored on the first frame, works forwards (shot tails).
   - `deFlickOverlappedInc` — from both ends towards the middle (bursts inside a shot).
+- **`deFlickOverlappedInc` bug with 1–3 frames** (found 2026-12-21). The function deflickers the first frames into `rl`
+  (frames 0–1 and onwards) and the last frames into `rr` (frames n−2, n−1 and backwards), then returns `rl + rr`. With
+  fewer than 4 frames the two parts overlap, so the shared frames come out twice: 1 frame gives 2, 2 give 4 (0, 1, 0, 1),
+  3 give 4 (0, 1, 1, 2, the middle frame twice). From 4 frames on the output is correct. A clip with such a call has a
+  doubled frame: a visible hold, one frame longer than its cut range. Its Deshaker pass-1 log is made from that output,
+  so it shows the duplicate as a zero-motion line (match 100.00).
+  - Fixed only in the 1977-1979 copy:
+    `return c.frameCount <= 2 ? rl : c.frameCount == 3 ? rl + rr.trim(1, 0) : rl + rr`. The output for 4+ frames is
+    bit-identical to before. The only affected clip was 033-064 v55; its log was shortened (see 1977-1979).
+  - Still unfixed: the copies in 1981-1982-Kemerovo, 1983/Moskva-Tallinn, 1983/Petrohrad-Kemerovo, 1987 and 1989, and
+    `deFlickOverlappedIncMC` in 1977-1979's experimental `DeflickIncrementalInc.avs`. The older-generation films don't
+    have the function.
+  - Scan of all scripts on 2026-12-21, commented-out blocks included: 1977-1979 has 88 calls, the other films 57
+    (Kemerovo 13, 1983 34, 1989 9, 1987 none). Apart from v55, every call gets 4+ frames, or 3 frames followed by
+    `.trim(1, -1)`, as in 353-384. That pattern keeps only the middle frame, so it is safe with either version. Only the
+    current scripts were scanned: renders made from earlier versions of the scripts may differ.
+  - When revisiting another film, or adding a call on 3 frames or fewer: port the fix to that film's copy first. If the
+    fix shortens a clip that already has a pass-1 log, remove the duplicate's zero-motion line from the log and renumber
+    the following lines (what a new pass 1 would give, as done for v55), or re-run pass 1. Look for doubled frames in
+    that film's existing renders too.
 - `correct_left_side` — repeated `right2left` deflicker passes over progressively narrower left-edge
   strips (800 → 60 px).
 
@@ -282,6 +302,15 @@ the fixes below. It produces byte-identical files otherwise.
   `cmp.avs` (film root) aligns the two scans frame by frame.
 - Clips v1…v411 in batches `001-032` … `353-384`, `385-411` (last batch, renamed from `385-416`).
   No delogo stage.
+- Re-render with the new pipeline, bundle by bundle. Wherever this file says "001-032" about it (deblockJpeg, `s8_want`,
+  dust and scratch removal with pass 2 split in two, lossless keyint-1 intermediates, ffmpeg-only render-steps, colour 219
+  and props, sharp 4:4:4 pre500), 033-064 has the same too (prepared 2026-12-21, not rendered). The differences:
+  - 033-064 has no hand-tuned clips: thSAD 400 everywhere, including v52 v55 v56 v57 v60 (500 when the default was 900);
+  - 033-064 has no 720p donor frames;
+  - pass 1 was not re-run; the 2025 logs match the clips (log lines = frames − 1), v55 after the fix below.
+  `deFlickOverlappedInc` bug (see Deflicker): 033-064 v55 `trim(18, 20)` had frame 19 twice (28 frames, in the old render
+  as well). With the fixed function it has 27. Its pass-1 log lost line 20, the zero-motion step between the two copies,
+  and lines 21–27 were renumbered 20–26: the log a new pass 1 would give.
 - Colour stage = tone curve: per-frame `extractY.autoLevels(filterRadius=0)` stretches the 0.3 %/99.7 %
   points to 16..235, then `ex_pfx` sets P0=0.1, P1=0.9, G0=1/X, G1=Y; luma below P0 gets `V^G0`
   (shadow lift), above P1 `V^G1`, linear in between (normalised with 219 = 235−16; 001-256 still had 220,

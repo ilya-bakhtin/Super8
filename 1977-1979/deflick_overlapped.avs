@@ -233,7 +233,10 @@ function deFlickOverlappedInc(clip c, int "width", int "step", float "noise", fl
         rr = pr + rr
     }
 
-    return rl + rr
+    # 2 or 3 frames: rl (frames 0-1) and rr (frames n-2..n-1) overlap. Until 2026-12-21 the shared frames were returned twice:
+    # 3 frames gave 0, 1, 1, 2 (033-064 v55 had a doubled frame) and 2 frames 0, 1, 0, 1. Now rl's version of a shared frame is
+    # kept, so 3 frames give rl0, rl1, rr1 (353-384 takes .trim(1, -1) = rl1, as before). From 4 frames on nothing changes.
+    return c.frameCount <= 2 ? rl : c.frameCount == 3 ? rl + rr.trim(1, 0) : rl + rr
 }
 
 function deFlickOverlappedFwd(clip c, int "width", int "step", float "noise", float "noise_u", float "noise_v", int "height", int "step_h", bool "toward_darkest", bool "right2left")

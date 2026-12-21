@@ -1,6 +1,7 @@
 import("..\..\common.avs")
+global s8_clip = "v33"    # build only the block of this clip in the batch master (s8_want, s8_functions.avs)
 import("..\1977-1979.avs")
 #v33 = LSMASHVideoSource(dst_dir + "v33m.mp4")
-v33 = v33.convertToRGB32(interlaced=false)
+v33 = v33.ConvertToRGB32FromProps(interlaced=false)
 return v33
 
