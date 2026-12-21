@@ -112,7 +112,11 @@ Suffixes: `m` = delogo output, `d` = deshaked before spot removal (001-032), `f`
   plugin (blur = (2r+1)² box mean truncated, edges repeated; where |x − blur| > threshold: x + floor((x − blur) ·
   strength / 128)): same luma as before, chroma at full size; props BT.709 tv; `sharp\render-step.bat` x265
   `--lossless --bframes 0 --keyint 1` + the colour stage's tags, so `vNNNr.mp4` is lossless 4:4:4 (most likely
-  too much for the TV; the final film stays 4:2:0).
+  too much for the TV; the final film stays 4:2:0). From 2026-12-21 the sharp stage uses `UnsharpMaskPre(strength=500,
+  radius=5, threshold=1)` ("pre500", user's choice after `tests\2026-12-19-usm`, which compared plain USM 500 / 400 / 300
+  and pre500 on v32, v9, v1 and v13). It is `UnsharpMaskExpr` applied to a `RemoveGrain(12)` copy; the luma becomes
+  x + (USM(pre) − pre), the chroma is unchanged. It amplifies the grain less. In 001-032, `sharp\v9.avs` keeps its
+  hand-set plain USM 300.
 - **combined** — loads every `vNNNr.mp4`, `FR()` = `FR_RIFE` (RIFE model 69, 18→60 fps, pads the tail
   so the 10/3 ratio divides cleanly); `FR_MVT` (FrameRateConverter) is the fallback for clips RIFE
   handles badly. Both end in YV12 (`FR_MVT` got a `ConvertToYV12()` for the YV24 sharp output: spliced clips
@@ -297,7 +301,7 @@ the fixes below. It produces byte-identical files otherwise.
   deshake output is a 601 → 709 conversion. Frame props must survive the batch master: donor frames run
   through AutoLevels get them back with `propCopy` from their source (v1). thSAD is hard-coded in
   `template-2.avs` and `sharp\template.avs` (`entries.txt` = clip names only); after regenerating, set
-  `v9-2.avs` back to 300 by hand and keep `sharp\v9.avs` (thSAD 300, USM 300).
+  `v9-2.avs` back to 300 by hand and keep `sharp\v9.avs` (thSAD 300, plain USM 300; the others use `UnsharpMaskPre` 500).
   The deshake `render-step.bat` and `render-step-2.bat` (001-032 so far) encode libx265 `lossless=1:bframes=0:keyint=1:
   range=full:colormatrix=bt709` (about 5× the crf-12 size). Without these flags x265.exe ignored the y4m
   `XCOLORRANGE=FULL`, so the mp4s said tv / matrix unknown, and LSMASH handed the next stage `_ColorRange=1`,

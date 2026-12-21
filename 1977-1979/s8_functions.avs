@@ -562,3 +562,12 @@ function UnsharpMaskExpr(clip c, int "strength", int "radius", int "threshold")
     ys = Expr(y, bs, e, format="Y8", scale_inputs="none")
     return CombinePlanes(ys, c, c, planes="YUV", source_planes="YUV", sample_clip=c)
 }
+
+# "pre500" (user's choice 2026-12-21 after tests\2026-12-19-usm, over plain USM 500 / 400 / 300): the USM detail is taken
+# from a 3x3-blurred copy (RemoveGrain 12) and added to the clip, luma = x + (USM(pre) - pre), chroma unchanged. It sharpens
+# the larger structures as before but amplifies the grain less. With pre = x it is exactly UnsharpMaskExpr.
+function UnsharpMaskPre(clip c, int "strength", int "radius", int "threshold")
+{
+    pre = c.RemoveGrain(12)
+    return Expr(c, pre.UnsharpMaskExpr(strength = strength, radius = radius, threshold = threshold), pre, "x y + z -", "x", "x")
+}
