@@ -449,9 +449,26 @@ the fixes below. It produces byte-identical files otherwise.
         - 257-288 v258: GamMac makes frame 3 an outlier (Y max 203, neighbours ~165), and the detection gave it its own
           levels. Levelled with its neighbours it would flash (Y mean +15). The first pass is split 0–2 | 3 | 4–14 and
           the second 0–5 | 6 | 7–14 (within 3 of 2025).
-        - How to find the scenes: `autolevels(..., debug = true)` prints `n:a,b]` on each frame, the frames its average
-          uses. A scan of all colour blocks of 129-258 is running: the 8-bit chain up to the first `autolevels`, with
-          and without `sceneChgThresh = 255` (`tests\2026-12-23-colour-float\tools\scn` on the NAS).
+        - The other 15: a scan of all 129 colour-section blocks of 129-258 (2026-12-23) compared the 8-bit chain up to
+          each `autolevels` call with and without `sceneChgThresh = 255`.
+          - Mostly the first frame or two of a shot (camera start) were a scene of their own. Levelled with the next
+            frames they would come out up to 31 levels brighter (v191 frame 0).
+          - Split where a frame differed by 2 levels or more:
+
+            | bundle  | clip and scenes |
+            |---------|-----------------|
+            | 129-160 | v138 0-2 \| 3-60; v153 0-2 \| 3 \| 4-9; v154 0-1 \| 2-30 \| 31; v155 0 \| 1-7 \| 8-15 \| 16-36; v158 0 \| 1-39; v160 0 \| 1-8 |
+            | 161-192 | v175 0 \| 1-5; v191 0 \| 1-45; v192 0-24 \| 25-35 \| 36-57 |
+            | 193-224 | v199 0 \| 1-100 |
+            | 225-256 | v232 0-1 \| 2-96; v234 0-1 \| 2-8; v239 0 \| 1-4; v246 0-44 \| 45-79; v252 0 \| 1-90 |
+
+          - Left unsplit: v152, v207 and v236, at most 1.1 levels. Every other block, and v257's second pass, is unaffected.
+          - The scenes were read from `autolevels(..., debug = true)`, which prints `n:a,b]` on each frame: the frames its
+            average uses. Each split was then checked in 8 bit: the plugin per scene with `sceneChgThresh = 255` gives
+            output identical to the 2025 call, for all 17 splits including v256 and v258.
+          - Float with q8 against 2025 on v155, v191, v192 and v246: within 3–6, mean ≈ 0.
+          - Tools: `tests\2026-12-23-colour-float\tools\scn` on the NAS (`gen.py` / `run.sh` scan, `dbg.sh` tiles,
+            `hyp.sh` split check).
       - v256 and v257 run `autolevels(filterRadius=9)` before and after the curve, with the same ignore values. Unlike the
         B&W blocks, the second one is a real stretch in 8 bit (about 1 level) and behaves the same in float (v257: share
         ≤ 24 0.80 % vs 0.72 % in 8 bit), so it stays. v258's second one has `ignore_low = 0.03` (deeper blacks) and stays

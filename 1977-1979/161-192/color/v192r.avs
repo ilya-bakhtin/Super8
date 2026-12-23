@@ -23,7 +23,10 @@ ex_v = "z" #ex_uv + "z 128. - * 128. +"
 #v192 = expr(v192.extractY, v192.extractU, v192.extractV, "x 16 - 220 / V@ 0.3 < V 0.4 ^ V 0.3 - 0.5 * 0.3 0.4 ^ + ? 220 * 16 +", "y", "z", format = "YUV444P8")
 v192i = v192
 v192 = v192.s8_exprCF(ex_y, ex_u, ex_v)
-v192 = v192.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+# scenes as AutoLevels' scene detection made them in 2025 (debug = true; the 8-bit split gives the identical output): 0-24 | 25-35 | 36-57
+v192 = v192.trim(0, -25).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003) +\
+       v192.trim(25, -11).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003) +\
+       v192.trim(36, 0).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
 #v192a = v192i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #v192 = v192.crop(add_width, 0, 0, 0)
 #v192i = v192i.crop(add_width, 0, 0, 0)

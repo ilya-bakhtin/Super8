@@ -10,7 +10,9 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v234i = v234
 v234 = v234.s8_exprCF(ex_y, ex_u, ex_v)
-v234 = v234.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)
+# scenes as AutoLevels' scene detection made them in 2025 (debug = true; the 8-bit split gives the identical output): 0-1 | 2-8
+v234 = v234.trim(0, -2).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.003) +\
+       v234.trim(2, 0).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)
 #v234a = v234i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v234 = v234.s8_offsetUVF(off_u = +2, off_v = -2)
 #return v234i.interleave(v234).hist_levels.prefetch

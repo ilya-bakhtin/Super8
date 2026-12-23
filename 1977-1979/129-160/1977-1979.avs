@@ -884,7 +884,9 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v138i = v138
 v138 = v138.s8_exprCF(ex_y, ex_u, ex_v)
-v138 = v138.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)
+# scenes as AutoLevels' scene detection made them in 2025 (debug = true; the 8-bit split gives the identical output): 0-2 | 3-60
+v138 = v138.trim(0, -3).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.003) +\
+       v138.trim(3, 0).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)
 #v138a = v138i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v138 = v138.s8_offsetUVF(off_u = -2, off_v = -2)
 #return v138i.interleave(v138).hist_levels.prefetch
@@ -1227,7 +1229,10 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v153i = v153
 v153 = v153.s8_exprCF(ex_y, ex_u, ex_v)
-v153 = v153.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+# scenes as AutoLevels' scene detection made them in 2025 (debug = true; the 8-bit split gives the identical output): 0-2 | 3 | 4-9
+v153 = v153.trim(0, -3).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003) +\
+       v153.trim(3, -1).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003) +\
+       v153.trim(4, 0).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
 #v153a = v153i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v153i.interleave(v153).hist_levels.prefetch
 v153 = v153.adjustSize
@@ -1249,7 +1254,10 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v154i = v154
 v154 = v154.s8_exprCF(ex_y, ex_u, ex_v)
-v154 = v154.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+# scenes as AutoLevels' scene detection made them in 2025 (debug = true; the 8-bit split gives the identical output): 0-1 | 2-30 | 31
+v154 = v154.trim(0, -2).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003) +\
+       v154.trim(2, -29).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003) +\
+       v154.trim(31, 0).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
 #v154a = v154i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v154i.interleave(v154).hist_levels.prefetch
 v154 = v154.adjustSize
@@ -1271,7 +1279,11 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v155i = v155
 v155 = v155.s8_exprCF(ex_y, ex_u, ex_v)
-v155 = v155.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+# scenes as AutoLevels' scene detection made them in 2025 (debug = true; the 8-bit split gives the identical output): 0 | 1-7 | 8-15 | 16-36
+v155 = v155.trim(0, -1).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003) +\
+       v155.trim(1, -7).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003) +\
+       v155.trim(8, -8).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003) +\
+       v155.trim(16, 0).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
 #v155a = v155i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v155i.interleave(v155).hist_levels.prefetch
 v155 = v155.adjustSize
@@ -1337,7 +1349,9 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v158i = v158
 v158 = v158.s8_exprCF(ex_y, ex_u, ex_v)
-v158 = v158.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+# scenes as AutoLevels' scene detection made them in 2025 (debug = true; the 8-bit split gives the identical output): 0 | 1-39
+v158 = v158.trim(0, -1).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003) +\
+       v158.trim(1, 0).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
 #v158a = v158i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v158i.interleave(v158).hist_levels.prefetch
 v158 = v158.adjustSize
@@ -1381,7 +1395,9 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v160i = v160
 v160 = v160.s8_exprCF(ex_y, ex_u, ex_v)
-v160 = v160.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+# scenes as AutoLevels' scene detection made them in 2025 (debug = true; the 8-bit split gives the identical output): 0 | 1-8
+v160 = v160.trim(0, -1).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003) +\
+       v160.trim(1, 0).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
 #v160a = v160i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v160i.interleave(v160).hist_levels.prefetch
 v160 = v160.adjustSize
