@@ -728,3 +728,231 @@ function s8_toYV24(clip y)
     y16 = y.Expr("x 256 *", format = "Y16").propSet("_ColorRange", 1)
     return y16.ConvertToYUV444().ConvertBits(8, dither = s8_q8 ? -1 : 0)
 }
+
+# ---------------------------------------------------------------------------------------------------------------------------
+# Colour stage in float, colour clips (2026-12-23, user: port GamMac / AutoLevels to float before the colour bundles render).
+# The blocks work on YUV444PS with every plane in 8-bit units (s8_yuvF); AdjustColorF, s8_exprCF, s8_autoLevelsCF, s8_levelsCF,
+# s8_offsetUVF and ConvertYUVMatrixF replace AdjustColor, expr(..., format = "YUV444P8"), autolevels (auto / fixed), colorYUV
+# (off_u, off_v) and ConvertYUVMatrix; s8_toYUV8 dithers to 8 bit. With s8_q8 = true they round where the 8-bit chain rounded:
+# 2025 f of v132 v133 v140 v146 (20 frames) within 1 of the 8-bit chain on 99.5-100 % of the pixels (the rest: float resize, and
+# RGB rounding through the steep part of v140's blue curve, at most 4-6).
+
+# YUV 4:4:4, 8..16 bit -> YUV444PS, every plane in 8-bit units: Y full scale (v * 255 / max, as s8_lumaF), U / V 128 + (v - mid) / 2^(b - 8)
+function s8_yuvF(clip c)
+{
+    Assert(c.Is444 && !c.IsRGB, "s8_yuvF: input must be YUV 4:4:4")
+    b = c.BitsPerComponent
+    m = s8_f(Pow(2, b) - 1)
+    h = s8_f(Pow(2, b - 1))
+    s = s8_f(Pow(2, b - 8))
+    ec = "x " + h + " - " + s + " / 128 +"
+    return Expr(c, "x 255 * " + m + " /", ec, ec, format = "YUV444PS")
+}
+
+function s8_rgb8(clip r, clip g, clip b, string ex)
+{
+    return CombinePlanes(r.Expr(ex, format = "Y8"), g.Expr(ex, format = "Y8"), b.Expr(ex, format = "Y8"), \
+                         planes = "RGB", source_planes = "YYY", pixel_type = "RGBP8").ConvertToRGB32()
+}
+
+# = AdjustColor on YUV444PS in 8-bit units (s8_yuvF). Same parameters; the input is read as BT.709 limited range (as AdjustColor reads
+# the 12-bit f), the way back is BT.601 limited range (as AdjustColor's ConvertToYV24). GamMac and Curves (GradationCurve) are 8-bit
+# RGB only and act per channel as a curve: the float RGB goes through them twice, rounded down and one level up, stacked under the
+# rounded frame that GamMac analyses (its window stays in that frame: the curve of the frame itself), and the two results are
+# interpolated with the fraction. s8_q8: the rounded frame's result is used (= the 8-bit chain).
+function AdjustColorF(clip c, int "ou", int "ov", float "red", float "grn", float "blu", int "x", int "y", int "w", int "h",\
+                      float "lo_th", float "hi_th", int "scale", int "lock_chan", bool "gam_mac", string "redPoints", string "bluePoints",\
+                      float "sat_0", float "sat", string "r_expr", string "g_expr", string "b_expr", string "matrix")
+{
+    Assert(c.PixelType == "YUV444PS", "AdjustColorF: input must be YUV444PS in 8-bit units (s8_yuvF)")
+    ou = Default(ou, 0)
+    ov = Default(ov, 0)
+    red = Default(red, 1)
+    grn = Default(grn, 1)
+    blu = Default(blu, 1)
+    x = Default(x, 20)
+    y = Default(y, 20)
+    w = Default(w, -20)
+    h = Default(h, -20)
+    lo_th = Default(lo_th, 0)
+    hi_th = Default(hi_th, 0.1)
+    scale = Default(scale, 2)
+    gam_mac = Default(gam_mac, true)
+    lock_chan = Default(lock_chan, 1)
+    redPoints = Default(redPoints, "")
+    bluePoints = Default(bluePoints, "")
+    sat = Default(sat, 1)
+    sat_0 = Default(sat_0, 1)
+    matrix = Default(matrix, "Rec709")
+
+    yy = c.ExtractY
+    uu = c.ExtractU
+    vv = c.ExtractV
+    # ColorYUV(off_u, off_v), tweak(sat = sat_0): both clamp to 0..255
+    uu = ou == 0 ? uu : uu.Expr("x " + s8_f(ou) + " + 0 max 255 min").s8_q()
+    vv = ov == 0 ? vv : vv.Expr("x " + s8_f(ov) + " + 0 max 255 min").s8_q()
+    uu = uu.s8_satF(sat_0)
+    vv = vv.s8_satF(sat_0)
+    if (gam_mac) {
+        # to RGB 0..255 (ConvertToRGB: limited range, clamped)
+        kr = s8_kr(matrix)
+        kb = s8_kb(matrix)
+        kg = 1. - kr - kb
+        pre = "x 16 - 219 / YN^ y 128 - 224 / UN^ z 128 - 224 / VN^ "
+        er = pre + "YN VN " + s8_f(2. * (1. - kr)) + " * + 255 * 0 max 255 min"
+        eg = pre + "YN UN " + s8_f(2. * (1. - kb) * kb / kg) + " * - VN " + s8_f(2. * (1. - kr) * kr / kg) + " * - 255 * 0 max 255 min"
+        eb = pre + "YN UN " + s8_f(2. * (1. - kb)) + " * + 255 * 0 max 255 min"
+        rf = Expr(yy, uu, vv, er).s8_q()
+        gf = Expr(yy, uu, vv, eg).s8_q()
+        bf = Expr(yy, uu, vv, eb).s8_q()
+        hh = c.Height
+        st = StackVertical(s8_rgb8(rf, gf, bf, "x 0.5 + floor"), s8_rgb8(rf, gf, bf, "x floor"), s8_rgb8(rf, gf, bf, "x floor 1 + 255 min"))
+        st = st.GamMac(LockChan=lock_chan, Scale=scale, loTh=lo_th, hiTh=hi_th, RedMul=red, GrnMul=grn, BluMul=blu, verbosity=5, show=false, \
+                       x=x, y=y, w=w, h=(h <= 0 ? h - 2 * hh : h))
+        st = st.Curves(redPoints = redPoints, bluePoints = bluePoints).ConvertToPlanarRGB()
+        t  = st.Crop(0, 0, 0, hh)
+        lo = st.Crop(0, hh, 0, hh)
+        hi = st.Crop(0, 2 * hh, 0, hh)
+        ip = "z z floor - F^ x y x - F * +"
+        rf = s8_q8 ? t.ExtractR.ConvertBits(32).Expr("x 255 *") : Expr(lo.ExtractR, hi.ExtractR, rf, ip, format = "Y32")
+        gf = s8_q8 ? t.ExtractG.ConvertBits(32).Expr("x 255 *") : Expr(lo.ExtractG, hi.ExtractG, gf, ip, format = "Y32")
+        bf = s8_q8 ? t.ExtractB.ConvertBits(32).Expr("x 255 *") : Expr(lo.ExtractB, hi.ExtractB, bf, ip, format = "Y32")
+        re = defined(r_expr)
+        ge = defined(g_expr)
+        be = defined(b_expr)
+        r2 = re ? Expr(rf, gf, bf, r_expr + " 0 max 255 min").s8_q() : rf
+        g2 = ge ? Expr(rf, gf, bf, g_expr + " 0 max 255 min").s8_q() : gf
+        b2 = be ? Expr(rf, gf, bf, b_expr + " 0 max 255 min").s8_q() : bf
+        # back to YUV, BT.601 limited range (AdjustColor's ConvertToYV24)
+        yy = Expr(r2, g2, b2, "x 0.299 * y 0.587 * + z 0.114 * + 219 * 255 / 16 +").s8_q()
+        uu = Expr(r2, g2, b2, "x -0.168735892 * y -0.331264108 * + z 0.5 * + 224 * 255 / 128 +").s8_q()
+        vv = Expr(r2, g2, b2, "x 0.5 * y -0.418687589 * + z -0.081312411 * + 224 * 255 / 128 +").s8_q()
+    }
+    uu = uu.s8_satF(sat)
+    vv = vv.s8_satF(sat)
+    return CombinePlanes(yy, uu, vv, planes = "YUV", source_planes = "YYY", pixel_type = "YUV444PS")
+}
+
+# tweak(sat, coring = false) on one chroma plane (Y32, 8-bit units): (u - 128) * sat + 128, clamped. s8_q8: as the plugin, which
+# multiplies by round(sat * 4096) / 4096 and rounds down (on average 0.5 lower than exact)
+function s8_satF(clip p, float sat)
+{
+    return sat == 1 ? p : s8_q8 ? p.Expr("x 128 - " + s8_f(Round(sat * 4096) / 4096.) + " * floor 128 + 0 max 255 min") \
+                                : p.Expr("x 128 - " + s8_f(sat) + " * 128 + 0 max 255 min")
+}
+
+# expr(c.extractY, c.extractU, c.extractV, ex_y, ex_u, ex_v, format = "YUV444P8") of the colour blocks, on YUV444PS: every plane's
+# expression reads x = Y, y = U, z = V; 8-bit units, clamped to 0..255 as the 8-bit output was
+function s8_exprCF(clip c, string ey, string eu, string ev)
+{
+    r = Expr(c.ExtractY, c.ExtractU, c.ExtractV, ey + " 0 max 255 min", eu + " 0 max 255 min", ev + " 0 max 255 min", format = "YUV444PS")
+    return s8_q8 ? r.Expr("x 0.5 + floor", "x 0.5 + floor", "x 0.5 + floor") : r
+}
+
+# levels of the AutoLevels plugin on a YUV clip, for YUV444PS in 8-bit units: luma as s8_levelsF, chroma (u - 128) * gain + 128 with
+# the luma's gain, clamped (plugin: 128 + trunc((u - 128) * gain + 0.5), measured 2026-12-23)
+function s8_levelsChromaEx(string g)
+{
+    return s8_q8 ? "x 128 - " + g + " * 0.5 + trunc 128 + 0 max 255 min" : "x 128 - " + g + " * 128 + 0 max 255 min"
+}
+function s8_levelsCF(clip c, int "input_low", int "output_low", int "input_high", int "output_high")
+{
+    il = Default(input_low, 0)
+    ol = Default(output_low, 0)
+    ih = Default(input_high, 255)
+    oh = Default(output_high, 255)
+    g  = s8_f(Float(oh - ol) / (ih - il))
+    ey = "x " + String(il) + " max " + String(ih) + " min " + String(il) + " - " + String(oh - ol) + " * " + String(ih - il) + " / " + String(ol) + " +"
+    ec = s8_levelsChromaEx(g)
+    r  = Expr(c, ey, ec, ec)
+    return s8_q8 ? r.Expr("x 0.5 + floor", "x", "x") : r
+}
+
+# = autolevels(filterRadius, ignore_low, ignore_high, border_l, border_r, gamma) of the AutoLevels plugin on a YUV clip (no scene
+# detection: a clip is one scene), for YUV444PS in 8-bit units: luma as s8_autoLevelsF (points from the luma rounded to 8 bit,
+# without border_l / border_r columns), chroma scaled around 128 with the same gain (as s8_levelsCF). gamma (plugin, measured
+# 2026-12-23 on a ramp): luma = 16 + 219 * t ^ (1 / gamma), t = (x - low) / (high - low) clipped to 0..1; chroma does not change
+function s8_autoLevelsCF(clip c, int "filterRadius", float "ignore_low", float "ignore_high", int "border_l", int "border_r", \
+                         float "gamma")
+{
+    gm = Default(gamma, 1.)
+    r  = Default(filterRadius, 0)
+    il = String(Default(ignore_low, 0.003) * 100., "%.6f")
+    ih = String(Default(ignore_high, 0.003) * 100., "%.6f")
+    bl = Default(border_l, 0)
+    br = Default(border_r, 0)
+    global s8_al_count = s8_al_count + 1
+    g  = "s8_al" + String(s8_al_count)
+    Eval("global " + g + " = c.ExtractY.Crop(" + String(bl) + ", 0, " + String(-br) + ", 0).Expr(" + chr(34) + "x 0.5 + floor" + chr(34) + \
+         ", format = " + chr(34) + "Y8" + chr(34) + ")")
+    nl = chr(10)
+    q  = chr(34)
+    v  = g + "_"
+    s  = v + "cf = current_frame" + nl + v + "src = last" + nl + \
+         v + "n0 = max(0, " + v + "cf - " + String(r) + ")" + nl + \
+         v + "n1 = min(" + g + ".FrameCount - 1, " + v + "cf + " + String(r) + ")" + nl + \
+         v + "lo = 0." + nl + v + "hi = 0." + nl + \
+         "for (" + v + "k = " + v + "n0, " + v + "n1) {" + nl + \
+         "    " + v + "lo = " + v + "lo + YPlaneMin(" + g + ".Trim(" + v + "k, -1), " + il + ")" + nl + \
+         "    " + v + "hi = " + v + "hi + YPlaneMax(" + g + ".Trim(" + v + "k, -1), " + ih + ")" + nl + \
+         "}" + nl + \
+         v + "lo = " + v + "lo / (" + v + "n1 - " + v + "n0 + 1)" + nl + \
+         v + "hi = " + v + "hi / (" + v + "n1 - " + v + "n0 + 1)" + nl + \
+         v + "lo = s8_q8 ? Round(" + v + "lo) : " + v + "lo" + nl + \
+         v + "hi = s8_q8 ? Round(" + v + "hi) : " + v + "hi" + nl + \
+         v + "g = String(219. / max(" + v + "hi - " + v + "lo, 1.), " + q + "%.9f" + q + ")" + nl + \
+         v + "c = s8_levelsChromaEx(" + v + "g)" + nl + \
+         (gm == 1. ? \
+         "Expr(" + v + "src, " + q + "x " + q + " + String(" + v + "lo, " + q + "%.6f" + q + ") + " + q + " - " + q + " + " + v + "g + " + q + \
+         " * 16 + 16 max 235 min" + q + ", " + v + "c, " + v + "c)" : \
+         "Expr(" + v + "src, " + q + "x " + q + " + String(" + v + "lo, " + q + "%.6f" + q + ") + " + q + " - " + q + " + " + v + "g + " + q + \
+         " * 219 / 0 max 1 min " + s8_f(1. / gm) + " pow 219 * 16 +" + q + ", " + v + "c, " + v + "c)")
+    r2 = ScriptClip(c, s, local = true)
+    return s8_q8 ? r2.Expr("x 0.5 + floor", "x", "x") : r2
+}
+
+# colorYUV(off_u, off_v) on YUV444PS in 8-bit units (clamped as in 8 bit)
+function s8_offsetUVF(clip c, float "off_u", float "off_v")
+{
+    ou = Default(off_u, 0)
+    ov = Default(off_v, 0)
+    return Expr(c, "x", "x " + s8_f(ou) + " + 0 max 255 min", "x " + s8_f(ov) + " + 0 max 255 min")
+}
+
+# ConvertYUVMatrix for YUV444PS in 8-bit units (same expressions; s8_q8: rounded as the 8-bit version)
+function ConvertYUVMatrixF(clip c, string from, string to)
+{
+    Assert(c.PixelType == "YUV444PS", "ConvertYUVMatrixF: input must be YUV444PS in 8-bit units")
+    kr  = s8_kr(from)
+    kb  = s8_kb(from)
+    kg  = 1. - kr - kb
+    kr2 = s8_kr(to)
+    kb2 = s8_kb(to)
+    kg2 = 1. - kr2 - kb2
+    a   = 2. * (1. - kr)
+    b   = 2. * (1. - kb)
+    a2  = 2. * (1. - kr2)
+    b2  = 2. * (1. - kb2)
+    sy  = s8_full(from) ? 255. : 219.
+    oy  = s8_full(from) ? 0. : 16.
+    sc  = s8_full(from) ? 255. : 224.
+    pre = "x " + s8_f(oy) + " - " + s8_f(sy) + " / YN^ y 128 - " + s8_f(sc) + " / UN^ z 128 - " + s8_f(sc) + " / VN^ "
+    cyu = b * (kb2 - kg2 * kb / kg)
+    cyv = a * (kr2 - kg2 * kr / kg)
+    ty  = "YN UN " + s8_f(cyu) + " * + VN " + s8_f(cyv) + " * + "
+    tu  = "UN " + s8_f((b - cyu) / b2) + " * VN " + s8_f(cyv / b2) + " * - "
+    tv  = "VN " + s8_f((a - cyv) / a2) + " * UN " + s8_f(cyu / a2) + " * - "
+    sy2 = s8_full(to) ? 255. : 219.
+    oy2 = s8_full(to) ? 0. : 16.
+    sc2 = s8_full(to) ? 255. : 224.
+    r = Expr(c.ExtractY, c.ExtractU, c.ExtractV, pre + ty + s8_f(sy2) + " * " + s8_f(oy2) + " +", pre + tu + s8_f(sc2) + " * 128 +", \
+             pre + tv + s8_f(sc2) + " * 128 +", format = "YUV444PS")
+    return s8_q8 ? r.Expr("x 0.5 + floor 0 max 255 min", "x 0.5 + floor 0 max 255 min", "x 0.5 + floor 0 max 255 min") : r
+}
+
+# YUV444PS in 8-bit units -> YV24: through 16 bit (x * 256) with ordered dither on every plane (s8_q8: rounded)
+function s8_toYUV8(clip c)
+{
+    c16 = Expr(c, "x 256 *", "x 256 *", "x 256 *", format = "YUV444P16").propSet("_ColorRange", 1)
+    return c16.ConvertBits(8, dither = s8_q8 ? -1 : 0)
+}

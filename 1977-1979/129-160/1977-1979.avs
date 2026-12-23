@@ -663,71 +663,74 @@ import("..\common.avs")
 
 # 129
 
-v129 = LSMASHVideoSource(dst_dir + "v129f.mp4").ConvertToYV24()
+v129 = LSMASHVideoSource(dst_dir + "v129f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v129o = v129
-v129 = v129.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v129 = v129.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.3 / G0^ 1.3 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v129i = v129
-v129 = expr(v129.extractY, v129.extractU, v129.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v129 = v129.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v129a = v129i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v129 = v129.s8_exprF(ex_y)
+#v129 = v129.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v129a = v129i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v129i.interleave(v129).hist_levels.prefetch
 v129 = v129.adjustSize
+v129 = v129.s8_toYV24      # 8 bit, ordered dither
 v129 = v129.assumeFPS(18)
 v129 = v129.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v129.prefetch
 #adjustframerate
 
-v130 = LSMASHVideoSource(dst_dir + "v130f.mp4").ConvertToYV24()
+v130 = LSMASHVideoSource(dst_dir + "v130f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v130o = v130
-v130 = v130.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v130 = v130.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.3 / G0^ 1.3 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v130i = v130
-v130 = expr(v130.extractY, v130.extractU, v130.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v130 = v130.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v130a = v130i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v130 = v130.s8_exprF(ex_y)
+#v130 = v130.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v130a = v130i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v130i.interleave(v130).hist_levels.prefetch
 v130 = v130.adjustSize
+v130 = v130.s8_toYV24      # 8 bit, ordered dither
 v130 = v130.assumeFPS(18)
 v130 = v130.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v130.prefetch
 #adjustframerate
 
-v131 = LSMASHVideoSource(dst_dir + "v131f.mp4").ConvertToYV24()
+v131 = LSMASHVideoSource(dst_dir + "v131f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v131o = v131
-v131 = v131.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v131 = v131.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.3 / G0^ 1.3 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v131i = v131
-v131 = expr(v131.extractY, v131.extractU, v131.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v131 = v131.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v131a = v131i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v131 = v131.s8_exprF(ex_y)
+#v131 = v131.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v131a = v131i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v131i.interleave(v131).hist_levels.prefetch
 v131 = v131.adjustSize
+v131 = v131.s8_toYV24      # 8 bit, ordered dither
 v131 = v131.assumeFPS(18)
 v131 = v131.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v131.prefetch
 #adjustframerate
 
-v132 = LSMASHVideoSource(dst_dir + "v132f.mp4").ConvertToYV24()
+v132 = LSMASHVideoSource(dst_dir + "v132f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v132o = v132
 #return v132.histogram.prefetch
-v132 = v132.AdjustColor(ou = +2, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)#,\
+v132 = v132.AdjustColorF(ou = +2, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)#,\
 #return v132.crop(500, 200, -400, -200).histogram.prefetch
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.7 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
@@ -735,182 +738,190 @@ ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 -
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v132i = v132
-v132 = expr(v132.extractY, v132.extractU, v132.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v132 = v132.autolevels(filterRadius=9, border_l = 10, border_r = 10, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v132 = v132.autolevels(autolevel = false, input_low = 0, output_low = 4, input_high = 255, output_high = 240)
-v132a = v132i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
-v132 = v132.colorYUV(off_u = -2, off_v = -2)
+v132 = v132.s8_exprCF(ex_y, ex_u, ex_v)
+v132 = v132.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.003, border_l=10, border_r=10)
+v132 = v132.s8_levelsCF(input_low = 0, output_low = 4, input_high = 255, output_high = 240)
+#v132a = v132i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v132 = v132.s8_offsetUVF(off_u = -2, off_v = -2)
 #return v132.histogram.prefetch
 #return v132i.interleave(v132).hist_levels.prefetch
 v132 = v132.adjustSize
 v132 = v132.assumeFPS(18)
-v132 = v132.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v132 = v132.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v132 = v132.s8_toYUV8      # 8 bit, ordered dither
 v132 = v132.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v132.prefetch
 #adjustframerate
 
-v133 = LSMASHVideoSource(dst_dir + "v133f.mp4").ConvertToYV24()
+v133 = LSMASHVideoSource(dst_dir + "v133f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v133o = v133
 #return v133.histogram.prefetch
-v133 = v133.AdjustColor(ou = +8, ov = -4, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)#,\
+v133 = v133.AdjustColorF(ou = +8, ov = -4, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)#,\
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v133i = v133
-v133 = expr(v133.extractY, v133.extractU, v133.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v133 = v133.autolevels(filterRadius=9, minRng=0, ignore_low=0.009, ignore_high=0.0003, gamma=1.)
-v133a = v133i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
-v133 = v133.colorYUV(off_u = -2, off_v = -2)
+v133 = v133.s8_exprCF(ex_y, ex_u, ex_v)
+v133 = v133.s8_autoLevelsCF(filterRadius=9, ignore_low=0.009, ignore_high=0.0003)
+#v133a = v133i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v133 = v133.s8_offsetUVF(off_u = -2, off_v = -2)
 #return v133.hist_levels.prefetch
 #return v133i.interleave(v133).hist_levels.prefetch
 v133 = v133.adjustSize
 v133 = v133.assumeFPS(18)
-v133 = v133.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v133 = v133.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v133 = v133.s8_toYUV8      # 8 bit, ordered dither
 v133 = v133.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v133.prefetch
 #adjustframerate
 
-v134 = LSMASHVideoSource(dst_dir + "v134f.mp4").ConvertToYV24()
+v134 = LSMASHVideoSource(dst_dir + "v134f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 #v134 = v134.autolevels(input_low = 0, output_low = 0, input_high = 255, output_high = 235, autolevel = false, filterRadius = 0, minRng = 0)
 b_ex = undefined
 v134o = v134
 #return v134.histogram.prefetch
-v134 = v134.AdjustColor(ou = +12, ov = -4, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)#,\
+v134 = v134.AdjustColorF(ou = +12, ov = -4, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)#,\
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v134i = v134
-v134 = expr(v134.extractY, v134.extractU, v134.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v134 = v134.autolevels(filterRadius=9, minRng=0, ignore_low=0.009, ignore_high=0.0003, gamma=1.)
-v134a = v134i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
-v134 = v134.colorYUV(off_u = -2, off_v = -2)
+v134 = v134.s8_exprCF(ex_y, ex_u, ex_v)
+v134 = v134.s8_autoLevelsCF(filterRadius=9, ignore_low=0.009, ignore_high=0.0003)
+#v134a = v134i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v134 = v134.s8_offsetUVF(off_u = -2, off_v = -2)
 #return v134i.interleave(v134).hist_levels.prefetch
 v134 = v134.adjustSize
 v134 = v134.assumeFPS(18)
-v134 = v134.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v134 = v134.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v134 = v134.s8_toYUV8      # 8 bit, ordered dither
 v134 = v134.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v134.prefetch
 #adjustframerate
 
-v135 = LSMASHVideoSource(dst_dir + "v135f.mp4").ConvertToYV24()
+v135 = LSMASHVideoSource(dst_dir + "v135f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v135o = v135
-v135 = v135.AdjustColor(ou = +4, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
+v135 = v135.AdjustColorF(ou = +4, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v135i = v135
-v135 = expr(v135.extractY, v135.extractU, v135.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v135 = v135.autolevels(filterRadius=9, minRng=0, ignore_low=0.009, ignore_high=0.0003, gamma=1.)
-v135a = v135i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
-v135 = v135.colorYUV(off_u = -2, off_v = -2)
+v135 = v135.s8_exprCF(ex_y, ex_u, ex_v)
+v135 = v135.s8_autoLevelsCF(filterRadius=9, ignore_low=0.009, ignore_high=0.0003)
+#v135a = v135i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v135 = v135.s8_offsetUVF(off_u = -2, off_v = -2)
 #return v135i.interleave(v135).hist_levels.prefetch
 v135 = v135.adjustSize
 v135 = v135.assumeFPS(18)
-v135 = v135.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v135 = v135.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v135 = v135.s8_toYUV8      # 8 bit, ordered dither
 v135 = v135.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v135.prefetch
 #adjustframerate
 
-v136 = LSMASHVideoSource(dst_dir + "v136f.mp4").ConvertToYV24()
+v136 = LSMASHVideoSource(dst_dir + "v136f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v136o = v136
-v136 = v136.AdjustColor(ou = +4, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
+v136 = v136.AdjustColorF(ou = +4, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v136i = v136
-v136 = expr(v136.extractY, v136.extractU, v136.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v136 = v136.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v136a = v136i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
-v136 = v136.colorYUV(off_u = -2, off_v = -2)
+v136 = v136.s8_exprCF(ex_y, ex_u, ex_v)
+v136 = v136.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)
+#v136a = v136i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v136 = v136.s8_offsetUVF(off_u = -2, off_v = -2)
 #return v136i.interleave(v136).hist_levels.prefetch
 v136 = v136.adjustSize
 v136 = v136.assumeFPS(18)
-v136 = v136.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v136 = v136.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v136 = v136.s8_toYUV8      # 8 bit, ordered dither
 v136 = v136.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v136.prefetch
 #adjustframerate
 
-v137 = LSMASHVideoSource(dst_dir + "v137f.mp4").ConvertToYV24()
+v137 = LSMASHVideoSource(dst_dir + "v137f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 #return v137.histogram.prefetch
 v137o = v137
-v137 = v137.AdjustColor(ou = +4, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
+v137 = v137.AdjustColorF(ou = +4, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v137i = v137
-v137 = expr(v137.extractY, v137.extractU, v137.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v137 = v137.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v137a = v137i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
-v137 = v137.colorYUV(off_u = -2, off_v = -2)
+v137 = v137.s8_exprCF(ex_y, ex_u, ex_v)
+v137 = v137.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)
+#v137a = v137i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v137 = v137.s8_offsetUVF(off_u = -2, off_v = -2)
 #return v137i.interleave(v137).hist_levels.prefetch
 v137 = v137.adjustSize
 v137 = v137.assumeFPS(18)
-v137 = v137.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v137 = v137.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v137 = v137.s8_toYUV8      # 8 bit, ordered dither
 v137 = v137.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v137.prefetch
 #adjustframerate
 
-v138 = LSMASHVideoSource(dst_dir + "v138f.mp4").ConvertToYV24()
+v138 = LSMASHVideoSource(dst_dir + "v138f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v138o = v138
-v138 = v138.AdjustColor(ou = +4, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
+v138 = v138.AdjustColorF(ou = +4, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v138i = v138
-v138 = expr(v138.extractY, v138.extractU, v138.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v138 = v138.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v138a = v138i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
-v138 = v138.colorYUV(off_u = -2, off_v = -2)
+v138 = v138.s8_exprCF(ex_y, ex_u, ex_v)
+v138 = v138.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)
+#v138a = v138i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v138 = v138.s8_offsetUVF(off_u = -2, off_v = -2)
 #return v138i.interleave(v138).hist_levels.prefetch
 v138 = v138.adjustSize
 v138 = v138.assumeFPS(18)
-v138 = v138.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v138 = v138.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v138 = v138.s8_toYUV8      # 8 bit, ordered dither
 v138 = v138.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v138.prefetch
 #adjustframerate
 
-v139 = LSMASHVideoSource(dst_dir + "v139f.mp4").ConvertToYV24()
+v139 = LSMASHVideoSource(dst_dir + "v139f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v139o = v139
-v139 = v139.AdjustColor(ou = +10, ov = -8, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
+v139 = v139.AdjustColorF(ou = +10, ov = -8, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v139i = v139
-v139 = expr(v139.extractY, v139.extractU, v139.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v139 = v139.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v139a = v139i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v139 = v139.s8_exprCF(ex_y, ex_u, ex_v)
+v139 = v139.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)
+#v139a = v139i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v139i.interleave(v139).hist_levels.prefetch
 v139 = v139.adjustSize
 v139 = v139.assumeFPS(18)
-v139 = v139.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v139 = v139.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v139 = v139.s8_toYUV8      # 8 bit, ordered dither
 v139 = v139.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v139.prefetch
 #adjustframerate
 
-v140 = LSMASHVideoSource(dst_dir + "v140f.mp4").ConvertToYV24()
+v140 = LSMASHVideoSource(dst_dir + "v140f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v140o = v140
-v140 = v140.AdjustColor(ou = +10, ov = -10, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex,\
+v140 = v140.AdjustColorF(ou = +10, ov = -10, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex,\
                         bluePoints="0,0, 26,0, 40,7, 48,33, 66,57, 86,86, 107,107, 140,140, 150,150, 170,170, 180,180, 200,200, 220,220, 255,255")
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
@@ -918,21 +929,22 @@ ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 -
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v140i = v140
-v140 = expr(v140.extractY, v140.extractU, v140.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v140 = v140.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
-v140a = v140i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v140 = v140.s8_exprCF(ex_y, ex_u, ex_v)
+v140 = v140.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+#v140a = v140i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v140i.interleave(v140).hist_levels.prefetch
 v140 = v140.adjustSize
 v140 = v140.assumeFPS(18)
-v140 = v140.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v140 = v140.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v140 = v140.s8_toYUV8      # 8 bit, ordered dither
 v140 = v140.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v140.prefetch
 #adjustframerate
 
-v141 = LSMASHVideoSource(dst_dir + "v141f.mp4").ConvertToYV24()
+v141 = LSMASHVideoSource(dst_dir + "v141f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v141o = v141
-v141 = v141.AdjustColor(ou = +10, ov = -10, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex,\
+v141 = v141.AdjustColorF(ou = +10, ov = -10, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex,\
                         bluePoints="0,0, 26,0, 40,7, 48,33, 66,57, 86,86, 107,107, 141,141, 150,150, 170,170, 180,180, 200,200, 220,220, 255,255")
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
@@ -940,21 +952,22 @@ ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 -
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v141i = v141
-v141 = expr(v141.extractY, v141.extractU, v141.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v141 = v141.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
-v141a = v141i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v141 = v141.s8_exprCF(ex_y, ex_u, ex_v)
+v141 = v141.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+#v141a = v141i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v141i.interleave(v141).hist_levels.prefetch
 v141 = v141.adjustSize
 v141 = v141.assumeFPS(18)
-v141 = v141.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v141 = v141.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v141 = v141.s8_toYUV8      # 8 bit, ordered dither
 v141 = v141.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v141.prefetch
 #adjustframerate
 
-v142 = LSMASHVideoSource(dst_dir + "v142f.mp4").ConvertToYV24()
+v142 = LSMASHVideoSource(dst_dir + "v142f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v142o = v142
-v142 = v142.AdjustColor(ou = +10, ov = -10, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex,\
+v142 = v142.AdjustColorF(ou = +10, ov = -10, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex,\
                         bluePoints="0,0, 26,0, 40,7, 48,33, 66,57, 86,86, 107,107, 141,141, 150,150, 170,170, 180,180, 200,200, 220,220, 255,255")
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
@@ -962,21 +975,22 @@ ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 -
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v142i = v142
-v142 = expr(v142.extractY, v142.extractU, v142.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v142 = v142.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
-v142a = v142i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v142 = v142.s8_exprCF(ex_y, ex_u, ex_v)
+v142 = v142.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+#v142a = v142i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v142i.interleave(v142).hist_levels.prefetch
 v142 = v142.adjustSize
 v142 = v142.assumeFPS(18)
-v142 = v142.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v142 = v142.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v142 = v142.s8_toYUV8      # 8 bit, ordered dither
 v142 = v142.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v142.prefetch
 #adjustframerate
 
-v143 = LSMASHVideoSource(dst_dir + "v143f.mp4").ConvertToYV24()
+v143 = LSMASHVideoSource(dst_dir + "v143f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v143o = v143
-v143 = v143.AdjustColor(ou = +10, ov = -10, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex,\
+v143 = v143.AdjustColorF(ou = +10, ov = -10, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex,\
                         bluePoints="0,0, 26,0, 40,7, 48,33, 66,57, 86,86, 107,107, 142,142, 150,150, 170,170, 180,180, 200,200, 220,220, 255,255")
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
@@ -984,65 +998,68 @@ ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 -
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v143i = v143
-v143 = expr(v143.extractY, v143.extractU, v143.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v143 = v143.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
-v143a = v143i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v143 = v143.s8_exprCF(ex_y, ex_u, ex_v)
+v143 = v143.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+#v143a = v143i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v143i.interleave(v143).hist_levels.prefetch
 v143 = v143.adjustSize
 v143 = v143.assumeFPS(18)
-v143 = v143.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v143 = v143.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v143 = v143.s8_toYUV8      # 8 bit, ordered dither
 v143 = v143.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v143.prefetch
 #adjustframerate
 
-v144 = LSMASHVideoSource(dst_dir + "v144f.mp4").ConvertToYV24()
+v144 = LSMASHVideoSource(dst_dir + "v144f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v144o = v144
-v144 = v144.AdjustColor(ou = +2, ov = -2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
+v144 = v144.AdjustColorF(ou = +2, ov = -2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v144i = v144
-v144 = expr(v144.extractY, v144.extractU, v144.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v144 = v144.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
-v144a = v144i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
-v144 = v144.colorYUV(off_u = -2, off_v = -2)
+v144 = v144.s8_exprCF(ex_y, ex_u, ex_v)
+v144 = v144.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+#v144a = v144i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v144 = v144.s8_offsetUVF(off_u = -2, off_v = -2)
 #return v144i.interleave(v144).hist_levels.prefetch
 v144 = v144.adjustSize
 v144 = v144.assumeFPS(18)
-v144 = v144.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v144 = v144.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v144 = v144.s8_toYUV8      # 8 bit, ordered dither
 v144 = v144.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v144.prefetch
 #adjustframerate
 
-v145 = LSMASHVideoSource(dst_dir + "v145f.mp4").ConvertToYV24()
+v145 = LSMASHVideoSource(dst_dir + "v145f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v145o = v145
-v145 = v145.AdjustColor(ou = +2, ov = -2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
+v145 = v145.AdjustColorF(ou = +2, ov = -2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v145i = v145
-v145 = expr(v145.extractY, v145.extractU, v145.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v145 = v145.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
-v145a = v145i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
-v145 = v145.colorYUV(off_u = -2, off_v = -0)
+v145 = v145.s8_exprCF(ex_y, ex_u, ex_v)
+v145 = v145.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+#v145a = v145i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v145 = v145.s8_offsetUVF(off_u = -2, off_v = -0)
 #return v145i.interleave(v145).hist_levels.prefetch
 v145 = v145.adjustSize
 v145 = v145.assumeFPS(18)
-v145 = v145.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v145 = v145.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v145 = v145.s8_toYUV8      # 8 bit, ordered dither
 v145 = v145.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v145.prefetch
 #adjustframerate
 
-v146 = LSMASHVideoSource(dst_dir + "v146f.mp4").ConvertToYV24()
+v146 = LSMASHVideoSource(dst_dir + "v146f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v146o = v146
-v146 = v146.AdjustColor(ou = +2, ov = -2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex,\
+v146 = v146.AdjustColorF(ou = +2, ov = -2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex,\
                         bluePoints="0,0, 26,0, 40,7, 48,33, 66,57, 86,86, 107,107, 145,145, 150,150, 170,170, 180,180, 200,200, 220,220, 255,255")
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
@@ -1050,312 +1067,327 @@ ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 -
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v146i = v146
-v146 = expr(v146.extractY, v146.extractU, v146.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v146 = v146.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
-v146a = v146i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
-v146 = v146.colorYUV(off_u = -2, off_v = -2)
+v146 = v146.s8_exprCF(ex_y, ex_u, ex_v)
+v146 = v146.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+#v146a = v146i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v146 = v146.s8_offsetUVF(off_u = -2, off_v = -2)
 #return v146i.interleave(v146).hist_levels.prefetch
 v146 = v146.adjustSize
 v146 = v146.assumeFPS(18)
-v146 = v146.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v146 = v146.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v146 = v146.s8_toYUV8      # 8 bit, ordered dither
 v146 = v146.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v146.prefetch
 #adjustframerate
 
-v147 = LSMASHVideoSource(dst_dir + "v147f.mp4").ConvertToYV24()
+v147 = LSMASHVideoSource(dst_dir + "v147f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v147o = v147
-v147 = v147.AdjustColor(ou = +2, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v147 = v147.AdjustColorF(ou = +2, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v147i = v147
-v147 = expr(v147.extractY, v147.extractU, v147.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v147 = v147.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
-v147a = v147i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v147 = v147.s8_exprCF(ex_y, ex_u, ex_v)
+v147 = v147.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+#v147a = v147i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v147i.interleave(v147).hist_levels.prefetch
 v147 = v147.adjustSize
 v147 = v147.assumeFPS(18)
-v147 = v147.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v147 = v147.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v147 = v147.s8_toYUV8      # 8 bit, ordered dither
 v147 = v147.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v147.prefetch
 #adjustframerate
 
-v148 = LSMASHVideoSource(dst_dir + "v148f.mp4").ConvertToYV24()
+v148 = LSMASHVideoSource(dst_dir + "v148f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v148o = v148
-v148 = v148.AdjustColor(ou = +2, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v148 = v148.AdjustColorF(ou = +2, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v148i = v148
-v148 = expr(v148.extractY, v148.extractU, v148.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v148 = v148.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
-v148a = v148i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
-v148 = v148.colorYUV(off_u = -2, off_v = -2)
+v148 = v148.s8_exprCF(ex_y, ex_u, ex_v)
+v148 = v148.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+#v148a = v148i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v148 = v148.s8_offsetUVF(off_u = -2, off_v = -2)
 #return v148i.interleave(v148).hist_levels.prefetch
 v148 = v148.adjustSize
 v148 = v148.assumeFPS(18)
-v148 = v148.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v148 = v148.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v148 = v148.s8_toYUV8      # 8 bit, ordered dither
 v148 = v148.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v148.prefetch
 #adjustframerate
 
-v149 = LSMASHVideoSource(dst_dir + "v149f.mp4").ConvertToYV24()
+v149 = LSMASHVideoSource(dst_dir + "v149f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v149o = v149
-v149 = v149.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v149 = v149.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v149i = v149
-v149 = expr(v149.extractY, v149.extractU, v149.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v149 = v149.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
-v149a = v149i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
-v149 = v149.colorYUV(off_u = +2, off_v = -0)
+v149 = v149.s8_exprCF(ex_y, ex_u, ex_v)
+v149 = v149.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+#v149a = v149i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v149 = v149.s8_offsetUVF(off_u = +2, off_v = -0)
 #return v149i.interleave(v149).hist_levels.prefetch
 v149 = v149.adjustSize
 v149 = v149.assumeFPS(18)
-v149 = v149.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v149 = v149.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v149 = v149.s8_toYUV8      # 8 bit, ordered dither
 v149 = v149.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v149.prefetch
 #adjustframerate
 
-v150 = LSMASHVideoSource(dst_dir + "v150f.mp4").ConvertToYV24()
+v150 = LSMASHVideoSource(dst_dir + "v150f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v150o = v150
-v150 = v150.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v150 = v150.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v150i = v150
-v150 = expr(v150.extractY, v150.extractU, v150.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v150 = v150.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
-v150a = v150i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
-v150 = v150.colorYUV(off_u = +2, off_v = -0)
+v150 = v150.s8_exprCF(ex_y, ex_u, ex_v)
+v150 = v150.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+#v150a = v150i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v150 = v150.s8_offsetUVF(off_u = +2, off_v = -0)
 #return v150i.interleave(v150).hist_levels.prefetch
 v150 = v150.adjustSize
 v150 = v150.assumeFPS(18)
-v150 = v150.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v150 = v150.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v150 = v150.s8_toYUV8      # 8 bit, ordered dither
 v150 = v150.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v150.prefetch
 #adjustframerate
 
-v151 = LSMASHVideoSource(dst_dir + "v151f.mp4").ConvertToYV24()
+v151 = LSMASHVideoSource(dst_dir + "v151f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v151o = v151
-v151 = v151.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v151 = v151.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v151i = v151
-v151 = expr(v151.extractY, v151.extractU, v151.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v151 = v151.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
-v151a = v151i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
-v151 = v151.colorYUV(off_u = +2, off_v = -0)
+v151 = v151.s8_exprCF(ex_y, ex_u, ex_v)
+v151 = v151.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+#v151a = v151i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v151 = v151.s8_offsetUVF(off_u = +2, off_v = -0)
 #return v151i.interleave(v151).hist_levels.prefetch
 v151 = v151.adjustSize
 v151 = v151.assumeFPS(18)
-v151 = v151.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v151 = v151.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v151 = v151.s8_toYUV8      # 8 bit, ordered dither
 v151 = v151.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v151.prefetch
 #adjustframerate
 
-v152 = LSMASHVideoSource(dst_dir + "v152f.mp4").ConvertToYV24()
+v152 = LSMASHVideoSource(dst_dir + "v152f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v152o = v152
-v152 = v152.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v152 = v152.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v152i = v152
-v152 = expr(v152.extractY, v152.extractU, v152.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v152 = v152.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
-v152a = v152i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v152 = v152.s8_exprCF(ex_y, ex_u, ex_v)
+v152 = v152.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+#v152a = v152i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v152i.interleave(v152).hist_levels.prefetch
 v152 = v152.adjustSize
 v152 = v152.assumeFPS(18)
-v152 = v152.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v152 = v152.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v152 = v152.s8_toYUV8      # 8 bit, ordered dither
 v152 = v152.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v152.prefetch
 #adjustframerate
 
-v153 = LSMASHVideoSource(dst_dir + "v153f.mp4").ConvertToYV24()
+v153 = LSMASHVideoSource(dst_dir + "v153f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v153o = v153
-v153 = v153.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v153 = v153.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v153i = v153
-v153 = expr(v153.extractY, v153.extractU, v153.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v153 = v153.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
-v153a = v153i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v153 = v153.s8_exprCF(ex_y, ex_u, ex_v)
+v153 = v153.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+#v153a = v153i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v153i.interleave(v153).hist_levels.prefetch
 v153 = v153.adjustSize
 v153 = v153.assumeFPS(18)
-v153 = v153.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v153 = v153.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v153 = v153.s8_toYUV8      # 8 bit, ordered dither
 v153 = v153.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v153.prefetch
 #adjustframerate
 
-v154 = LSMASHVideoSource(dst_dir + "v154f.mp4").ConvertToYV24()
+v154 = LSMASHVideoSource(dst_dir + "v154f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v154o = v154
-v154 = v154.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v154 = v154.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v154i = v154
-v154 = expr(v154.extractY, v154.extractU, v154.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v154 = v154.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
-v154a = v154i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v154 = v154.s8_exprCF(ex_y, ex_u, ex_v)
+v154 = v154.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+#v154a = v154i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v154i.interleave(v154).hist_levels.prefetch
 v154 = v154.adjustSize
 v154 = v154.assumeFPS(18)
-v154 = v154.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v154 = v154.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v154 = v154.s8_toYUV8      # 8 bit, ordered dither
 v154 = v154.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v154.prefetch
 #adjustframerate
 
-v155 = LSMASHVideoSource(dst_dir + "v155f.mp4").ConvertToYV24()
+v155 = LSMASHVideoSource(dst_dir + "v155f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v155o = v155
-v155 = v155.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v155 = v155.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v155i = v155
-v155 = expr(v155.extractY, v155.extractU, v155.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v155 = v155.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
-v155a = v155i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v155 = v155.s8_exprCF(ex_y, ex_u, ex_v)
+v155 = v155.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+#v155a = v155i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v155i.interleave(v155).hist_levels.prefetch
 v155 = v155.adjustSize
 v155 = v155.assumeFPS(18)
-v155 = v155.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v155 = v155.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v155 = v155.s8_toYUV8      # 8 bit, ordered dither
 v155 = v155.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v155.prefetch
 #adjustframerate
 
-v156 = LSMASHVideoSource(dst_dir + "v156f.mp4").ConvertToYV24()
+v156 = LSMASHVideoSource(dst_dir + "v156f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v156o = v156
-v156 = v156.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v156 = v156.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v156i = v156
-v156 = expr(v156.extractY, v156.extractU, v156.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v156 = v156.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
-v156a = v156i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v156 = v156.s8_exprCF(ex_y, ex_u, ex_v)
+v156 = v156.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+#v156a = v156i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v156i.interleave(v156).hist_levels.prefetch
 v156 = v156.adjustSize
 v156 = v156.assumeFPS(18)
-v156 = v156.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v156 = v156.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v156 = v156.s8_toYUV8      # 8 bit, ordered dither
 v156 = v156.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v156.prefetch
 #adjustframerate
 
-v157 = LSMASHVideoSource(dst_dir + "v157f.mp4").ConvertToYV24()
+v157 = LSMASHVideoSource(dst_dir + "v157f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v157o = v157
-v157 = v157.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v157 = v157.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v157i = v157
-v157 = expr(v157.extractY, v157.extractU, v157.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v157 = v157.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
-v157a = v157i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v157 = v157.s8_exprCF(ex_y, ex_u, ex_v)
+v157 = v157.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+#v157a = v157i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v157i.interleave(v157).hist_levels.prefetch
 v157 = v157.adjustSize
 v157 = v157.assumeFPS(18)
-v157 = v157.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v157 = v157.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v157 = v157.s8_toYUV8      # 8 bit, ordered dither
 v157 = v157.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v157.prefetch
 #adjustframerate
 
-v158 = LSMASHVideoSource(dst_dir + "v158f.mp4").ConvertToYV24()
+v158 = LSMASHVideoSource(dst_dir + "v158f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v158o = v158
-v158 = v158.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v158 = v158.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.9 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v158i = v158
-v158 = expr(v158.extractY, v158.extractU, v158.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v158 = v158.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
-v158a = v158i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v158 = v158.s8_exprCF(ex_y, ex_u, ex_v)
+v158 = v158.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+#v158a = v158i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v158i.interleave(v158).hist_levels.prefetch
 v158 = v158.adjustSize
 v158 = v158.assumeFPS(18)
-v158 = v158.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v158 = v158.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v158 = v158.s8_toYUV8      # 8 bit, ordered dither
 v158 = v158.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v158.prefetch
 #adjustframerate
 
-v159 = LSMASHVideoSource(dst_dir + "v159f.mp4").ConvertToYV24()
+v159 = LSMASHVideoSource(dst_dir + "v159f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v159o = v159
-v159 = v159.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v159 = v159.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.9 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v159i = v159
-v159 = expr(v159.extractY, v159.extractU, v159.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v159 = v159.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
-v159a = v159i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v159 = v159.s8_exprCF(ex_y, ex_u, ex_v)
+v159 = v159.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+#v159a = v159i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v159i.interleave(v159).hist_levels.prefetch
 v159 = v159.adjustSize
 v159 = v159.assumeFPS(18)
-v159 = v159.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v159 = v159.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v159 = v159.s8_toYUV8      # 8 bit, ordered dither
 v159 = v159.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v159.prefetch
 #adjustframerate
 
-v160 = LSMASHVideoSource(dst_dir + "v160f.mp4").ConvertToYV24()
+v160 = LSMASHVideoSource(dst_dir + "v160f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v160o = v160
-v160 = v160.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v160 = v160.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 2.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v160i = v160
-v160 = expr(v160.extractY, v160.extractU, v160.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v160 = v160.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
-v160a = v160i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v160 = v160.s8_exprCF(ex_y, ex_u, ex_v)
+v160 = v160.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+#v160a = v160i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v160i.interleave(v160).hist_levels.prefetch
 v160 = v160.adjustSize
 v160 = v160.assumeFPS(18)
-v160 = v160.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v160 = v160.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v160 = v160.s8_toYUV8      # 8 bit, ordered dither
 v160 = v160.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v160.prefetch
 #adjustframerate

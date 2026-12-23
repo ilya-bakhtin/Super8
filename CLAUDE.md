@@ -344,8 +344,18 @@ the fixes below. It produces byte-identical files otherwise.
       whole clip).
     - Some clips set their own speed (`assumeFPS(12 / 16 / 24)`), as in 2025.
     - `render_one_clip.bat` runs the new stages.
-    - Its colour scripts are not regenerated yet: the colour blocks need `AdjustColor` (GamMac, GradationCurve's `Curves`)
-      and AutoLevels on the 12-bit f, which is the float port still to do.
+    - Its colour scripts use the float colour chain for colour film (see Colour stage below), regenerated 2026-12-23.
+  - 161-192 (prepared 2026-12-23 like 129-160, colour scripts in float from the start): all 32 clips are colour.
+    `propCopy(full.trim(a, b))` on v173, v174 and v186 (`autolevels` on the whole clip) and on v187 (`autolevels` /
+    `colorYUV` on frame 0). The 2025 `render-184.bat` files (colour, sharp) are deleted.
+  - 193-224 (prepared 2026-12-23 like 161-192): all 32 clips are colour. `propCopy(full.trim(a, b))` on v208 (`colorYUV`
+    on frame 0) and on v209, v215, v216, v223, v224 (`autolevels` on the whole clip). v199 and v209 keep their hand-set
+    thSAD 300 (part 2 and sharp), as v9 in 001-032. v209–v213 have a `b_expr` in `AdjustColor` and chroma curves in
+    `ex_u` / `ex_v`.
+  - 225-256 (prepared 2026-12-23 like 161-192): v225–v254 and v256 are colour, v255 is B&W. v255 (end) and v256 (start)
+    take 720p donor frames from `v0`. `propCopy(full.trim(a, b))` on v237 (`autolevels` / `colorYUV` on frame 0), on
+    v256 (donor frame 0), and on v225–v227, v229–v232, v239, v240, v247, v248, v250, v255 (`autolevels` on the whole
+    clip). Hand-set thSAD 300 kept: v234 and v252 (part 2 and sharp), v253 (sharp only).
   `deFlickOverlappedInc` bug (see Deflicker): 033-064 v55 `trim(18, 20)` had frame 19 twice (28 frames, in the old render
   as well). With the fixed function it has 27. Its pass-1 log lost line 20, the zero-motion step between the two copies,
   and lines 21–27 were renumbered 20–26: the log a new pass 1 would give.
@@ -382,9 +392,38 @@ the fixes below. It produces byte-identical files otherwise.
       old plugin chain's output within 1 (the 8-bit resize rounds differently; identical without `adjustSize`). v107–v110
       match it with the plugin's scene detection off (`sceneChgThresh=255`). On v52 the f was 12-bit: rc has the same mean,
       0.16 % at black instead of 0.57 %, and no patches.
-    - Colour film (129+) still needs: GamMac (8-bit RGB only; its correction is per channel a black / white point + gamma,
-      readable from a ramp outside its analysis window), AutoLevels' chroma scaling (it also stretches U / V around 128),
-      `ConvertYUVMatrix` (asserts 8 bit).
+    - Colour film (129+, float since 2026-12-23; user: port to float before the colour bundles render). The blocks work on
+      YUV444PS with every plane in 8-bit units:
+      - `s8_yuvF` reads the f;
+      - `AdjustColorF`, `s8_exprCF`, `s8_autoLevelsCF` / `s8_levelsCF`, `s8_offsetUVF`, `ConvertYUVMatrixF` replace
+        `AdjustColor`, `expr(..., format = "YUV444P8")`, `autolevels` (auto / fixed), `colorYUV(off_u, off_v)` and
+        `ConvertYUVMatrix`;
+      - `s8_toYUV8` dithers all three planes to 8 bit (ordered).
+
+      Details:
+      - GamMac and `Curves` (GradationCurve) stay 8-bit plugins. `AdjustColorF` hands them three 8-bit RGB frames stacked
+        vertically: the rounded RGB, its floor and floor + 1. GamMac analyses only the top frame (its window `h` minus the two
+        added frames), so its correction is the 8-bit one. The output interpolates between the corrected floor and floor + 1
+        by the fraction.
+      - AutoLevels also scales U / V around 128 with the luma's gain (plugin: `128 + trunc((u − 128) · g + 0.5)`).
+        `tweak(sat)` multiplies by `round(sat · 4096) / 4096` and rounds down. `s8_q8` reproduces both.
+      - The colour blocks keep their `autolevels(filterRadius=9)`: it is their only stretch.
+      - Tools (block converter `conv_master.py`, master preparation, tests): `tests\2026-12-23-colour-float\tools` on the
+        NAS.
+      - Check with `s8_q8 = true` and the 2025 8-bit f:
+        - v129–v134 (30 frames) and v140, v146, v254 (gamma 0.7): within 1–4. Within 1 on 99.5–100 % of the pixels; the
+          rest comes from the float resize and from RGB rounding on the steep part of v140's blue curve (at most 4–6).
+        - v209 and v211 have chroma curves (`ex_u` / `ex_v` multiply U / V − 128 by the ratio of curved to linear luma, up
+          to 3). They amplify the 1–2-level rounding differences of `AdjustColorF` to 6–10 (v209's threshold `b_expr`: 23 on
+          1 % of the pixels). `s8_exprCF` alone is bit-exact on the same 8-bit input.
+      - AutoLevels' `gamma` (only v254): luma = 16 + 219 · t^(1/gamma); chroma unchanged.
+      - The plugin's scene detection is not ported (user: a clip is one scene). It mattered in one clip only: 225-256 v256
+        starts with two 720p donor frames, and in 2025 the detection made them a scene of their own. Its colour block splits
+        the `s8_autoLevelsCF` calls at frame 2 (within 4 of 2025; without the split up to 27).
+      - v256 and v257 run `autolevels(filterRadius=9)` before and after the curve, with the same ignore values. Unlike the
+        B&W blocks, the second one is a real stretch in 8 bit (about 1 level) and behaves the same in float (v257: share
+        ≤ 24 0.80 % vs 0.72 % in 8 bit), so it stays. v258's second one has `ignore_low = 0.03` (deeper blacks) and stays
+        too.
   Colour output is Y 16..235, U = V = 128 (matrix irrelevant, range matters). 001-032 so far: each colour
   block ends with `propSet` `_Matrix`/`_Primaries`/`_Transfer` = 1 (BT.709), `_ColorRange` = 1 (limited)
   — not `propCopy` from the source, which is tagged full range — and `color\render-step.bat` encodes libx265

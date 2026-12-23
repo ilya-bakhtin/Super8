@@ -1,20 +1,22 @@
 import("..\1977-1979.avs")
-v240 = LSMASHVideoSource(dst_dir + "v240f.mp4").ConvertToYV24()
+v240 = LSMASHVideoSource(dst_dir + "v240f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v240o = v240
-v240 = v240.AdjustColor(ou = +6, ov = -4, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=2.1, gam_mac=true, b_expr=b_ex)
+v240 = v240.AdjustColorF(ou = +6, ov = -4, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=2.1, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.9 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 160. - 160. / * 160. * 160. +"
-ex_v = "z" #ex_uv + "z 160. - 160. / * 160. * 160. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v240i = v240
-v240 = expr(v240.extractY, v240.extractU, v240.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v240 = v240.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v240a = v240i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
+v240 = v240.s8_exprCF(ex_y, ex_u, ex_v)
+v240 = v240.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)
+#v240a = v240i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v240i.interleave(v240).hist_levels.prefetch
 v240 = v240.adjustSize
 v240 = v240.assumeFPS(18)
-v240 = v240.add_blank_audio
+v240 = v240.ConvertYUVMatrixF("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v240 = v240.s8_toYUV8      # 8 bit, ordered dither
+v240 = v240.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v240.prefetch
 #adjustframerate
