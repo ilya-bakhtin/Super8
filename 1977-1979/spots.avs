@@ -59,7 +59,7 @@ function edgeValid(clip y, clip sa, clip bv, clip b2, clip fv, clip f2, int pel)
 }
 
 function spotRemoveMC(clip c, int "thr", float "tex", int "agree", int "maxr", int "grow", int "blksize", int "pel", int "show", \
-                      float "lowf", int "wide", float "widef", int "sharp", float "focus", int "fgrow", int "bipol", float "blurk", float "sharpk", float "edgeb", int "edsad", int "find", int "fbad", int "frange", float "fth", bool "fboth", int "fzone", int "fero", int "fseed", int "fctx", float "fk", bool "fspread", int "fsharp", int "cont", float "cmarg", float "cfrac", \
+                      float "lowf", int "wide", float "widef", int "sharp", float "focus", int "fgrow", int "bipol", float "blurk", float "sharpk", float "edgeb", int "edsad", int "edband", int "edlev", int "edtrust", int "edsharp", int "edsize", int "find", int "fbad", int "frange", float "fth", bool "fboth", int "fzone", int "fero", int "fseed", int "fctx", float "fk", bool "fspread", int "fsharp", int "cont", float "cmarg", float "cfrac", \
                       int "feather", int "lvl", bool "chroma")
 {
     thr     = default(thr, 20)
@@ -84,8 +84,19 @@ function spotRemoveMC(clip c, int "thr", float "tex", int "agree", int "maxr", i
                                              # edgeb of the replaced area is where the frame is less sharp (ratio < 0.8) than the
                                              # neighbours (blurred first frame of a pan, v9: 26 %; other edge frames 0-7 %); 0 = no check
     edsad   = default(edsad, 2500)           # first / last frame: compensated blocks with SAD (per 8x8) above edsad are not trusted
-                                             # (content entering / leaving the picture during a pan, v9 20 left border); 10000 = trust
-                                             # all; 1500 also lost dense dirt (v27 23 streak, v391 0 scratch) and defeated the edgeb gate
+    # first / last frame (references on one side only), 2026-12-22 (033-064 render: dust kept on edge frames, grain and motion
+    # blotches replaced; tests\2026-12-22-edge-dust on the NAS):
+    edlev   = default(edlev, 64)             #   the references are level-matched to the frame (their difference, clipped to +-24, averaged
+                                             #   over about edlev x edlev px): a brightness step at a camera start / stop (6-14 levels, v57
+                                             #   141, v64 325) let the grain pass the threshold over large areas (10 % of the frame); 0 = off
+    edtrust = default(edtrust, 60)           #   a large speck raises its own block's SAD above edsad and was kept (v48 52): detections from a
+                                             #   second pass without the edsad gate (except in a border band of edband px) are added, but only
+                                             #   components with a sharp edge (3x3 range of the median > edtrust; dust is in focus, a moving
+                                             #   soft shape is not, v57 141); 0 = off
+    edband  = default(edband, 160)           #   ... border band of the second pass, where content enters / leaves during a pan (v9 20)
+    edsharp = default(edsharp, 60)           #   detections that survive edsize erosions are replaced only when they have a sharp edge (3x3
+    edsize  = default(edsize, 5)             #   range of the median > edsharp): motion and compensation blotches are large and soft (v52 0,
+                                             #   v33 0 coat edge); smaller specks as on the other frames; 0 = off
     find    = default(find, 32)              # findability: block size of a free motion search (no coherence penalty, wide search for
                                              # badly matching blocks); a detection must also stand out from both neighbours compensated
                                              # with it. A moving object the smooth vectors could not follow is still in a neighbour,
@@ -143,15 +154,18 @@ function spotRemoveMC(clip c, int "thr", float "tex", int "agree", int "maxr", i
         # so nothing would be detected): use the frame after the next one / before the previous one instead
         b2 = sa.MAnalyse(isb = true,  delta = 2, blksize = blksize, overlap = blksize / 2, search = 3, truemotion = true)
         f2 = sa.MAnalyse(isb = false, delta = 2, blksize = blksize, overlap = blksize / 2, search = 3, truemotion = true)
-        # blocks that match badly keep the frame's own content (thSAD): nothing is detected there
-        fc = y.MCompensate(sr, b2, thSAD = edsad, thSCD1 = 10000, thSCD2 = 255).Trim(0, -1) + fc.Trim(1, 0)
-        fs = ys.MCompensate(sa, b2, thSAD = edsad, thSCD1 = 10000, thSCD2 = 255).Trim(0, -1) + fs.Trim(1, 0)
-        bc = y.MCompensate(sr, bv, thSAD = edsad, thSCD1 = 10000, thSCD2 = 255).Trim(0, -1) + bc.Trim(1, 0)
-        bs = ys.MCompensate(sa, bv, thSAD = edsad, thSCD1 = 10000, thSCD2 = 255).Trim(0, -1) + bs.Trim(1, 0)
-        bc = bc.Trim(0, -(n - 1)) + y.MCompensate(sr, f2, thSAD = edsad, thSCD1 = 10000, thSCD2 = 255).Trim(n - 1, -1)
-        bs = bs.Trim(0, -(n - 1)) + ys.MCompensate(sa, f2, thSAD = edsad, thSCD1 = 10000, thSCD2 = 255).Trim(n - 1, -1)
-        fc = fc.Trim(0, -(n - 1)) + y.MCompensate(sr, fv, thSAD = edsad, thSCD1 = 10000, thSCD2 = 255).Trim(n - 1, -1)
-        fs = fs.Trim(0, -(n - 1)) + ys.MCompensate(sa, fv, thSAD = edsad, thSCD1 = 10000, thSCD2 = 255).Trim(n - 1, -1)
+        # blocks that match badly keep the frame's own content (thSAD): nothing is detected there (in the second pass of edtrust
+        # only within edband px of the picture border)
+        inner = (edtrust == 0 && edband > 0) ? Expr(y, "sx " + string(edband) + " < sx " + string(y.Width - edband) + " >= | sy " + string(edband) + \
+                                     " < | sy " + string(y.Height - edband) + " >= | 0 255 ?") : Undefined()
+        fc = spotEdgeMC(y, sr, b2, edsad, inner).Trim(0, -1) + fc.Trim(1, 0)
+        fs = spotEdgeMC(ys, sa, b2, edsad, inner).Trim(0, -1) + fs.Trim(1, 0)
+        bc = spotEdgeMC(y, sr, bv, edsad, inner).Trim(0, -1) + bc.Trim(1, 0)
+        bs = spotEdgeMC(ys, sa, bv, edsad, inner).Trim(0, -1) + bs.Trim(1, 0)
+        bc = bc.Trim(0, -(n - 1)) + spotEdgeMC(y, sr, f2, edsad, inner).Trim(n - 1, -1)
+        bs = bs.Trim(0, -(n - 1)) + spotEdgeMC(ys, sa, f2, edsad, inner).Trim(n - 1, -1)
+        fc = fc.Trim(0, -(n - 1)) + spotEdgeMC(y, sr, fv, edsad, inner).Trim(n - 1, -1)
+        fs = fs.Trim(0, -(n - 1)) + spotEdgeMC(ys, sa, fv, edsad, inner).Trim(n - 1, -1)
         # content entering the picture (frame 0: leaving it) during a pan is in neither frame on the available side: where a
         # reference pixel comes from the reference's border band or beyond, the frame's own content is used (nothing detected)
         ok = edgeValid(y, sa, bv, b2, fv, f2, pel)
@@ -159,6 +173,25 @@ function spotRemoveMC(clip c, int "thr", float "tex", int "agree", int "maxr", i
         fc = mt_merge(y, fc, ok, luma = true)
         bs = mt_merge(ys, bs, ok, luma = true)
         fs = mt_merge(ys, fs, ok, luma = true)
+        if (edlev > 0) {
+            bc = spotEdgeLevel(y, bc, ys, bs, edlev)
+            fc = spotEdgeLevel(y, fc, ys, fs, edlev)
+            bs = spotEdgeLevel(ys, bs, ys, bs, edlev)
+            fs = spotEdgeLevel(ys, fs, ys, fs, edlev)
+        }
+        if (edtrust > 0) {
+            edb = edband
+            innerT = Expr(y, "sx " + string(edb) + " < sx " + string(y.Width - edb) + " >= | sy " + string(edb) + " < | sy " + \
+                             string(y.Height - edb) + " >= | 0 255 ?")
+            bcT = spotEdgeMC(y, sr, bv, edsad, innerT).Trim(0, -1) + bc.Trim(1, -(n - 2)) + spotEdgeMC(y, sr, f2, edsad, innerT).Trim(n - 1, -1)
+            fcT = spotEdgeMC(y, sr, b2, edsad, innerT).Trim(0, -1) + fc.Trim(1, -(n - 2)) + spotEdgeMC(y, sr, fv, edsad, innerT).Trim(n - 1, -1)
+            bcT = mt_merge(y, bcT, ok, luma = true)
+            fcT = mt_merge(y, fcT, ok, luma = true)
+            if (edlev > 0) {
+                bcT = spotEdgeLevel(y, bcT, y, bcT, edlev)
+                fcT = spotEdgeLevel(y, fcT, y, fcT, edlev)
+            }
+        }
     }
 
     # compare with the 3x3 min / max of each neighbour: a 1-pixel compensation error on an edge does not count
@@ -344,7 +377,33 @@ function spotRemoveMC(clip c, int "thr", float "tex", int "agree", int "maxr", i
                            string(edgeb) + " * AverageLuma(" + pf + "m) ? " + pf + "z : last")
     }
 
+    keepT = Undefined()
+    if (edtrust > 0 && n >= 3) {
+        t  = c.spotRemoveMC(show = 1, thr = thr, tex = tex, agree = agree, maxr = maxr, grow = grow, blksize = blksize, pel = pel, \
+                            lowf = lowf, wide = wide, widef = widef, sharp = sharp, focus = focus, fgrow = fgrow, bipol = bipol, blurk = blurk, \
+                            sharpk = sharpk, edgeb = edgeb, edsad = edsad, edband = edb, edlev = edlev, edtrust = 0, edsharp = 0, \
+                            find = find, fbad = fbad, frange = frange, fth = fth, fboth = fboth, fzone = fzone, fero = fero, fseed = fseed, \
+                            fctx = fctx, fk = fk, fspread = fspread, fsharp = fsharp, cont = cont, cmarg = cmarg, cfrac = cfrac)
+        tE = t.Trim(0, -1) + t.BlankClip(length = n - 2, color_yuv = 0) + t.Trim(n - 1, -1)    # only the edge frames are computed (luma 0)
+        ex = Expr(tE, small, "x 0 > y 0 = & 255 0 ?")
+        sh = Expr(ys.mt_expand(), ys.mt_inpand(), "x y - " + string(edtrust) + " > 255 0 ?")
+        keepT = mt_hysteresis(Expr(ex, sh, "x 0 > y 0 > & 255 0 ?"), ex)          # whole extra components with a sharp pixel
+        small = Expr(small, keepT, "x y max")
+    }
+    if (edsharp > 0 && n >= 3) {
+        shs = Expr(ys.mt_expand(), ys.mt_inpand(), "x y - " + string(edsharp) + " > 255 0 ?")
+        big = small
+        for (i = 1, edsize) { big = big.mt_inpand() }
+        bigc = mt_hysteresis(big, small)                                          # components with a thick part
+        okc  = mt_hysteresis(Expr(small, shs, "x 0 > y 0 > & 255 0 ?"), small)    # components with a sharp pixel
+        se  = Expr(small, bigc, okc, "x 0 > y 0 = z 0 > | & 255 0 ?")
+        small = se.Trim(0, -1) + small.Trim(1, -(n - 2)) + se.Trim(n - 1, -1)
+        keepT = Defined(keepT) ? Expr(keepT, small, "x y min") : keepT
+    }
     rep = Expr(bc, fc, "x y + 2 /")
+    if (Defined(keepT)) {
+        rep = mt_merge(rep, Expr(bcT, fcT, "x y + 2 /"), keepT, luma = true)
+    }
     if (lvl > 0) {
         # level of the replacement matched to the frame: mean difference over the pixels within +-lvl px that are at least
         # 2 px outside the replaced area and differ by less than 12 (no motion, no other dirt); at most +-8, fading out where
@@ -368,9 +427,13 @@ function spotRemoveMC(clip c, int "thr", float "tex", int "agree", int "maxr", i
     if (chroma && !c.IsY) {
         # one merge of all three planes (the mask chain is requested once per frame, as for the luma alone)
         e3 = n >= 3
-        rr = CombinePlanes(rep, spotMCPlane(c.ExtractU, bv, fv, e3 ? b2 : bv, e3 ? f2 : fv, e3 ? ok : y, pel, edsad, e3), \
-                           spotMCPlane(c.ExtractV, bv, fv, e3 ? b2 : bv, e3 ? f2 : fv, e3 ? ok : y, pel, edsad, e3), \
-                           planes = "YUV", source_planes = "YYY", pixel_type = "YUV444P8")
+        up = spotMCPlane(c.ExtractU, bv, fv, e3 ? b2 : bv, e3 ? f2 : fv, e3 ? ok : y, pel, edsad, e3, inner = e3 ? inner : Undefined())
+        vp = spotMCPlane(c.ExtractV, bv, fv, e3 ? b2 : bv, e3 ? f2 : fv, e3 ? ok : y, pel, edsad, e3, inner = e3 ? inner : Undefined())
+        if (Defined(keepT)) {
+            up = mt_merge(up, spotMCPlane(c.ExtractU, bv, fv, b2, f2, ok, pel, edsad, true, inner = innerT), keepT, luma = true)
+            vp = mt_merge(vp, spotMCPlane(c.ExtractV, bv, fv, b2, f2, ok, pel, edsad, true, inner = innerT), keepT, luma = true)
+        }
+        rr = CombinePlanes(rep, up, vp, planes = "YUV", source_planes = "YYY", pixel_type = "YUV444P8")
         cr = c.mt_merge(rr, mf.ConvertToYV24(), luma = true)
     }
 
@@ -678,20 +741,41 @@ function deScratchFilm(clip c, string log, int "rad", int "pers", int "vb", int 
            (c.IsY ? yr : chroma ? cr : CombinePlanes(yr, c, c, planes = "YUV", source_planes = "YUV", pixel_type = "YUV444P8")).propCopy(c)
 }
 
+# spotRemoveMC, clip edges: compensation with the thSAD fallback (blocks matching worse than edsad keep the frame's own
+# content), inside the mask inner (255) without it
+function spotEdgeMC(clip p, clip s, clip vec, int edsad, clip "inner")
+{
+    g = p.MCompensate(s, vec, thSAD = edsad, thSCD1 = 10000, thSCD2 = 255)
+    return Defined(inner) ? mt_merge(g, p.MCompensate(s, vec, thSCD1 = 10000, thSCD2 = 255), inner, luma = true) : g
+}
+
+# spotRemoveMC, edlev: reference r on the first and last frame plus the local mean of (frame fd - reference rd) on the detection
+# copies, clipped to +-24 so dust weighs little; the other frames unchanged
+function spotEdgeLevel(clip f, clip r, clip fd, clip rd, int win)
+{
+    n  = r.FrameCount
+    w  = f.Width
+    h  = f.Height
+    d  = Expr(fd, rd, "x y - -24 max 24 min 128 +")
+    m  = d.BilinearResize(max(4, (w / win / 4) * 4), max(4, (h / win / 4) * 4)).BicubicResize(w, h)
+    rl = Expr(r, m, "x y 128 - + 0 max 255 min")
+    return rl.Trim(0, -1) + r.Trim(1, -(n - 2)) + rl.Trim(n - 1, -1)
+}
+
 # spotRemoveMC, chroma = true: one chroma plane (U or V of a YV24 clip, as Y8) as the mean of the previous and next frame,
 # compensated with the luma vectors; at the clip edges (edges = n >= 3) the same delta-2 references, thSAD fallback and
 # border check as the luma
-function spotMCPlane(clip p, clip bv, clip fv, clip b2, clip f2, clip ok, int pel, int edsad, bool edges)
+function spotMCPlane(clip p, clip bv, clip fv, clip b2, clip f2, clip ok, int pel, int edsad, bool edges, clip "inner")
 {
     n  = p.FrameCount
     sp = p.MSuper(pel = pel, hpad = 16, vpad = 16, sharp = 1, levels = 1)
     bc = p.MCompensate(sp, bv, thSCD1 = 10000, thSCD2 = 255)
     fc = p.MCompensate(sp, fv, thSCD1 = 10000, thSCD2 = 255)
     if (edges) {
-        fc = p.MCompensate(sp, b2, thSAD = edsad, thSCD1 = 10000, thSCD2 = 255).Trim(0, -1) + fc.Trim(1, 0)
-        bc = p.MCompensate(sp, bv, thSAD = edsad, thSCD1 = 10000, thSCD2 = 255).Trim(0, -1) + bc.Trim(1, 0)
-        bc = bc.Trim(0, -(n - 1)) + p.MCompensate(sp, f2, thSAD = edsad, thSCD1 = 10000, thSCD2 = 255).Trim(n - 1, -1)
-        fc = fc.Trim(0, -(n - 1)) + p.MCompensate(sp, fv, thSAD = edsad, thSCD1 = 10000, thSCD2 = 255).Trim(n - 1, -1)
+        fc = spotEdgeMC(p, sp, b2, edsad, inner).Trim(0, -1) + fc.Trim(1, 0)
+        bc = spotEdgeMC(p, sp, bv, edsad, inner).Trim(0, -1) + bc.Trim(1, 0)
+        bc = bc.Trim(0, -(n - 1)) + spotEdgeMC(p, sp, f2, edsad, inner).Trim(n - 1, -1)
+        fc = fc.Trim(0, -(n - 1)) + spotEdgeMC(p, sp, fv, edsad, inner).Trim(n - 1, -1)
         bc = mt_merge(p, bc, ok, luma = true)
         fc = mt_merge(p, fc, ok, luma = true)
     }

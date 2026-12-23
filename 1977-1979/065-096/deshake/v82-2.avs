@@ -7,7 +7,9 @@ v82 = LSMASHVideoSource(dst_dir + "v82d.mp4").ConvertToYV24()
 
 v82 = v82.spotRemoveMC()     # dust and hair on the stabilised clip (spots.avs)
 v82 = v82.Filter(th_SAD=400, th_SADC=400, dct=1, tr=3, RefineMotion=false, contrasharp=false, blksize=16, overlap=8,\
-                               truemotion=false, sigma_y=0, sigma_c=0, prefilter=2)
+                               truemotion=false, sigma_y=0, sigma_c=0, prefilter=2, out16=true)
+# 12-bit lossless f (2026-12-23): SMDegrain's 16-bit result is kept for the colour stage, which works in float (s8_functions)
+v82 = v82.ConvertBits(12, fulls = true, fulld = true)
 
 last = v82
 prefetch(6)

@@ -7,7 +7,9 @@ v46 = LSMASHVideoSource(dst_dir + "v46d.mp4").ConvertToYV24()
 
 v46 = v46.spotRemoveMC()     # dust and hair on the stabilised clip (spots.avs)
 v46 = v46.Filter(th_SAD=400, th_SADC=400, dct=1, tr=3, RefineMotion=false, contrasharp=false, blksize=16, overlap=8,\
-                               truemotion=false, sigma_y=0, sigma_c=0, prefilter=2)
+                               truemotion=false, sigma_y=0, sigma_c=0, prefilter=2, out16=true)
+# 12-bit lossless f (2026-12-23): SMDegrain's 16-bit result is kept for the colour stage, which works in float (s8_functions)
+v46 = v46.ConvertBits(12, fulls = true, fulld = true)
 
 last = v46
 prefetch(6)

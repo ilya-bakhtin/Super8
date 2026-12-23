@@ -53,7 +53,7 @@ sources (E:\media\video\Super8\Sources\<film>\*.mov)
   │           pass 2     vNNN-1.avs: Deshaker pass 2 + SMDegrain         → vNNNf.mp4
   │                      1977-1979 001-032, two renders:
   │                      vNNN-1.avs: descratch + Deshaker pass 2         → vNNNd.mp4 (lossless)
-  │                      vNNN-2.avs: spot removal + SMDegrain            → vNNNf.mp4
+  │                      vNNN-2.avs: spot removal + SMDegrain            → vNNNf.mp4 (12 bit)
   ├─ color/vNNNr.avs     levels / tone curve / colour, resize to 1080h  → vNNNrc.mp4
   ├─ sharp/vNNN.avs      SMDegrain + UnsharpMask + adjustBorders         → vNNNr.mp4
   └─ combined/<film>.avs all vNNNr.mp4, RIFE 18→60 fps, concatenated     → final mp4 (x265 crf 21, 60 fps)
@@ -115,8 +115,11 @@ Suffixes: `m` = delogo output, `d` = deshaked before spot removal (001-032), `f`
   too much for the TV; the final film stays 4:2:0). From 2026-12-21 the sharp stage uses `UnsharpMaskPre(strength=500,
   radius=5, threshold=1)` ("pre500", user's choice after `tests\2026-12-19-usm`, which compared plain USM 500 / 400 / 300
   and pre500 on v32, v9, v1 and v13). It is `UnsharpMaskExpr` applied to a `RemoveGrain(12)` copy; the luma becomes
-  x + (USM(pre) − pre), the chroma is unchanged. It amplifies the grain less. In 001-032, `sharp\v9.avs` keeps its
-  hand-set plain USM 300.
+  x + (USM(pre) − pre), the chroma is unchanged. It amplifies the grain less. Since 2026-12-23 the sharp stage uses
+  `UnsharpMaskPreF(strength=500, radius=5)` instead: the same in float, without threshold or truncation (user's choice
+  after `tests\2026-12-22-shadows-usm`). With threshold 1, the integer steps (0 for a difference of 1, +7 for 2) switched
+  on and off from pixel to pixel on smooth areas: light worm-like specks on snow and dark cloth in the 033-064 render.
+  In 001-032, `sharp\v9.avs` keeps its hand-set plain USM 300 (`UnsharpMaskExpr`, threshold 1).
 - **combined** — loads every `vNNNr.mp4`, `FR()` = `FR_RIFE` (RIFE model 69, 18→60 fps, pads the tail
   so the 10/3 ratio divides cleanly); `FR_MVT` (FrameRateConverter) is the fallback for clips RIFE
   handles badly. Both end in YV12 (`FR_MVT` got a `ConvertToYV12()` for the YV24 sharp output: spliced clips
@@ -255,6 +258,12 @@ the fixes below. It produces byte-identical files otherwise.
   written back with LF. Edit CRLF scripts with Python (`newline=''`) or re-add the CRs afterwards. `grep`
   is no CR detector either (`grep -c $'\r$'` gives wrong counts): count `\r\n` with Python. Git stores LF
   (`core.autocrlf=true`, `git ls-files --eol`: `i/lf w/crlf`).
+- AviSynth+ `ConvertBits(8, dither = 0 or 1)` ignores `fulls` / `fulld` and divides by 256 (a 16-bit full-scale value
+  v * 257 comes out + 0.4 % too bright; tested 2026-12-23). Keep 16-bit data that will be dithered in the x 256 convention.
+- `ScriptClip` scripts share one variable space, and a ScriptClip whose input comes from another ScriptClip evaluates that one
+  nested inside its own script: the inner one resets `current_frame`, `last` and its own variables. Read frames with
+  `clip.Trim(k, -1)` rather than a runtime function's offset, keep `last` in a variable first, and give each instance its own
+  variable names (`s8_autoLevelsF`, 2026-12-23: the chained second instance read wrong frames and stretched the wrong clip).
 - Keyframes in the lossless intermediates: x265's default keyint is 250, so a clip (`--bframes 0`) has one
   keyframe per 250 frames, and LSMASH decodes again from the last keyframe on every backward request. The
   colour chain (`autolevels(filterRadius=9)` + `Prefetch`) makes many: in the 001-032 bundle run the colour
@@ -336,8 +345,8 @@ the fixes below. It produces byte-identical files otherwise.
   - v63 crop top / bot + 14: a frame line in the top rows;
   - v64 crop + 44 (was + 60) and `deScratchBlock(x = 1096)` (was 1080, the same scan position): a bright band at the
     right edge;
-  - v60 / v61: frame 3852 is dropped between them (a jump in a pan). Restoring it needs a new pass 1 for v61; the
-    user decides after the render.
+  - v60 / v61 stay as cut (frame 3852 between them is unused): the jump looks like a pan, but the user knows them as two
+    camera runs a few seconds apart (2026-12-22).
 - Colour stage = tone curve: per-frame `extractY.autoLevels(filterRadius=0)` stretches the 0.3 %/99.7 %
   points to 16..235, then `ex_pfx` sets P0=0.1, P1=0.9, G0=1/X, G1=Y; luma below P0 gets `V^G0`
   (shadow lift), above P1 `V^G1`, linear in between (normalised with 219 = 235−16; 001-256 still had 220,
@@ -345,6 +354,27 @@ the fixes below. It produces byte-identical files otherwise.
   `autolevels` is a no-op after the per-frame one (the curve keeps 16 and 235); it only acts where the
   first is missing (the colour clips of 129-258) or has smaller `ignore_` values (097-128 v107–v110).
   AutoLevels (0.12 Beta03, `plugins64`) is 8-bit only, ignores frame props and drops them from its output.
+  - **In float since 2026-12-23** (001-128, user's choice after `tests\2026-12-23-shadows-16bit`, NOTES.md there). The 8-bit f
+    had 1-level steps in its smooth darks (SMDegrain removes the grain that hid them). The per-frame stretch (×1.5–2) and the
+    shadow lift (slope up to 9 at black) made them flat dark patches with hard edges (033-064 render, v51 v52 v55 v56 v58).
+    A curve change can't fix that without darkening the shadows (seiki15's toe tests).
+    - Part 2: `Filter(..., out16=true)` keeps SMDegrain's 16-bit result (`filter16`), and `template-2.avs` writes it with
+      `ConvertBits(12, fulls = true, fulld = true)`: `vNNNf.mp4` is lossless 12-bit 4:4:4 (~2.3× the 8-bit size, same speed).
+    - Colour blocks (s8_functions): `s8_lumaF` (luma as float, 8-bit units), `s8_levelsF` (the fixed `autolevels(...,
+      autolevel = false)` of v111–v115, v125–v127), `s8_autoLevelsF` (the AutoLevels stretch: per frame the ignore points of
+      the 8-bit rounding by `YPlaneMin` / `YPlaneMax`, averaged over ±filterRadius, no scene detection: a clip is one scene,
+      user 2026-12-23), `s8_exprF(ex_y)` (the curve), `adjustSize` in float, `s8_toYV24` (ordered dither to 8 bit). rc stays
+      8-bit; sharp and combined are unchanged.
+    - The second `autolevels(filterRadius=9)` is left out where it was a no-op (124 blocks): in float the pixels just above the
+      low point keep their fractions and the lift spreads them to ~16–24, so a second stretch would clip them again. v107–v110
+      keep it with `ignore_low=0` (top end only).
+    - Check: with `global s8_q8 = true` (round where the plugins rounded) and 8-bit input, all 128 new colour scripts give the
+      old plugin chain's output within 1 (the 8-bit resize rounds differently; identical without `adjustSize`). v107–v110
+      match it with the plugin's scene detection off (`sceneChgThresh=255`). On v52 the f was 12-bit: rc has the same mean,
+      0.16 % at black instead of 0.57 %, and no patches.
+    - Colour film (129+) still needs: GamMac (8-bit RGB only; its correction is per channel a black / white point + gamma,
+      readable from a ramp outside its analysis window), AutoLevels' chroma scaling (it also stretches U / V around 128),
+      `ConvertYUVMatrix` (asserts 8 bit).
   Colour output is Y 16..235, U = V = 128 (matrix irrelevant, range matters). 001-032 so far: each colour
   block ends with `propSet` `_Matrix`/`_Primaries`/`_Transfer` = 1 (BT.709), `_ColorRange` = 1 (limited)
   — not `propCopy` from the source, which is tagged full range — and `color\render-step.bat` encodes libx265
@@ -367,7 +397,7 @@ the fixes below. It produces byte-identical files otherwise.
   `template-2.avs` and `sharp\template.avs` (`entries.txt` = clip names only); after regenerating, set
   `v9-2.avs` back to 300 by hand and keep `sharp\v9.avs` (thSAD 300, plain USM 300; the others use `UnsharpMaskPre` 500).
   The deshake `render-step.bat` and `render-step-2.bat` (001-032 so far) encode libx265 `lossless=1:bframes=0:keyint=1:
-  range=full:colormatrix=bt709` (about 5× the crf-12 size). Without these flags x265.exe ignored the y4m
+  range=full:colormatrix=bt709` (about 5× the crf-12 size; part 2 in 12 bit since 2026-12-23, the format comes from the script). Without these flags x265.exe ignored the y4m
   `XCOLORRANGE=FULL`, so the mp4s said tv / matrix unknown, and LSMASH handed the next stage `_ColorRange=1`,
   `_Matrix=2`. Checked 2026-12-16 (v32): frame 0 of all 32 raw clips, v1's donor frame included, is
   `_Matrix` 5 / `_ColorRange` 0 and stays so through the descratch. Part 1 ends with 1 / 0. `vNNNd.mp4` and
@@ -382,7 +412,11 @@ the fixes below. It produces byte-identical files otherwise.
   scene motion from the pass-1 log (DePan; a `skipped` log line = zero motion). Static shots give no
   evidence and stay untouched. `deScratchMC` handles short scratches with a motion-compensated vote.
   `spotRemoveMC` handles dust and hair. The pass-1 log must match the clip (lines = frames − 1). The
-  first and last frame of a clip get no spot removal. Cost, measured on the whole 001-032 bundle (2026-12-17,
+  first and last frame of a clip are compared with the two frames on the available side, with guards (`edgeb` blur,
+  `edsad` block match, `edgeValid` border). Since 2026-12-22 (033-064 render: dust kept, grain and motion blotches replaced
+  on edge frames; `tests\2026-12-22-edge-dust`) also `edlev` (level match against camera start / stop brightness steps),
+  `edtrust` (large sharp specks from a pass without the `edsad` gate) and `edsharp` / `edsize` (large soft detections
+  dropped); the other frames are bit-identical to before. Cost, measured on the whole 001-032 bundle (2026-12-17,
   laptop Ryzen 5 PRO 5650U, 2387 frames, `tests\2026-12-16-pipeline\bundle`): part 1 2.1 s/frame, part 2 4.9,
   colour 2.9, sharp 2.3; all four stages 8.0 h (12.1 s/frame), at most ~6 GB RAM per render. The colour figure is
   inflated by keyframe seeking (keyint test in `tests\2026-12-17-keyint`). The split pass 2 is frame-identical to the tested chain (v32;

@@ -160,8 +160,12 @@ function Filter_0(clip c)
 }
 
 function Filter(clip c, int "th_SAD", int "th_SADC", float "sigma_y", float "sigma_c", int "dct", int "tr", bool "RefineMotion", bool "contrasharp",\
-                int "blksize", int "overlap", int "hpad", int "vpad", bool "truemotion", int "prefilter", float "fft_sharp")
+                int "blksize", int "overlap", int "hpad", int "vpad", bool "truemotion", int "prefilter", float "fft_sharp", bool "out16")
 {
+    # out16 (2026-12-23, 1977-1979 part 2): keep the 16-bit result of the filters (with filter16 = true) instead of rounding it
+    # to 8 bit: the smooth denoised darks keep their fractions for the colour stage (tests\2026-12-23-shadows-16bit)
+    out16 = default(out16, false)
+    Assert(!out16 || filter16, "Filter: out16 needs global filter16 = true")
     sigma_y = default(sigma_y, 2)
     sigma_c = default(sigma_c, 4)
     th_SAD = default(th_SAD, 900)
@@ -192,7 +196,7 @@ function Filter(clip c, int "th_SAD", int "th_SADC", float "sigma_y", float "sig
     c = sigma_c == 0 ? c : c.fft3dfilter(bw=64, bh=64, ow=32, oh=32, sigma=sigma_c/8, sigma2=sigma_c/4, sigma3=sigma_c, sigma4=sigma_c, plane=3, wintype=0, bt = 5, ncpu=6)
 
 #c = c.SincResize(1440, 1080)
-    c = filter16 ? c.convertBits(8) : c
+    c = (filter16 && !out16) ? c.convertBits(8) : c
 
     return c.crop(0,0,-dw,-dh)
 }
@@ -577,6 +581,30 @@ function UnsharpMaskPre(clip c, int "strength", int "radius", int "threshold")
     return Expr(c, pre.UnsharpMaskExpr(strength = strength, radius = radius, threshold = threshold), pre, "x y + z -", "x", "x")
 }
 
+# UnsharpMaskPre in float (user's choice 2026-12-23 after tests\2026-12-22-shadows-usm, the sharp stage from then on): luma =
+# x + (pre - boxmean(pre)) * strength / 128, pre = RemoveGrain(12) of the luma, box (2 * radius + 1)^2 with the frame edges
+# repeated, no threshold and no truncation. UnsharpMaskPre's integer steps (0 for d = 1, +7 for d = 2 at threshold 1, d = pre -
+# truncated mean) switched on and off from pixel to pixel on smooth areas: light worm-like specks on snow and dark cloth (033-064
+# render). Here the added detail changes smoothly with the picture. Chroma unchanged.
+function UnsharpMaskPreF(clip c, int "strength", int "radius")
+{
+    strength = Default(strength, 500)
+    radius   = Default(radius, 5)
+    Assert(c.IsPlanar() && c.IsYUV() && c.BitsPerComponent() == 8, "UnsharpMaskPreF: 8-bit planar YUV only")
+    n = 2 * radius + 1
+    h = ""
+    v = ""
+    for (i = -radius, radius) {
+        h = h + "x[" + String(i) + ",0] " + (i > -radius ? "+ " : "")
+        v = v + "x[0," + String(i) + "] " + (i > -radius ? "+ " : "")
+    }
+    y   = c.ExtractY()
+    pre = y.RemoveGrain(12)
+    bs  = pre.Expr(h, format = "Y32").Expr(v)              # box sums in float
+    ys  = Expr(y, pre, bs, "x y z " + String(n * n) + ".0 / - " + String(strength / 128.0, "%.6f") + " * + 0 max 255 min", format = "Y8")
+    return CombinePlanes(ys, c, c, planes = "YUV", source_planes = "YUV", sample_clip = c)
+}
+
 # ConvertYUVMatrix: 8-bit YV24 -> YV24 with another matrix and/or range, as one Expr per plane in float (one rounding, no RGB
 # clipping; within 1 of AviSynth's 32-bit float RGB round trip on all U/V pairs, tested 2026-12-21). from / to: "Rec601", "PC.601", "Rec709", "PC.709" (Rec = limited range 16..235 / 16..240, PC = full range).
 # Sets _Matrix (601: 6, 709: 1) and _ColorRange (PC: 0, Rec: 1) for "to".
@@ -619,4 +647,84 @@ function ConvertYUVMatrix(clip c, string from, string to)
     ev  = pre + tv + s8_f(sc2) + " * 128 +"
     r = Expr(c.ExtractY, c.ExtractU, c.ExtractV, ey, eu, ev, format = "YUV444P8")
     return r.propCopy(c).propSet("_Matrix", (FindStr(to, "601") > 0) ? 6 : 1).propSet("_ColorRange", s8_full(to) ? 0 : 1)
+}
+
+# ---- Colour stage in float (1977-1979 B&W blocks, 2026-12-23; tests\2026-12-23-shadows-16bit on the NAS) ----------------------
+# Part 2 keeps SMDegrain's 16-bit result (Filter out16) and writes vNNNf.mp4 as lossless 12-bit, full range. The 8-bit f had
+# 1-level steps in its smooth darks, and the colour stage (per-frame levels x1.5-2, shadow lift up to x9 at black) turned them
+# into flat patches with hard edges. The colour blocks now work on the luma in float, in 8-bit units (0..255 with fractions), so
+# their Expr strings stay as they were; s8_toYV24 dithers the result to 8 bit at the end. The AutoLevels plugin they replace is
+# 8 bit only. With global s8_q8 = true (set after the imports) the functions round where the 8-bit plugin chain rounded: on 8-bit
+# input they then give the old chain's output (check of all blocks of 001-128, 2026-12-23).
+# (kept when this file is imported again, e.g. by the batch master after a stage script imported it)
+try { global s8_q8 = s8_q8 } catch (err) { global s8_q8 = false }
+try { global s8_al_count = s8_al_count } catch (err) { global s8_al_count = 0 }   # numbers the globals of the s8_autoLevelsF
+                                                                                    # instances (ScriptClip sees only globals)
+
+function s8_q(clip y) { return s8_q8 ? y.Expr("x 0.5 + floor") : y }
+
+# luma of an 8-bit or high bit depth full-range clip as float, 8-bit units (12-bit: x * 255 / 4095)
+function s8_lumaF(clip c) { return c.ExtractY().ConvertBits(32, fulls = true, fulld = true).Expr("x 255 *") }
+
+# = autolevels(input_low, output_low, input_high, output_high, autolevel = false) of the AutoLevels plugin on the luma: clamp to
+# input_low..input_high, map linearly to output_low..output_high (plugin: rounded; checked on v111d)
+function s8_levelsF(clip y, int "input_low", int "output_low", int "input_high", int "output_high")
+{
+    il = Default(input_low, 0)
+    ol = Default(output_low, 0)
+    ih = Default(input_high, 255)
+    oh = Default(output_high, 255)
+    return y.Expr("x " + String(il) + " max " + String(ih) + " min " + String(il) + " - " + String(oh - ol) + " * " + \
+                  String(ih - il) + " / " + String(ol) + " +").s8_q()
+}
+
+# = autoLevels / autolevels(filterRadius, minRng = 0, ignore_low, ignore_high, gamma = 1.) of the AutoLevels plugin on the luma.
+# Per frame the ignore_low / ignore_high points of the 8-bit rounding (YPlaneMin / YPlaneMax, as the plugin: identical on all
+# frames of v52 with filterRadius = 0), averaged over the frames within +-filterRadius of the clip, then a linear stretch to
+# 16..235, clamped. No scene detection (a clip is one scene, Ilya 2026-12-23; the plugin restarted its average at brightness
+# jumps, e.g. a camera start). The averages keep their fractions (the plugin rounds them to whole levels, and so does s8_q8).
+# The blocks' second autolevels(filterRadius=9) had the first one's ignore values in 124 of 128 blocks of 001-128: a no-op in
+# 8 bit, because the first left >= 0.3 % of the pixels at exactly 16 and 235. In float the pixels just above the low point keep
+# their fractions, the shadow lift spreads them to ~16-24, and a second stretch would clip them again (v52: mean -1 level), so
+# those blocks leave it out. v107-v110 (ignore_high 0.009) keep it with ignore_low = 0: the low end stays at 16, as in 8 bit.
+function s8_autoLevelsF(clip y, int "filterRadius", float "ignore_low", float "ignore_high")
+{
+    r  = Default(filterRadius, 0)
+    il = String(Default(ignore_low, 0.003) * 100., "%.6f")
+    ih = String(Default(ignore_high, 0.003) * 100., "%.6f")
+    global s8_al_count = s8_al_count + 1
+    g  = "s8_al" + String(s8_al_count)
+    Eval("global " + g + " = y.Expr(" + chr(34) + "x 0.5 + floor" + chr(34) + ", format = " + chr(34) + "Y8" + chr(34) + ")")
+    nl = chr(10)
+    # each frame's points from a 1-frame Trim, not with an offset from current_frame, and own variable names per instance: the
+    # input may itself come from a ScriptClip (the second autolevels of a block reads the first one's output), and its
+    # evaluation, nested in this one, sets current_frame, last and the variables of its own script
+    v  = g + "_"
+    s  = v + "cf = current_frame" + nl + v + "src = last" + nl + \
+         v + "n0 = max(0, " + v + "cf - " + String(r) + ")" + nl + \
+         v + "n1 = min(" + g + ".FrameCount - 1, " + v + "cf + " + String(r) + ")" + nl + \
+         v + "lo = 0." + nl + v + "hi = 0." + nl + \
+         "for (" + v + "k = " + v + "n0, " + v + "n1) {" + nl + \
+         "    " + v + "lo = " + v + "lo + YPlaneMin(" + g + ".Trim(" + v + "k, -1), " + il + ")" + nl + \
+         "    " + v + "hi = " + v + "hi + YPlaneMax(" + g + ".Trim(" + v + "k, -1), " + ih + ")" + nl + \
+         "}" + nl + \
+         v + "lo = " + v + "lo / (" + v + "n1 - " + v + "n0 + 1)" + nl + \
+         v + "hi = " + v + "hi / (" + v + "n1 - " + v + "n0 + 1)" + nl + \
+         v + "lo = s8_q8 ? Round(" + v + "lo) : " + v + "lo" + nl + \
+         v + "hi = s8_q8 ? Round(" + v + "hi) : " + v + "hi" + nl + \
+         "Expr(" + v + "src, " + chr(34) + "x " + chr(34) + " + String(" + v + "lo, " + chr(34) + "%.6f" + chr(34) + ") + " + chr(34) + \
+         " - 219 * " + chr(34) + " + String(max(" + v + "hi - " + v + "lo, 1.), " + chr(34) + "%.6f" + chr(34) + ") + " + chr(34) + \
+         " / 16 + 16 max 235 min" + chr(34) + ")"
+    return ScriptClip(y, s, local = true).s8_q()
+}
+
+# the colour block's luma curve (ex_y) in float; B&W blocks only (their chroma stays neutral: ex_u = "y", ex_v = "z")
+function s8_exprF(clip y, string ex) { return y.Expr(ex).s8_q() }
+
+# float luma (8-bit units) -> YV24, 8 bit, neutral chroma: through 16 bit (x * 256, the limited-range convention) with ordered
+# dither (s8_q8: rounded)
+function s8_toYV24(clip y)
+{
+    y16 = y.Expr("x 256 *", format = "Y16").propSet("_ColorRange", 1)
+    return y16.ConvertToYUV444().ConvertBits(8, dither = s8_q8 ? -1 : 0)
 }
