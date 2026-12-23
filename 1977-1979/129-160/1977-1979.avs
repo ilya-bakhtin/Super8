@@ -7,20 +7,23 @@ SetFilterMTMode("MaskUpdate", MT_SERIALIZED)
 import("..\s8_functions.avs")
 import("..\deflick_overlapped.avs")
 
+#global s8_preview = "v129"    # preview with this master opened by itself: build only this clip ("all" = every clip; s8_want)
+
 v0 = LSMASHVideoSource("E:\media\video\Super8\Sources\1977-1979\11214 Bakhtin 02 S8.720p.mov")
 v0 = v0.assumefps(18)
 #return v0
 
-v1 = LSMASHVideoSource("E:\media\video\Super8\Sources\1977-1979\1 cast.Res2K43.Aspect43In43.Speed18Fps.mov")
-v1 = v1.assumefps(18)
-v2 = LSMASHVideoSource("E:\media\video\Super8\Sources\1977-1979\2 cast.Res2K43.Aspect43In43.Speed18Fps.mov")
-v2 = v2.assumefps(18)
-v1 = v1.trim(0, v1.frameCount - 2) + v2.trim(108, 0)
+scan1 = LSMASHVideoSource("E:\media\video\Super8\Sources\1977-1979\1 cast.Res2K43.Aspect43In43.Speed18Fps.mov")
+scan1 = scan1.assumefps(18)
+scan2 = LSMASHVideoSource("E:\media\video\Super8\Sources\1977-1979\2 cast.Res2K43.Aspect43In43.Speed18Fps.mov")
+scan2 = scan2.assumefps(18)
+scan1 = scan1.trim(0, scan1.frameCount - 2) + scan2.trim(108, 0)
 
-last = v1
+last = scan1
 assumefps(18)
 
 full = last
+full = full.deblockJpeg()
 
 crop(56, 94, -100, -98)
 
@@ -133,7 +136,7 @@ function solid_mask(clip c, int "x", int "r", int "fx", float "fy")
     return c.trim(0, -1).extractY.expr(exp).convertToYV24
 }
 
-/*
+if (s8_want("v129")) {
 v129 = full.trim(6484, 6543)
 v129 = v129.crop(left + 70, top + 10, right + 70, bot + 10)
 v129 = v129.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false) +\
@@ -141,7 +144,9 @@ v129 = v129.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest 
 v129 = v129.deScratchMask2(x = 1380, maxwidth = 15, blurlen = 6)
 #return v129.histogram.prefetch
 #return v129.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v130")) {
 v130 = full.trim(6544, 6576)
 v130 = v130.crop(left + 70, top + 10, right + 70, bot + 10)
 v130 = v130.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false) +\
@@ -149,9 +154,12 @@ v130 = v130.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest 
 v130 = v130.trim(0, 2).colorYUV(gain_y = -20) +\
        v130.trim(3, 0)
 v130 = v130.deScratchMask2(x = 1380, maxwidth = 15, blurlen = 6)
+v130 = v130.propCopy(full.trim(6544, 6576))  # colorYUV on frame 0 sets _ColorRange = 1
 #return v130.histogram.prefetch
 #return v130.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v131")) {
 v131 = full.trim(6577, 6612)
 v131 = v131.crop(left + 70, top + 10, right + 70, bot + 10)
 v131 = v131.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false) +\
@@ -159,7 +167,9 @@ v131 = v131.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest 
 v131 = v131.deScratchMask2(x = 1380, maxwidth = 15, blurlen = 6)
 #return v131.histogram.prefetch
 #return v131.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v132")) {
 v132 = full.trim(6613, 6679)
 v132 = v132.crop(left + 70, top - 20, right + 70, bot - 20)
 #v132.trim(0, -1).autolevels(ignore_high = 0.0003).colorYUV(off_y = -40, gain_y = -40) +
@@ -176,9 +186,12 @@ v132 = \
        v132.trim(11, -1).colorYUV(gain_y = -4) +\
        v132.trim(12, 0)
 v132 = v132.assumeFPS(24)
+v132 = v132.propCopy(full.trim(6613, 6679))  # colorYUV on frame 0 sets _ColorRange = 1
 #return v132.histogram.prefetch
 #return v132.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v133")) {
 v133 = full.trim(6680, 6797)
 v0o = v0
 v0 = v0.trim(6797, -1)
@@ -203,7 +216,9 @@ v133 = v133.assumeFPS(16)
 v0 = v0o
 #return v133.histogram.prefetch
 #return v133.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v134")) {
 v134 = full.trim(6798, 6891)
 v134 = v134.trim(0, 2).crop(left + 70, top - 40, right + 70, bot - 40) +\
        v134.trim(3, -1).crop(left + 70, top - 50, right + 70, bot - 50) +\
@@ -233,9 +248,12 @@ v134 = v134.autolevels(input_low = 8, output_low = 0, input_high = 255, output_h
 v134 = v134.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false) +\
        v134.trim(2, 0)
 v134 = v134.assumeFPS(18)
+v134 = v134.propCopy(full.trim(6798, 6891))  # autolevels on the whole clip drops the frame props
 #return v134.histogram.prefetch
 #return v134.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v135")) {
 v135 = full.trim(6892, 7032)
 v135 = v135.trim(0, -1).crop(left + 70, top - 40, right + 70, bot - 40) +\
        v135.trim(1, -1).crop(left + 70, top - 70, right + 70, bot - 70) +\
@@ -296,9 +314,12 @@ v135 = v135.trim(0, -1).colorYUV(gain_y = -50) +\
 v135 = v135.trim(0, v135.frameCount - 3) +\
        v135.trim(v135.frameCount - 2, 0).deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false)
 v135 = v135.assumeFPS(12)
+v135 = v135.propCopy(full.trim(6892, 7032))  # colorYUV on frame 0 sets _ColorRange = 1
 #return v135.histogram.prefetch
 #return v135.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v136")) {
 v136 = full.trim(7033, 7119)
 v136 = v136.crop(left + 60, top + 10, right + 60, bot + 10)
 #v136 = v136.trim(0, 4).deflickOverlapped(step = 100, radius = 4, toward_darkest = true, right2left = false) +\
@@ -308,7 +329,9 @@ v136 = v136.trim(0, 4).deflickOverlappedBck(step = 200, toward_darkest = true, r
 v136 = v136.assumeFPS(12)
 #return v136.histogram.prefetch
 #return v136.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v137")) {
 v137 = full.trim(7120, 7329)
 v137 = v137.crop(left + 60, top + 10, right + 60, bot + 10)
 v137 = v137.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false) +\
@@ -318,7 +341,9 @@ v137 = v137.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest 
 v137 = v137.assumeFPS(16)
 #return v137.histogram.prefetch
 #return v137.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v138")) {
 v138 = full.trim(7330, 7390)
 v138 = v138.crop(left + 60, top + 10, right + 60, bot + 10)
 v138 = v138.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false) +\
@@ -328,7 +353,9 @@ v138 = v138.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest 
 v138 = v138.assumeFPS(16)
 #return v138.histogram.prefetch
 #return v138.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v139")) {
 v139 = full.trim(7391, 7521)
 v139 = v139.crop(left + 60, top + 10, right + 60, bot + 10)
 v139 = v139.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -337,9 +364,12 @@ v139 = v139.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest 
 #v139 = v139.trim(0, 4).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
 #       v139.trim(5, 0)
 v139 = v139.assumeFPS(16)
+v139 = v139.propCopy(full.trim(7391, 7521))  # autolevels on the whole clip drops the frame props
 #return v139.histogram.prefetch
 #return v139.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v140")) {
 v140 = full.trim(7522, 7565)
 v140 = v140.crop(left + 60, top + 10, right + 60, bot + 10)
 #v140 = v140.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -350,7 +380,9 @@ v140 = v140.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest 
 #v140 = v140.assumeFPS(16)
 #return v140.histogram.prefetch
 #return v140.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v141")) {
 v141 = full.trim(7566, 7588)
 v141 = v141.crop(left + 60, top + 10, right + 60, bot + 10)
 #v141 = v141.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -361,7 +393,9 @@ v141 = v141.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest 
 #v141 = v141.assumeFPS(16)
 #return v141.histogram.prefetch
 #return v141.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v142")) {
 v142 = full.trim(7589, 7613)
 v142 = v142.crop(left + 60, top + 10, right + 60, bot + 10)
 #v142 = v142.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -372,7 +406,9 @@ v142 = v142.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest 
 #v142 = v142.assumeFPS(16)
 #return v142.histogram.prefetch
 #return v142.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v143")) {
 v143 = full.trim(7614, 7672)
 v143 = v143.crop(left + 60, top + 10, right + 60, bot + 10)
 #v143 = v143.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -383,7 +419,9 @@ v143 = v143.trim(0, 3).deflickOverlappedBck(step = 200, toward_darkest = true, r
 #v143 = v143.assumeFPS(16)
 #return v143.histogram.prefetch
 #return v143.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v144")) {
 v144 = full.trim(7673, 7721)
 v144 = v144.crop(left + 60, top + 10, right + 60, bot + 10)
 #v144 = v144.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -394,7 +432,9 @@ v144 = v144.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest 
 #v144 = v144.assumeFPS(16)
 #return v144.histogram.prefetch
 #return v144.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v145")) {
 v145 = full.trim(7722, 7770)
 v145 = v145.crop(left + 60, top + 10, right + 60, bot + 10)
 #v145 = v145.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -405,7 +445,9 @@ v145 = v145.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest 
 #v145 = v145.assumeFPS(16)
 #return v145.histogram.prefetch
 #return v145.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v146")) {
 v146 = full.trim(7771, 7792)
 v146 = v146.crop(left + 60, top + 10, right + 60, bot + 10)
 #v146 = v146.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -416,7 +458,9 @@ v146 = v146.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest 
 #v146 = v146.assumeFPS(16)
 #return v146.histogram.prefetch
 #return v146.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v147")) {
 v147 = full.trim(7793, 7828)
 v147 = v147.crop(left + 60, top + 10, right + 60, bot + 10)
 #v147 = v147.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -427,7 +471,9 @@ v147 = v147.trim(0, 3).deflickOverlappedBck(step = 200, toward_darkest = true, r
 #v147 = v147.assumeFPS(16)
 #return v147.histogram.prefetch
 #return v147.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v148")) {
 v148 = full.trim(7829, 7975)
 v148 = v148.crop(left + 60, top + 10, right + 60, bot + 10)
 #v148 = v148.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -438,7 +484,9 @@ v148 = v148.trim(0, 3).deflickOverlappedBck(step = 200, toward_darkest = true, r
 #v148 = v148.assumeFPS(16)
 #return v148.histogram.prefetch
 #return v148.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v149")) {
 v149 = full.trim(7976, 8032)
 v149 = v149.crop(left + 60, top + 10, right + 60, bot + 10)
 #v149 = v149.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -449,7 +497,9 @@ v149 = v149.trim(0, 3).deflickOverlappedBck(step = 200, toward_darkest = true, r
 #v149 = v149.assumeFPS(16)
 #return v149.histogram.prefetch
 #return v149.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v150")) {
 v150 = full.trim(8033, 8046)
 v150 = v150.crop(left + 60, top + 10, right + 60, bot + 10)
 #v150 = v150.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -460,7 +510,9 @@ v150 = v150.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest 
 #v150 = v150.assumeFPS(16)
 #return v150.histogram.prefetch
 #return v150.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v151")) {
 v151 = full.trim(8048, 8154)
 v151 = v151.crop(left + 60, top + 10, right + 60, bot + 10)
 #v151 = v151.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -471,7 +523,9 @@ v151 = v151.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, r
 #v151 = v151.assumeFPS(16)
 #return v151.histogram.prefetch
 #return v151.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v152")) {
 v152 = full.trim(8155, 8269)
 v152 = v152.crop(left + 60, top + 10, right + 60, bot + 10)
 #v152 = v152.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -482,7 +536,9 @@ v152 = v152.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, r
 #v152 = v152.assumeFPS(16)
 #return v152.histogram.prefetch
 #return v152.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v153")) {
 v153 = full.trim(8270, 8279)
 v153 = v153.crop(left + 60, top + 10, right + 60, bot + 10)
 #v153 = v153.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -493,7 +549,9 @@ v153 = v153.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, r
 #v153 = v153.assumeFPS(16)
 #return v153.histogram.prefetch
 #return v153.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v154")) {
 v154 = full.trim(8280, 8311)
 v154 = v154.crop(left + 60, top + 10, right + 60, bot + 10)
 #v154 = v154.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -504,7 +562,9 @@ v154 = v154.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest 
 #v154 = v154.assumeFPS(16)
 #return v154.histogram.prefetch
 #return v154.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v155")) {
 v155 = full.trim(8312, 8348)
 v155 = v155.crop(left + 60, top + 10, right + 60, bot + 10)
 #v155 = v155.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -517,7 +577,9 @@ v155 = v155.crop(left + 60, top + 10, right + 60, bot + 10)
 #v155 = v155.assumeFPS(16)
 #return v155.histogram.prefetch
 #return v155.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v156")) {
 v156 = full.trim(8349, 8376)
 v156 = v156.crop(left + 60, top + 10, right + 60, bot + 10)
 #v156 = v156.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -530,7 +592,9 @@ v156 = v156.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest 
 #v156 = v156.assumeFPS(16)
 #return v156.histogram.prefetch
 #return v156.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v157")) {
 v157 = full.trim(8377, 8394)
 v157 = v157.crop(left + 60, top + 10, right + 60, bot + 10)
 #v157 = v157.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -543,7 +607,9 @@ v157 = v157.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest 
 #v157 = v157.assumeFPS(16)
 #return v157.histogram.prefetch
 #return v157.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v158")) {
 v158 = full.trim(8395, 8434)
 v158 = v158.crop(left + 60, top + 10, right + 60, bot + 10)
 #v158 = v158.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -556,7 +622,8 @@ v158 = v158.crop(left + 60, top + 10, right + 60, bot + 10)
 #v158 = v158.assumeFPS(16)
 #return v158.histogram.prefetch
 #return v158.colorYUV(gain_y = 80).hist_levels.prefetch
-*/
+}
+if (s8_want("v159")) {
 v159 = full.trim(8435, 8442)
 v159 = v159.crop(left + 60, top + 10, right + 60, bot + 10)
 #v159 = v159.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -569,7 +636,9 @@ v159 = v159.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, r
 #v159 = v159.assumeFPS(16)
 #return v159.histogram.prefetch
 #return v159.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v160")) {
 v160 = full.trim(8443, 8451)
 v160 = v160.crop(left + 60, top + 10, right + 60, bot + 10)
 #v160 = v160.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -582,21 +651,8 @@ v160 = v160.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest 
 #v160 = v160.assumeFPS(16)
 #return v160.histogram.prefetch
 #return v160.colorYUV(gain_y = 80).hist_levels.prefetch
-/*
+}
 # 8443, 8452, 8478, 8502, 8516, 8531, 8564, 8582, 8614, 8619, 8625, 8640, 8653, 8720, 8746, 8792, 8798, 8834, 8887, 8936, #180
-v161 = full.trim(8452, 8477)
-v161 = v161.crop(left + 60, top + 10, right + 60, bot + 10)
-#v161 = v161.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
-#v161 = v161.trim(0, -1).colorYUV(gain_Y = -40) +\
-#       v161.trim(1, 0)
-v161 = v161.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false) +\
-       v161.trim(2, 0)
-#v161 = v161.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
-#       v161.trim(3, 0)
-#v161 = v161.assumeFPS(16)
-#return v161.histogram.prefetch
-#return v161.colorYUV(gain_y = 80).hist_levels.prefetch
-*/
 #global filter16 = true
 
 import("..\common.avs")
@@ -612,10 +668,10 @@ b_ex = undefined
 v129o = v129
 v129 = v129.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.3 / G0^ 1.3 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 129. - 129. / * 129. * 129. +"
-ex_v = "z" #ex_uv + "z 129. - 129. / * 129. * 129. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v129i = v129
 v129 = expr(v129.extractY, v129.extractU, v129.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v129 = v129.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -623,7 +679,7 @@ v129a = v129i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high
 #return v129i.interleave(v129).hist_levels.prefetch
 v129 = v129.adjustSize
 v129 = v129.assumeFPS(18)
-v129 = v129.add_blank_audio
+v129 = v129.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v129.prefetch
 #adjustframerate
 
@@ -632,10 +688,10 @@ b_ex = undefined
 v130o = v130
 v130 = v130.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.3 / G0^ 1.3 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 130. - 130. / * 130. * 130. +"
-ex_v = "z" #ex_uv + "z 130. - 130. / * 130. * 130. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v130i = v130
 v130 = expr(v130.extractY, v130.extractU, v130.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v130 = v130.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -643,7 +699,7 @@ v130a = v130i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high
 #return v130i.interleave(v130).hist_levels.prefetch
 v130 = v130.adjustSize
 v130 = v130.assumeFPS(18)
-v130 = v130.add_blank_audio
+v130 = v130.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v130.prefetch
 #adjustframerate
 
@@ -652,10 +708,10 @@ b_ex = undefined
 v131o = v131
 v131 = v131.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.3 / G0^ 1.3 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 131. - 131. / * 131. * 131. +"
-ex_v = "z" #ex_uv + "z 131. - 131. / * 131. * 131. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v131i = v131
 v131 = expr(v131.extractY, v131.extractU, v131.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v131 = v131.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -663,7 +719,7 @@ v131a = v131i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high
 #return v131i.interleave(v131).hist_levels.prefetch
 v131 = v131.adjustSize
 v131 = v131.assumeFPS(18)
-v131 = v131.add_blank_audio
+v131 = v131.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v131.prefetch
 #adjustframerate
 
@@ -674,10 +730,10 @@ v132o = v132
 v132 = v132.AdjustColor(ou = +2, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)#,\
 #return v132.crop(500, 200, -400, -200).histogram.prefetch
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.7 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 132. - 132. / * 132. * 132. +"
-ex_v = "z" #ex_uv + "z 132. - 132. / * 132. * 132. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v132i = v132
 v132 = expr(v132.extractY, v132.extractU, v132.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v132 = v132.autolevels(filterRadius=9, border_l = 10, border_r = 10, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -688,7 +744,8 @@ v132 = v132.colorYUV(off_u = -2, off_v = -2)
 #return v132i.interleave(v132).hist_levels.prefetch
 v132 = v132.adjustSize
 v132 = v132.assumeFPS(18)
-v132 = v132.add_blank_audio
+v132 = v132.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v132 = v132.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v132.prefetch
 #adjustframerate
 
@@ -698,10 +755,10 @@ v133o = v133
 #return v133.histogram.prefetch
 v133 = v133.AdjustColor(ou = +8, ov = -4, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)#,\
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 133. - 133. / * 133. * 133. +"
-ex_v = "z" #ex_uv + "z 133. - 133. / * 133. * 133. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v133i = v133
 v133 = expr(v133.extractY, v133.extractU, v133.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v133 = v133.autolevels(filterRadius=9, minRng=0, ignore_low=0.009, ignore_high=0.0003, gamma=1.)
@@ -711,7 +768,8 @@ v133 = v133.colorYUV(off_u = -2, off_v = -2)
 #return v133i.interleave(v133).hist_levels.prefetch
 v133 = v133.adjustSize
 v133 = v133.assumeFPS(18)
-v133 = v133.add_blank_audio
+v133 = v133.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v133 = v133.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v133.prefetch
 #adjustframerate
 
@@ -722,10 +780,10 @@ v134o = v134
 #return v134.histogram.prefetch
 v134 = v134.AdjustColor(ou = +12, ov = -4, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)#,\
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 134. - 134. / * 134. * 134. +"
-ex_v = "z" #ex_uv + "z 134. - 134. / * 134. * 134. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v134i = v134
 v134 = expr(v134.extractY, v134.extractU, v134.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v134 = v134.autolevels(filterRadius=9, minRng=0, ignore_low=0.009, ignore_high=0.0003, gamma=1.)
@@ -734,7 +792,8 @@ v134 = v134.colorYUV(off_u = -2, off_v = -2)
 #return v134i.interleave(v134).hist_levels.prefetch
 v134 = v134.adjustSize
 v134 = v134.assumeFPS(18)
-v134 = v134.add_blank_audio
+v134 = v134.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v134 = v134.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v134.prefetch
 #adjustframerate
 
@@ -743,10 +802,10 @@ b_ex = undefined
 v135o = v135
 v135 = v135.AdjustColor(ou = +4, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 135. - 135. / * 135. * 135. +"
-ex_v = "z" #ex_uv + "z 135. - 135. / * 135. * 135. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v135i = v135
 v135 = expr(v135.extractY, v135.extractU, v135.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v135 = v135.autolevels(filterRadius=9, minRng=0, ignore_low=0.009, ignore_high=0.0003, gamma=1.)
@@ -755,7 +814,8 @@ v135 = v135.colorYUV(off_u = -2, off_v = -2)
 #return v135i.interleave(v135).hist_levels.prefetch
 v135 = v135.adjustSize
 v135 = v135.assumeFPS(18)
-v135 = v135.add_blank_audio
+v135 = v135.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v135 = v135.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v135.prefetch
 #adjustframerate
 
@@ -764,10 +824,10 @@ b_ex = undefined
 v136o = v136
 v136 = v136.AdjustColor(ou = +4, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 136. - 136. / * 136. * 136. +"
-ex_v = "z" #ex_uv + "z 136. - 136. / * 136. * 136. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v136i = v136
 v136 = expr(v136.extractY, v136.extractU, v136.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v136 = v136.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -776,7 +836,8 @@ v136 = v136.colorYUV(off_u = -2, off_v = -2)
 #return v136i.interleave(v136).hist_levels.prefetch
 v136 = v136.adjustSize
 v136 = v136.assumeFPS(18)
-v136 = v136.add_blank_audio
+v136 = v136.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v136 = v136.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v136.prefetch
 #adjustframerate
 
@@ -786,10 +847,10 @@ b_ex = undefined
 v137o = v137
 v137 = v137.AdjustColor(ou = +4, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 137. - 137. / * 137. * 137. +"
-ex_v = "z" #ex_uv + "z 137. - 137. / * 137. * 137. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v137i = v137
 v137 = expr(v137.extractY, v137.extractU, v137.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v137 = v137.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -798,7 +859,8 @@ v137 = v137.colorYUV(off_u = -2, off_v = -2)
 #return v137i.interleave(v137).hist_levels.prefetch
 v137 = v137.adjustSize
 v137 = v137.assumeFPS(18)
-v137 = v137.add_blank_audio
+v137 = v137.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v137 = v137.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v137.prefetch
 #adjustframerate
 
@@ -807,10 +869,10 @@ b_ex = undefined
 v138o = v138
 v138 = v138.AdjustColor(ou = +4, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 138. - 138. / * 138. * 138. +"
-ex_v = "z" #ex_uv + "z 138. - 138. / * 138. * 138. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v138i = v138
 v138 = expr(v138.extractY, v138.extractU, v138.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v138 = v138.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -819,7 +881,8 @@ v138 = v138.colorYUV(off_u = -2, off_v = -2)
 #return v138i.interleave(v138).hist_levels.prefetch
 v138 = v138.adjustSize
 v138 = v138.assumeFPS(18)
-v138 = v138.add_blank_audio
+v138 = v138.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v138 = v138.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v138.prefetch
 #adjustframerate
 
@@ -828,10 +891,10 @@ b_ex = undefined
 v139o = v139
 v139 = v139.AdjustColor(ou = +10, ov = -8, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 139. - 139. / * 139. * 139. +"
-ex_v = "z" #ex_uv + "z 139. - 139. / * 139. * 139. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v139i = v139
 v139 = expr(v139.extractY, v139.extractU, v139.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v139 = v139.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
@@ -839,7 +902,8 @@ v139a = v139i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high
 #return v139i.interleave(v139).hist_levels.prefetch
 v139 = v139.adjustSize
 v139 = v139.assumeFPS(18)
-v139 = v139.add_blank_audio
+v139 = v139.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v139 = v139.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v139.prefetch
 #adjustframerate
 
@@ -849,10 +913,10 @@ v140o = v140
 v140 = v140.AdjustColor(ou = +10, ov = -10, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex,\
                         bluePoints="0,0, 26,0, 40,7, 48,33, 66,57, 86,86, 107,107, 140,140, 150,150, 170,170, 180,180, 200,200, 220,220, 255,255")
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 140. - 140. / * 140. * 140. +"
-ex_v = "z" #ex_uv + "z 140. - 140. / * 140. * 140. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v140i = v140
 v140 = expr(v140.extractY, v140.extractU, v140.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v140 = v140.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
@@ -860,7 +924,8 @@ v140a = v140i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high
 #return v140i.interleave(v140).hist_levels.prefetch
 v140 = v140.adjustSize
 v140 = v140.assumeFPS(18)
-v140 = v140.add_blank_audio
+v140 = v140.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v140 = v140.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v140.prefetch
 #adjustframerate
 
@@ -870,10 +935,10 @@ v141o = v141
 v141 = v141.AdjustColor(ou = +10, ov = -10, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex,\
                         bluePoints="0,0, 26,0, 40,7, 48,33, 66,57, 86,86, 107,107, 141,141, 150,150, 170,170, 180,180, 200,200, 220,220, 255,255")
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 141. - 141. / * 141. * 141. +"
-ex_v = "z" #ex_uv + "z 141. - 141. / * 141. * 141. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v141i = v141
 v141 = expr(v141.extractY, v141.extractU, v141.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v141 = v141.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
@@ -881,7 +946,8 @@ v141a = v141i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high
 #return v141i.interleave(v141).hist_levels.prefetch
 v141 = v141.adjustSize
 v141 = v141.assumeFPS(18)
-v141 = v141.add_blank_audio
+v141 = v141.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v141 = v141.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v141.prefetch
 #adjustframerate
 
@@ -891,10 +957,10 @@ v142o = v142
 v142 = v142.AdjustColor(ou = +10, ov = -10, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex,\
                         bluePoints="0,0, 26,0, 40,7, 48,33, 66,57, 86,86, 107,107, 141,141, 150,150, 170,170, 180,180, 200,200, 220,220, 255,255")
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 141. - 141. / * 141. * 141. +"
-ex_v = "z" #ex_uv + "z 141. - 141. / * 141. * 141. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v142i = v142
 v142 = expr(v142.extractY, v142.extractU, v142.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v142 = v142.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
@@ -902,7 +968,8 @@ v142a = v142i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high
 #return v142i.interleave(v142).hist_levels.prefetch
 v142 = v142.adjustSize
 v142 = v142.assumeFPS(18)
-v142 = v142.add_blank_audio
+v142 = v142.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v142 = v142.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v142.prefetch
 #adjustframerate
 
@@ -912,10 +979,10 @@ v143o = v143
 v143 = v143.AdjustColor(ou = +10, ov = -10, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex,\
                         bluePoints="0,0, 26,0, 40,7, 48,33, 66,57, 86,86, 107,107, 142,142, 150,150, 170,170, 180,180, 200,200, 220,220, 255,255")
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 142. - 142. / * 142. * 142. +"
-ex_v = "z" #ex_uv + "z 142. - 142. / * 142. * 142. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v143i = v143
 v143 = expr(v143.extractY, v143.extractU, v143.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v143 = v143.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
@@ -923,7 +990,8 @@ v143a = v143i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high
 #return v143i.interleave(v143).hist_levels.prefetch
 v143 = v143.adjustSize
 v143 = v143.assumeFPS(18)
-v143 = v143.add_blank_audio
+v143 = v143.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v143 = v143.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v143.prefetch
 #adjustframerate
 
@@ -932,10 +1000,10 @@ b_ex = undefined
 v144o = v144
 v144 = v144.AdjustColor(ou = +2, ov = -2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 143. - 143. / * 143. * 143. +"
-ex_v = "z" #ex_uv + "z 143. - 143. / * 143. * 143. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v144i = v144
 v144 = expr(v144.extractY, v144.extractU, v144.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v144 = v144.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
@@ -944,7 +1012,8 @@ v144 = v144.colorYUV(off_u = -2, off_v = -2)
 #return v144i.interleave(v144).hist_levels.prefetch
 v144 = v144.adjustSize
 v144 = v144.assumeFPS(18)
-v144 = v144.add_blank_audio
+v144 = v144.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v144 = v144.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v144.prefetch
 #adjustframerate
 
@@ -953,10 +1022,10 @@ b_ex = undefined
 v145o = v145
 v145 = v145.AdjustColor(ou = +2, ov = -2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 144. - 144. / * 144. * 144. +"
-ex_v = "z" #ex_uv + "z 144. - 144. / * 144. * 144. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v145i = v145
 v145 = expr(v145.extractY, v145.extractU, v145.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v145 = v145.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
@@ -965,7 +1034,8 @@ v145 = v145.colorYUV(off_u = -2, off_v = -0)
 #return v145i.interleave(v145).hist_levels.prefetch
 v145 = v145.adjustSize
 v145 = v145.assumeFPS(18)
-v145 = v145.add_blank_audio
+v145 = v145.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v145 = v145.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v145.prefetch
 #adjustframerate
 
@@ -975,10 +1045,10 @@ v146o = v146
 v146 = v146.AdjustColor(ou = +2, ov = -2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex,\
                         bluePoints="0,0, 26,0, 40,7, 48,33, 66,57, 86,86, 107,107, 145,145, 150,150, 170,170, 180,180, 200,200, 220,220, 255,255")
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 145. - 145. / * 145. * 145. +"
-ex_v = "z" #ex_uv + "z 145. - 145. / * 145. * 145. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v146i = v146
 v146 = expr(v146.extractY, v146.extractU, v146.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v146 = v146.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
@@ -987,7 +1057,8 @@ v146 = v146.colorYUV(off_u = -2, off_v = -2)
 #return v146i.interleave(v146).hist_levels.prefetch
 v146 = v146.adjustSize
 v146 = v146.assumeFPS(18)
-v146 = v146.add_blank_audio
+v146 = v146.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v146 = v146.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v146.prefetch
 #adjustframerate
 
@@ -996,10 +1067,10 @@ b_ex = undefined
 v147o = v147
 v147 = v147.AdjustColor(ou = +2, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 146. - 146. / * 146. * 146. +"
-ex_v = "z" #ex_uv + "z 146. - 146. / * 146. * 146. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v147i = v147
 v147 = expr(v147.extractY, v147.extractU, v147.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v147 = v147.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
@@ -1007,7 +1078,8 @@ v147a = v147i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high
 #return v147i.interleave(v147).hist_levels.prefetch
 v147 = v147.adjustSize
 v147 = v147.assumeFPS(18)
-v147 = v147.add_blank_audio
+v147 = v147.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v147 = v147.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v147.prefetch
 #adjustframerate
 
@@ -1016,10 +1088,10 @@ b_ex = undefined
 v148o = v148
 v148 = v148.AdjustColor(ou = +2, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 147. - 147. / * 147. * 147. +"
-ex_v = "z" #ex_uv + "z 147. - 147. / * 147. * 147. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v148i = v148
 v148 = expr(v148.extractY, v148.extractU, v148.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v148 = v148.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
@@ -1028,7 +1100,8 @@ v148 = v148.colorYUV(off_u = -2, off_v = -2)
 #return v148i.interleave(v148).hist_levels.prefetch
 v148 = v148.adjustSize
 v148 = v148.assumeFPS(18)
-v148 = v148.add_blank_audio
+v148 = v148.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v148 = v148.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v148.prefetch
 #adjustframerate
 
@@ -1037,10 +1110,10 @@ b_ex = undefined
 v149o = v149
 v149 = v149.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 148. - 148. / * 148. * 148. +"
-ex_v = "z" #ex_uv + "z 148. - 148. / * 148. * 148. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v149i = v149
 v149 = expr(v149.extractY, v149.extractU, v149.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v149 = v149.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
@@ -1049,7 +1122,8 @@ v149 = v149.colorYUV(off_u = +2, off_v = -0)
 #return v149i.interleave(v149).hist_levels.prefetch
 v149 = v149.adjustSize
 v149 = v149.assumeFPS(18)
-v149 = v149.add_blank_audio
+v149 = v149.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v149 = v149.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v149.prefetch
 #adjustframerate
 
@@ -1058,10 +1132,10 @@ b_ex = undefined
 v150o = v150
 v150 = v150.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 149. - 149. / * 149. * 149. +"
-ex_v = "z" #ex_uv + "z 149. - 149. / * 149. * 149. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v150i = v150
 v150 = expr(v150.extractY, v150.extractU, v150.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v150 = v150.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
@@ -1070,7 +1144,8 @@ v150 = v150.colorYUV(off_u = +2, off_v = -0)
 #return v150i.interleave(v150).hist_levels.prefetch
 v150 = v150.adjustSize
 v150 = v150.assumeFPS(18)
-v150 = v150.add_blank_audio
+v150 = v150.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v150 = v150.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v150.prefetch
 #adjustframerate
 
@@ -1079,10 +1154,10 @@ b_ex = undefined
 v151o = v151
 v151 = v151.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 150. - 150. / * 150. * 150. +"
-ex_v = "z" #ex_uv + "z 150. - 150. / * 150. * 150. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v151i = v151
 v151 = expr(v151.extractY, v151.extractU, v151.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v151 = v151.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
@@ -1091,7 +1166,8 @@ v151 = v151.colorYUV(off_u = +2, off_v = -0)
 #return v151i.interleave(v151).hist_levels.prefetch
 v151 = v151.adjustSize
 v151 = v151.assumeFPS(18)
-v151 = v151.add_blank_audio
+v151 = v151.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v151 = v151.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v151.prefetch
 #adjustframerate
 
@@ -1100,10 +1176,10 @@ b_ex = undefined
 v152o = v152
 v152 = v152.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 151. - 151. / * 151. * 151. +"
-ex_v = "z" #ex_uv + "z 151. - 151. / * 151. * 151. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v152i = v152
 v152 = expr(v152.extractY, v152.extractU, v152.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v152 = v152.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
@@ -1111,7 +1187,8 @@ v152a = v152i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high
 #return v152i.interleave(v152).hist_levels.prefetch
 v152 = v152.adjustSize
 v152 = v152.assumeFPS(18)
-v152 = v152.add_blank_audio
+v152 = v152.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v152 = v152.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v152.prefetch
 #adjustframerate
 
@@ -1120,10 +1197,10 @@ b_ex = undefined
 v153o = v153
 v153 = v153.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 152. - 152. / * 152. * 152. +"
-ex_v = "z" #ex_uv + "z 152. - 152. / * 152. * 152. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v153i = v153
 v153 = expr(v153.extractY, v153.extractU, v153.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v153 = v153.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
@@ -1131,7 +1208,8 @@ v153a = v153i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high
 #return v153i.interleave(v153).hist_levels.prefetch
 v153 = v153.adjustSize
 v153 = v153.assumeFPS(18)
-v153 = v153.add_blank_audio
+v153 = v153.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v153 = v153.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v153.prefetch
 #adjustframerate
 
@@ -1140,10 +1218,10 @@ b_ex = undefined
 v154o = v154
 v154 = v154.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 153. - 153. / * 153. * 153. +"
-ex_v = "z" #ex_uv + "z 153. - 153. / * 153. * 153. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v154i = v154
 v154 = expr(v154.extractY, v154.extractU, v154.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v154 = v154.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
@@ -1151,7 +1229,8 @@ v154a = v154i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high
 #return v154i.interleave(v154).hist_levels.prefetch
 v154 = v154.adjustSize
 v154 = v154.assumeFPS(18)
-v154 = v154.add_blank_audio
+v154 = v154.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v154 = v154.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v154.prefetch
 #adjustframerate
 
@@ -1160,10 +1239,10 @@ b_ex = undefined
 v155o = v155
 v155 = v155.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 154. - 154. / * 154. * 154. +"
-ex_v = "z" #ex_uv + "z 154. - 154. / * 154. * 154. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v155i = v155
 v155 = expr(v155.extractY, v155.extractU, v155.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v155 = v155.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
@@ -1171,7 +1250,8 @@ v155a = v155i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high
 #return v155i.interleave(v155).hist_levels.prefetch
 v155 = v155.adjustSize
 v155 = v155.assumeFPS(18)
-v155 = v155.add_blank_audio
+v155 = v155.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v155 = v155.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v155.prefetch
 #adjustframerate
 
@@ -1180,10 +1260,10 @@ b_ex = undefined
 v156o = v156
 v156 = v156.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 155. - 155. / * 155. * 155. +"
-ex_v = "z" #ex_uv + "z 155. - 155. / * 155. * 155. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v156i = v156
 v156 = expr(v156.extractY, v156.extractU, v156.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v156 = v156.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
@@ -1191,7 +1271,8 @@ v156a = v156i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high
 #return v156i.interleave(v156).hist_levels.prefetch
 v156 = v156.adjustSize
 v156 = v156.assumeFPS(18)
-v156 = v156.add_blank_audio
+v156 = v156.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v156 = v156.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v156.prefetch
 #adjustframerate
 
@@ -1200,10 +1281,10 @@ b_ex = undefined
 v157o = v157
 v157 = v157.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 156. - 156. / * 156. * 156. +"
-ex_v = "z" #ex_uv + "z 156. - 156. / * 156. * 156. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v157i = v157
 v157 = expr(v157.extractY, v157.extractU, v157.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v157 = v157.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
@@ -1211,7 +1292,8 @@ v157a = v157i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high
 #return v157i.interleave(v157).hist_levels.prefetch
 v157 = v157.adjustSize
 v157 = v157.assumeFPS(18)
-v157 = v157.add_blank_audio
+v157 = v157.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v157 = v157.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v157.prefetch
 #adjustframerate
 
@@ -1220,10 +1302,10 @@ b_ex = undefined
 v158o = v158
 v158 = v158.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.9 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 157. - 157. / * 157. * 157. +"
-ex_v = "z" #ex_uv + "z 157. - 157. / * 157. * 157. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v158i = v158
 v158 = expr(v158.extractY, v158.extractU, v158.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v158 = v158.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
@@ -1231,7 +1313,8 @@ v158a = v158i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high
 #return v158i.interleave(v158).hist_levels.prefetch
 v158 = v158.adjustSize
 v158 = v158.assumeFPS(18)
-v158 = v158.add_blank_audio
+v158 = v158.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v158 = v158.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v158.prefetch
 #adjustframerate
 
@@ -1240,10 +1323,10 @@ b_ex = undefined
 v159o = v159
 v159 = v159.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.9 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 158. - 158. / * 158. * 158. +"
-ex_v = "z" #ex_uv + "z 158. - 158. / * 158. * 158. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v159i = v159
 v159 = expr(v159.extractY, v159.extractU, v159.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v159 = v159.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
@@ -1251,7 +1334,8 @@ v159a = v159i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high
 #return v159i.interleave(v159).hist_levels.prefetch
 v159 = v159.adjustSize
 v159 = v159.assumeFPS(18)
-v159 = v159.add_blank_audio
+v159 = v159.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v159 = v159.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v159.prefetch
 #adjustframerate
 
@@ -1260,10 +1344,10 @@ b_ex = undefined
 v160o = v160
 v160 = v160.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 2.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 159. - 159. / * 159. * 159. +"
-ex_v = "z" #ex_uv + "z 159. - 159. / * 159. * 159. +"
+ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
+ex_u = "y" #ex_uv + "y 128. - * 128. +"
+ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v160i = v160
 v160 = expr(v160.extractY, v160.extractU, v160.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
 v160 = v160.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
@@ -1271,47 +1355,9 @@ v160a = v160i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high
 #return v160i.interleave(v160).hist_levels.prefetch
 v160 = v160.adjustSize
 v160 = v160.assumeFPS(18)
-v160 = v160.add_blank_audio
+v160 = v160.ConvertYUVMatrix("Rec601", "Rec709")    # AdjustColor returns BT.601 (its way back, as in 2025): exact conversion to the BT.709 of the tags
+v160 = v160.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v160.prefetch
-#adjustframerate
-
-v161 = LSMASHVideoSource(dst_dir + "v161f.mp4").ConvertToYV24()
-#v161 = v161.autolevels(input_low = 0, output_low = 0, input_high = 255, output_high = 235, autolevel = false, filterRadius = 0, minRng = 0)
-b_ex = undefined
-#b_ex = "z x 1.5 * > z y 1.5 * > & z x y + 2. / - 2. / z ?"
-#add_width = 200
-#v161 = v161.trim(105, -1).loop(v161.frameCount).crop(0, 0, -(v161.width - add_width), 0).stackHorizontal(v161)
-#return v161.histogram.prefetch
-v161o = v161
-#v161 = v161.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
-v161 = v161.AdjustColor(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)#,\
-#                       bluePoints="0,0, 26,0, 40,7, 48,33, 66,57, 86,86, 107,107, 160,160, 160,160, 170,170, 180,180, 200,200, 220,220, 255,255",\
-#                       redPoints="0,0, 26,0, 40,7, 48,33, 66,57, 86,86, 107,107, 160,160, 160,160, 170,170, 180,180, 200,200, 220,220, 255,255")
-#return v161.hist_levels.prefetch
-#v161 = v161.expr("x 16 - 220 / V@ 0.3 < V 0.4 ^ V 0.3 - 0.5 * 0.3 0.4 ^ + ? 220 * 16 +", "x", "x")
-ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
-ex_y = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 220. * 16. +"
-ex_uv = ex_pfx + "x 16. - 220. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
-ex_u = "y" #ex_uv + "y 160. - 160. / * 160. * 160. +"
-ex_v = "z" #ex_uv + "z 160. - 160. / * 160. * 160. +"
-#                             V < P0 ? (V ^ G0) : (V > P1 ? (V ^ G1) : (V - P0) * D + P0)
-#                     1     1 1     1      2      3      4      5   5     5 4 3     3    3
-#v161 = expr(v161.extractY, v161.extractU, v161.extractV, "x 16 - 220 / V@ 0.3 < V 0.4 ^ V 0.3 - 0.5 * 0.3 0.4 ^ + ? 220 * 16 +", "y", "z", format = "YUV444P8")
-v161i = v161
-v161 = expr(v161.extractY, v161.extractU, v161.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v161 = v161.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.0003, gamma=1.)
-v161a = v161i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
-#v161 = v161.crop(add_width, 0, 0, 0)
-#v161i = v161i.crop(add_width, 0, 0, 0)
-#v161a = v161a.crop(add_width, 0, 0, 0)
-#v161 = v161.autolevels(filterRadius=0, minRng=0, output_low = 8, output_high = 250, input_low = 0, input_high = 255, autolevel = false)
-#v161 = v161.colorYUV(off_u = +2, off_v = -0)
-#v161 = v161i
-#return v161i.interleave(v161).hist_levels.prefetch
-v161 = v161.adjustSize
-v161 = v161.assumeFPS(18)
-v161 = v161.add_blank_audio
-return v161.prefetch
 #adjustframerate
 
 #******

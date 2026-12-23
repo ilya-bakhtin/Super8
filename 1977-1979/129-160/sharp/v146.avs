@@ -1,18 +1,17 @@
 import("..\..\common.avs")
 import("..\..\s8_functions.avs")
+global s8_clip = ""    # reads vNNNrc.mp4: no clip block of the batch master needed (s8_want, s8_functions.avs)
 import("..\1977-1979.avs")
 v146 = LSMASHVideoSource(dst_dir + "v146rc.mp4")
 
-v146 = v146.Filter(th_SAD=900, th_SADC=900, dct=1, tr=3, RefineMotion=false, contrasharp=false, blksize=16, overlap=8,\
+v146 = v146.Filter(th_SAD=400, th_SADC=400, dct=1, tr=3, RefineMotion=false, contrasharp=false, blksize=16, overlap=8,\
                                truemotion=false, sigma_y=0, sigma_c=0, fft_sharp=0)
 
-v146 = v146.convertToYV12(interlaced=false)
-
-v146 = v146.UnsharpMask(strength=500, radius=5, threshold=1)
+# stays YV24 (was convertToYV12 for warpsharp's UnsharpMask). UnsharpMaskPreF (s8_functions, 2026-12-23): "pre500" (USM 500 / 5
+# of a 3x3-blurred copy, added back as detail) in float without threshold: no specks on smooth areas
+v146 = v146.UnsharpMaskPreF(strength=500, radius=5)
 v146 = v146.adjustBorders
-
-va = BlankClip(v146, audio_rate = 48000, channels = 2).killVideo
-v146 = v146.audioDub(va)
+v146 = v146.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range
 
 return v146.Prefetch
 

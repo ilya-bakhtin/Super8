@@ -336,6 +336,16 @@ the fixes below. It produces byte-identical files otherwise.
   - 097-128 `deshake\` held 32 stray copies of the colour scripts (`split-avs` output of 2025-05-13), now deleted. In
     `color\`, `v116r.avs` still had X 1.9, while the master and the stray copy have 2.1. The regenerated script uses 2.1,
     while the old render most likely used 1.9.
+  - 129-160 (prepared 2026-12-23, user: unattended, everything in order; parts 1-2 only so far): the first colour bundle
+    (v132–v160 colour, v129–v131 B&W).
+    - `template-1.avs` / `template-2.avs` pass `chroma = true` to `deScratchFilm`, `deScratchMC`, `spotRemoveMC`.
+    - The master had a stray older draft of v161 (clip and colour block; 161-192 holds the current one), now removed.
+    - `propCopy(full.trim(a, b))` on v130, v132 and v135 (`colorYUV` on frame 0) and on v134 and v139 (`autolevels` on the
+      whole clip).
+    - Some clips set their own speed (`assumeFPS(12 / 16 / 24)`), as in 2025.
+    - `render_one_clip.bat` runs the new stages.
+    - Its colour scripts are not regenerated yet: the colour blocks need `AdjustColor` (GamMac, GradationCurve's `Curves`)
+      and AutoLevels on the 12-bit f, which is the float port still to do.
   `deFlickOverlappedInc` bug (see Deflicker): 033-064 v55 `trim(18, 20)` had frame 19 twice (28 frames, in the old render
   as well). With the fixed function it has 27. Its pass-1 log lost line 20, the zero-motion step between the two copies,
   and lines 21–27 were renumbered 20–26: the log a new pass 1 would give.
