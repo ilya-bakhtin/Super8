@@ -1,5 +1,5 @@
 declare source_dir;
-source_dir = "c:\\Users\\ilx\\wrk\\video\\Super8\\1977-1979\\385-411\\deshake\\";
+source_dir = "C:\\Users\\ilx\\wrk\\video\\Super8\\1977-1979\\385-411\\deshake\\";
 
 VirtualDub.audio.SetSource(1);
 VirtualDub.audio.SetMode(0);

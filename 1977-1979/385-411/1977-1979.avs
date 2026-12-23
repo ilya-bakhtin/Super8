@@ -7,21 +7,24 @@ SetFilterMTMode("MaskUpdate", MT_SERIALIZED)
 import("..\s8_functions.avs")
 import("..\deflick_overlapped.avs")
 
+#global s8_preview = "v385"    # preview with this master opened by itself: build only this clip ("all" = every clip; s8_want)
+
 v0 = LSMASHVideoSource("E:\media\video\Super8\Sources\1977-1979\11214 Bakhtin 02 S8.720p.mov")
 v0 = v0.assumefps(18)
 #return v0
 #return v0.trim(10535, 10555)
 
-v1 = LSMASHVideoSource("E:\media\video\Super8\Sources\1977-1979\1 cast.Res2K43.Aspect43In43.Speed18Fps.mov")
-v1 = v1.assumefps(18)
-v2 = LSMASHVideoSource("E:\media\video\Super8\Sources\1977-1979\2 cast.Res2K43.Aspect43In43.Speed18Fps.mov")
-v2 = v2.assumefps(18)
-v1 = v1.trim(0, v1.frameCount - 2) + v2.trim(108, 0)
+scan1 = LSMASHVideoSource("E:\media\video\Super8\Sources\1977-1979\1 cast.Res2K43.Aspect43In43.Speed18Fps.mov")
+scan1 = scan1.assumefps(18)
+scan2 = LSMASHVideoSource("E:\media\video\Super8\Sources\1977-1979\2 cast.Res2K43.Aspect43In43.Speed18Fps.mov")
+scan2 = scan2.assumefps(18)
+scan1 = scan1.trim(0, scan1.frameCount - 2) + scan2.trim(108, 0)
 
-last = v1
+last = scan1
 assumefps(18)
 
 full = last
+full = full.deblockJpeg()
 
 crop(56, 94, -100, -98)
 
@@ -152,7 +155,7 @@ function solid_mask(clip c, int "x", int "r", int "fx", float "fy")
     return c.trim(0, -1).extractY.expr(exp).convertToYV24
 }
 
-/*
+if (s8_want("v385")) {
 v385 = full.trim(22790, 22859)
 v385 = v385.crop(left + 60, top + 0, right + 60, bot + 0)
 #v385 = v385.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -164,7 +167,9 @@ v385 = v385.trim(0, 3).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v385.trim(66, 0)
 #return v385.histogram.assumeFPS(18).prefetch
 #return v385.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v386")) {
 v386 = full.trim(22861, 22984)
 v386 = v386.crop(left + 60, top + 0, right + 60, bot + 0)
 #v386 = v386.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -179,7 +184,9 @@ v386 = v386.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v386.trim(122, 0).deflickOverlappedFwd(step = 200, toward_darkest = true, right2left = false)
 #return v386.histogram.assumeFPS(18).prefetch
 #return v386.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v387")) {
 v387 = full.trim(22985, 23051)
 #v387 = v387.crop(left + 60, top + 0, right + 60, bot + 0)
 v387 = v387.trim(0, 54).crop(left + 60, top + 0, right + 60, bot + 0) +\
@@ -192,7 +199,9 @@ v387 = v387.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v387.trim(36, 0)
 #return v387.histogram.assumeFPS(18).prefetch
 #return v387.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v388")) {
 v388 = full.trim(23052, 23120)
 v388 = v388.crop(left + 60, top + 0, right + 60, bot + 0)
 #v388 = v388.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -203,7 +212,9 @@ v388 = v388.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v388.trim(66, 0).deflickOverlappedFwd(step = 200, toward_darkest = true, right2left = false)
 #return v388.histogram.assumeFPS(18).prefetch
 #return v388.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v389")) {
 v389 = full.trim(23121, 23257)
 v389 = v389.crop(left + 60, top + 0, right + 60, bot + 0)
 #v389 = v389.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -215,7 +226,9 @@ v389 = v389.trim(0, 3).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v389.trim(105, 0)
 #return v389.histogram.assumeFPS(18).prefetch
 #return v389.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v390")) {
 v390 = full.trim(23258, 23397)
 #v390 = v390.crop(left + 60, top + 0, right + 60, bot + 0)
 v390 = v390.trim(0, 72).crop(left + 60, top - 30, right + 60, bot - 30) +\
@@ -232,7 +245,9 @@ v390 = v390.trim(0, 3).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v390.trim(110, 0)
 #return v390.histogram.assumeFPS(18).prefetch
 #return v390.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v391")) {
 v391 = full.trim(23398, 23558)
 v391 = v391.crop(left + 60, top + 0, right + 60, bot + 0)
 #v391 = v391.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -248,7 +263,9 @@ v391 = v391.trim(0, 4).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v391.trim(153, 0)
 #return v391.histogram.assumeFPS(18).prefetch
 #return v391.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v392")) {
 v392 = full.trim(23559, 23568)
 v392 = v392.crop(left + 60, top + 0, right + 60, bot + 0)
 #v392 = v392.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -257,7 +274,9 @@ v392 = v392.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v392.trim(8, 0)
 #return v392.histogram.assumeFPS(18).prefetch
 #return v392.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v393")) {
 v393 = full.trim(23569, 23697)
 v393 = v393.crop(left + 60, top + 0, right + 60, bot + 0)
 #v393 = v393.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -273,7 +292,9 @@ v393 = v393.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v393.trim(126, 0).deflickOverlappedFwd(step = 200, toward_darkest = true, right2left = false)
 #return v393.histogram.assumeFPS(18).prefetch
 #return v393.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v394")) {
 v394 = full.trim(23698, 23701)
 v394 = v394.crop(left + 60, top + 0, right + 60, bot + 0)
 #v394 = v394.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -281,7 +302,9 @@ v394 = v394.trim(0, 1).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v394.trim(2, 0)
 #return v394.histogram.assumeFPS(18).prefetch
 #return v394.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v395")) {
 v395 = full.trim(23702, 23768)
 v395 = v395.crop(left + 60, top + 0, right + 60, bot + 0)
 #v395 = v395.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -342,7 +365,8 @@ v395 = v395.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, r
 v395 = v395.extractY.convertToYV24
 #return v395.histogram.assumeFPS(18).prefetch
 #return v395.colorYUV(gain_y = 80).hist_levels.prefetch
-*/
+}
+if (s8_want("v396")) {
 v396 = full.trim(23770, 23889)
 v396 = v396.crop(left + 60, top + 0, right + 60, bot + 0)
 #v396 = v396.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -355,7 +379,8 @@ v396 = v396.trim(0, 3).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v396.trim(115, 0).deflickOverlappedInc(step = 200, toward_darkest = true, right2left = false)
 #return v396.histogram.assumeFPS(18).prefetch
 #return v396.colorYUV(gain_y = 80).hist_levels.prefetch
-/*
+}
+if (s8_want("v397")) {
 v397 = full.trim(23890, 23970)
 #v397 = v397.crop(left + 60, top + 0, right + 60, bot + 0)
 v397 = v397.trim(0, 15).crop(left + 60, top + 0, right + 60, bot + 0) +\
@@ -370,7 +395,9 @@ v397 = v397.trim(0, 3).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v397.trim(79, 0).deflickOverlappedFwd(step = 100, toward_darkest = true, right2left = false)
 #return v397.histogram.assumeFPS(18).prefetch
 #return v397.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v398")) {
 v398 = full.trim(23971, 24066).trim(31, 0)
 v398 = v398.crop(left + 60, top + 0, right + 60, bot + 0)
 #v398 = v398.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -387,9 +414,12 @@ v398 = v398.trim(0, 1).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v398.trim(13, 41) +\
        v398.trim(42, 46).deflickOverlappedInc(step = 200, toward_darkest = true, right2left = false) +\
        v398.trim(47, 0)
+v398 = v398.propCopy(full.trim(23971, 24066))  # frame 0 is a 720p donor frame (v0)
 #return v398.histogram.assumeFPS(18).prefetch
 #return v398.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v399")) {
 v399 = full.trim(24067, 24246).trim(0, 105)
 v399 = v399.crop(left + 60, top + 0, right + 60, bot + 0)
 #v399 = v399.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -403,7 +433,9 @@ v399 = v399.trim(0, 4).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v399.trim(103, 0)
 #return v399.histogram.assumeFPS(18).prefetch
 #return v399.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v400")) {
 v400 = full.trim(24067, 24246).trim(125, 131)
 v400 = v400.crop(left + 60, top + 0, right + 60, bot + 0)
 #v400 = v400.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -412,9 +444,12 @@ v400o = v400o.crop(160, 4, -160, -4)
 v400o = v400o.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 240, autolevel = false)
 v400o = v400o.spline64resize(v400.width, v400.height, -20, -20, v400o.width + 70, v400o.height + 20)
 v400 = v400o
+v400 = v400.propCopy(full.trim(24067, 24246))  # all frames are 720p donor frames (v0)
 #return v400.histogram.assumeFPS(18).prefetch
 #return v400.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v401")) {
 v401 = full.trim(24067, 24246).trim(170, 179)
 v401 = v401.crop(left + 60, top + 10, right + 60, bot + 10)
 #v401 = v401.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -422,7 +457,9 @@ v401 = v401.trim(0, 4).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v401.trim(5, 0)
 #return v401.histogram.assumeFPS(18).prefetch
 #return v401.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v402")) {
 v402 = full.trim(24247, 24290)
 v402 = v402.crop(left + 60, top + 10, right + 60, bot + 10)
 #v402 = v402.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -431,7 +468,9 @@ v402 = v402.trim(0, 4).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v402.trim(42, 0).deflickOverlappedFwd(step = 200, toward_darkest = true, right2left = false)
 #return v402.histogram.assumeFPS(18).prefetch
 #return v402.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v403")) {
 v403 = full.trim(24297, 24380)
 v403 = v403.crop(left + 30, top + 10, right + 30, bot + 10)
 #v403 = v403.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -444,7 +483,9 @@ v403 = v403.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v403.trim(83, 0)
 #return v403.histogram.assumeFPS(18).prefetch
 #return v403.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v404")) {
 v404 = full.trim(24381, 24445)
 v404 = v404.crop(left + 30, top + 10, right + 30, bot + 10)
 #v404 = v404.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -455,7 +496,9 @@ v404 = v404.trim(0, 1).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v404.trim(41, 0)
 #return v404.histogram.assumeFPS(18).prefetch
 #return v404.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v405")) {
 v405 = full.trim(24446, 24512)
 v405 = v405.crop(left + 30, top + 10, right + 30, bot + 10)
 #v405 = v405.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -469,7 +512,9 @@ v405 = v405.trim(0, 1).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v405.trim(65, 0).deflickOverlappedFwd(step = 200, toward_darkest = true, right2left = false)
 #return v405.histogram.assumeFPS(18).prefetch
 #return v405.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v406")) {
 v406 = full.trim(24513, 24563)
 v406 = v406.crop(left + 30, top + 10, right + 30, bot + 10)
 #v406 = v406.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -480,7 +525,9 @@ v406 = v406.trim(0, 3).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v406.trim(39, 0)
 #return v406.histogram.assumeFPS(18).prefetch
 #return v406.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v407")) {
 v407 = full.trim(24564, 24660)
 v407 = v407.crop(left + 30, top + 10, right + 30, bot + 10)
 #v407 = v407.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -493,7 +540,9 @@ v407 = v407.trim(0, 1).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v407.trim(75, 0)
 #return v407.histogram.assumeFPS(18).prefetch
 #return v407.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v408")) {
 v408 = full.trim(24661, 24743)
 v408 = v408.crop(left + 30, top + 10, right + 30, bot + 10)
 #v408 = v408.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -506,7 +555,9 @@ v408 = v408.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v408.trim(68, 0)
 #return v408.histogram.assumeFPS(18).prefetch
 #return v408.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v409")) {
 v409 = full.trim(24744, 24824)
 v409 = v409.crop(left + 30, top + 10, right + 30, bot + 10)
 #v409 = v409.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -519,7 +570,9 @@ v409 = v409.trim(0, 1).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v409.trim(73, 0)
 #return v409.histogram.assumeFPS(18).prefetch
 #return v409.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
+if (s8_want("v410")) {
 v410 = full.trim(24825, 24869)
 v410 = v410.crop(left + 30, top + 10, right + 30, bot + 10)
 #v410 = v410.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
@@ -533,16 +586,18 @@ v410 = v410.trim(0, 1).deflickOverlappedBck(step = 200, toward_darkest = true, r
        v410.trim(40, 0).deflickOverlappedFwd(step = 200, toward_darkest = true, right2left = false)
 #return v410.histogram.assumeFPS(18).prefetch
 #return v410.colorYUV(gain_y = 80).hist_levels.prefetch
+}
 
 # 24247, 24297, 24381, 24446, 24513, 24564, 24661, 24744, 24825, 24870                                                    # 415
+if (s8_want("v411")) {
 v411 = full.trim(24870, 24884)
 v411 = v411.crop(left + 60, top + 10, right + 60, bot + 10)
 #v411 = v411.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
 v411 = v411.extractY.convertToYV24
 #return v411.histogram.assumeFPS(18).prefetch
 #return v411.colorYUV(gain_y = 80).hist_levels.prefetch
-*/
-global filter16 = true
+}
+#global filter16 = true    # s8_functions.avs sets it
 
 import("..\common.avs")
 
@@ -552,527 +607,553 @@ import("..\common.avs")
 
 # 385
 
-v385 = LSMASHVideoSource(dst_dir + "v385f.mp4").ConvertToYV24()
+v385 = LSMASHVideoSource(dst_dir + "v385f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v385o = v385
-v385 = v385.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v385 = v385.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v385i = v385
-v385 = expr(v385.extractY, v385.extractU, v385.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v385 = v385.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v385a = v385i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v385 = v385.s8_exprF(ex_y)
+#v385 = v385.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v385a = v385i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v385i.interleave(v385).hist_levels.prefetch
 v385 = v385.adjustSize
+v385 = v385.s8_toYV24      # 8 bit, ordered dither
 v385 = v385.assumeFPS(18)
-v385 = v385.add_blank_audio
+v385 = v385.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v385.prefetch
 #adjustframerate
 
-v386 = LSMASHVideoSource(dst_dir + "v386f.mp4").ConvertToYV24()
+v386 = LSMASHVideoSource(dst_dir + "v386f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v386o = v386
-v386 = v386.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v386 = v386.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v386i = v386
-v386 = expr(v386.extractY, v386.extractU, v386.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v386 = v386.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v386a = v386i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v386 = v386.s8_exprF(ex_y)
+#v386 = v386.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v386a = v386i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v386i.interleave(v386).hist_levels.prefetch
 v386 = v386.adjustSize
+v386 = v386.s8_toYV24      # 8 bit, ordered dither
 v386 = v386.assumeFPS(18)
-v386 = v386.add_blank_audio
+v386 = v386.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v386.prefetch
 #adjustframerate
 
-v387 = LSMASHVideoSource(dst_dir + "v387f.mp4").ConvertToYV24()
+v387 = LSMASHVideoSource(dst_dir + "v387f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v387o = v387
-v387 = v387.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v387 = v387.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v387i = v387
-v387 = expr(v387.extractY, v387.extractU, v387.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v387 = v387.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v387a = v387i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v387 = v387.s8_exprF(ex_y)
+#v387 = v387.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v387a = v387i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v387i.interleave(v387).hist_levels.prefetch
 v387 = v387.adjustSize
+v387 = v387.s8_toYV24      # 8 bit, ordered dither
 v387 = v387.assumeFPS(18)
-v387 = v387.add_blank_audio
+v387 = v387.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v387.prefetch
 #adjustframerate
 
-v388 = LSMASHVideoSource(dst_dir + "v388f.mp4").ConvertToYV24()
+v388 = LSMASHVideoSource(dst_dir + "v388f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v388o = v388
-v388 = v388.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v388 = v388.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.3 / G0^ 1.9 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v388i = v388
-v388 = expr(v388.extractY, v388.extractU, v388.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v388 = v388.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v388a = v388i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v388 = v388.s8_exprF(ex_y)
+#v388 = v388.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v388a = v388i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v388i.interleave(v388).hist_levels.prefetch
 v388 = v388.adjustSize
+v388 = v388.s8_toYV24      # 8 bit, ordered dither
 v388 = v388.assumeFPS(18)
-v388 = v388.add_blank_audio
+v388 = v388.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v388.prefetch
 #adjustframerate
 
-v389 = LSMASHVideoSource(dst_dir + "v389f.mp4").ConvertToYV24()
+v389 = LSMASHVideoSource(dst_dir + "v389f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v389o = v389
-v389 = v389.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v389 = v389.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v389i = v389
-v389 = expr(v389.extractY, v389.extractU, v389.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v389 = v389.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v389a = v389i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v389 = v389.s8_exprF(ex_y)
+#v389 = v389.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v389a = v389i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v389i.interleave(v389).hist_levels.prefetch
 v389 = v389.adjustSize
+v389 = v389.s8_toYV24      # 8 bit, ordered dither
 v389 = v389.assumeFPS(18)
-v389 = v389.add_blank_audio
+v389 = v389.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v389.prefetch
 #adjustframerate
 
-v390 = LSMASHVideoSource(dst_dir + "v390f.mp4").ConvertToYV24()
+v390 = LSMASHVideoSource(dst_dir + "v390f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v390o = v390
-v390 = v390.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v390 = v390.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v390i = v390
-v390 = expr(v390.extractY, v390.extractU, v390.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v390 = v390.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v390a = v390i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v390 = v390.s8_exprF(ex_y)
+#v390 = v390.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v390a = v390i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v390i.interleave(v390).hist_levels.prefetch
 v390 = v390.adjustSize
+v390 = v390.s8_toYV24      # 8 bit, ordered dither
 v390 = v390.assumeFPS(18)
-v390 = v390.add_blank_audio
+v390 = v390.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v390.prefetch
 #adjustframerate
 
-v391 = LSMASHVideoSource(dst_dir + "v391f.mp4").ConvertToYV24()
+v391 = LSMASHVideoSource(dst_dir + "v391f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v391o = v391
-v391 = v391.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v391 = v391.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v391i = v391
-v391 = expr(v391.extractY, v391.extractU, v391.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v391 = v391.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v391a = v391i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v391 = v391.s8_exprF(ex_y)
+#v391 = v391.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v391a = v391i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v391i.interleave(v391).hist_levels.prefetch
 v391 = v391.adjustSize
+v391 = v391.s8_toYV24      # 8 bit, ordered dither
 v391 = v391.assumeFPS(18)
-v391 = v391.add_blank_audio
+v391 = v391.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v391.prefetch
 #adjustframerate
 
-v392 = LSMASHVideoSource(dst_dir + "v392f.mp4").ConvertToYV24()
+v392 = LSMASHVideoSource(dst_dir + "v392f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v392o = v392
-v392 = v392.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v392 = v392.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v392i = v392
-v392 = expr(v392.extractY, v392.extractU, v392.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v392 = v392.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v392a = v392i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v392 = v392.s8_exprF(ex_y)
+#v392 = v392.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v392a = v392i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v392i.interleave(v392).hist_levels.prefetch
 v392 = v392.adjustSize
+v392 = v392.s8_toYV24      # 8 bit, ordered dither
 v392 = v392.assumeFPS(18)
-v392 = v392.add_blank_audio
+v392 = v392.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v392.prefetch
 #adjustframerate
 
-v393 = LSMASHVideoSource(dst_dir + "v393f.mp4").ConvertToYV24()
+v393 = LSMASHVideoSource(dst_dir + "v393f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v393o = v393
-v393 = v393.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v393 = v393.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.1 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v393i = v393
-v393 = expr(v393.extractY, v393.extractU, v393.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v393 = v393.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v393a = v393i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v393 = v393.s8_exprF(ex_y)
+#v393 = v393.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v393a = v393i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v393i.interleave(v393).hist_levels.prefetch
 v393 = v393.adjustSize
+v393 = v393.s8_toYV24      # 8 bit, ordered dither
 v393 = v393.assumeFPS(18)
-v393 = v393.add_blank_audio
+v393 = v393.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v393.prefetch
 #adjustframerate
 
-v394 = LSMASHVideoSource(dst_dir + "v394f.mp4").ConvertToYV24()
+v394 = LSMASHVideoSource(dst_dir + "v394f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v394o = v394
-v394 = v394.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v394 = v394.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.1 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v394i = v394
-v394 = expr(v394.extractY, v394.extractU, v394.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v394 = v394.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v394a = v394i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v394 = v394.s8_exprF(ex_y)
+#v394 = v394.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v394a = v394i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v394i.interleave(v394).hist_levels.prefetch
 v394 = v394.adjustSize
+v394 = v394.s8_toYV24      # 8 bit, ordered dither
 v394 = v394.assumeFPS(18)
-v394 = v394.add_blank_audio
+v394 = v394.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v394.prefetch
 #adjustframerate
 
-v395 = LSMASHVideoSource(dst_dir + "v395f.mp4").ConvertToYV24()
+v395 = LSMASHVideoSource(dst_dir + "v395f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v395o = v395
-v395 = v395.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v395 = v395.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.1 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v395i = v395
-v395 = expr(v395.extractY, v395.extractU, v395.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v395 = v395.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v395a = v395i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v395 = v395.s8_exprF(ex_y)
+#v395 = v395.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v395a = v395i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v395i.interleave(v395).hist_levels.prefetch
 v395 = v395.adjustSize
+v395 = v395.s8_toYV24      # 8 bit, ordered dither
 v395 = v395.assumeFPS(18)
-v395 = v395.add_blank_audio
+v395 = v395.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v395.prefetch
 #adjustframerate
 
-v396 = LSMASHVideoSource(dst_dir + "v396f.mp4").ConvertToYV24()
+v396 = LSMASHVideoSource(dst_dir + "v396f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v396o = v396
-v396 = v396.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v396 = v396.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.2 / G0^ 1.7 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v396i = v396
-v396 = expr(v396.extractY, v396.extractU, v396.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v396 = v396.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v396a = v396i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v396 = v396.s8_exprF(ex_y)
+#v396 = v396.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v396a = v396i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v396i.interleave(v396).hist_levels.prefetch
 v396 = v396.adjustSize
+v396 = v396.s8_toYV24      # 8 bit, ordered dither
 v396 = v396.assumeFPS(18)
-v396 = v396.add_blank_audio
+v396 = v396.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v396.prefetch
 #adjustframerate
 
-v397 = LSMASHVideoSource(dst_dir + "v397f.mp4").ConvertToYV24()
+v397 = LSMASHVideoSource(dst_dir + "v397f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v397o = v397
-v397 = v397.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v397 = v397.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v397i = v397
-v397 = expr(v397.extractY, v397.extractU, v397.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v397 = v397.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v397a = v397i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v397 = v397.s8_exprF(ex_y)
+#v397 = v397.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v397a = v397i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v397i.interleave(v397).hist_levels.prefetch
 v397 = v397.adjustSize
+v397 = v397.s8_toYV24      # 8 bit, ordered dither
 v397 = v397.assumeFPS(18)
-v397 = v397.add_blank_audio
+v397 = v397.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v397.prefetch
 #adjustframerate
 
-v398 = LSMASHVideoSource(dst_dir + "v398f.mp4").ConvertToYV24()
+v398 = LSMASHVideoSource(dst_dir + "v398f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v398o = v398
-v398 = v398.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v398 = v398.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.2 / G0^ 1.7 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v398i = v398
-v398 = expr(v398.extractY, v398.extractU, v398.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v398 = v398.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v398a = v398i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v398 = v398.s8_exprF(ex_y)
+#v398 = v398.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v398a = v398i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v398i.interleave(v398).hist_levels.prefetch
 v398 = v398.adjustSize
+v398 = v398.s8_toYV24      # 8 bit, ordered dither
 v398 = v398.assumeFPS(18)
-v398 = v398.add_blank_audio
+v398 = v398.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v398.prefetch
 #adjustframerate
 
-v399 = LSMASHVideoSource(dst_dir + "v399f.mp4").ConvertToYV24()
+v399 = LSMASHVideoSource(dst_dir + "v399f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v399o = v399
-v399 = v399.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v399 = v399.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v399i = v399
-v399 = expr(v399.extractY, v399.extractU, v399.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v399 = v399.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v399a = v399i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v399 = v399.s8_exprF(ex_y)
+#v399 = v399.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v399a = v399i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v399i.interleave(v399).hist_levels.prefetch
 v399 = v399.adjustSize
+v399 = v399.s8_toYV24      # 8 bit, ordered dither
 v399 = v399.assumeFPS(18)
-v399 = v399.add_blank_audio
+v399 = v399.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v399.prefetch
 #adjustframerate
 
-v400 = LSMASHVideoSource(dst_dir + "v400f.mp4").ConvertToYV24()
+v400 = LSMASHVideoSource(dst_dir + "v400f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v400o = v400
-v400 = v400.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v400 = v400.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v400i = v400
-v400 = expr(v400.extractY, v400.extractU, v400.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v400 = v400.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v400a = v400i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v400 = v400.s8_exprF(ex_y)
+#v400 = v400.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v400a = v400i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v400i.interleave(v400).hist_levels.prefetch
 v400 = v400.adjustSize
+v400 = v400.s8_toYV24      # 8 bit, ordered dither
 v400 = v400.assumeFPS(18)
-v400 = v400.add_blank_audio
+v400 = v400.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v400.prefetch
 #adjustframerate
 
-v401 = LSMASHVideoSource(dst_dir + "v401f.mp4").ConvertToYV24()
+v401 = LSMASHVideoSource(dst_dir + "v401f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v401o = v401
-v401 = v401.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v401 = v401.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v401i = v401
-v401 = expr(v401.extractY, v401.extractU, v401.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v401 = v401.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v401a = v401i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v401 = v401.s8_exprF(ex_y)
+#v401 = v401.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v401a = v401i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v401i.interleave(v401).hist_levels.prefetch
 v401 = v401.adjustSize
+v401 = v401.s8_toYV24      # 8 bit, ordered dither
 v401 = v401.assumeFPS(18)
-v401 = v401.add_blank_audio
+v401 = v401.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v401.prefetch
 #adjustframerate
 
-v402 = LSMASHVideoSource(dst_dir + "v402f.mp4").ConvertToYV24()
+v402 = LSMASHVideoSource(dst_dir + "v402f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v402o = v402
-v402 = v402.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v402 = v402.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v402i = v402
-v402 = expr(v402.extractY, v402.extractU, v402.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v402 = v402.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v402a = v402i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v402 = v402.s8_exprF(ex_y)
+#v402 = v402.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v402a = v402i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v402i.interleave(v402).hist_levels.prefetch
 v402 = v402.adjustSize
+v402 = v402.s8_toYV24      # 8 bit, ordered dither
 v402 = v402.assumeFPS(18)
-v402 = v402.add_blank_audio
+v402 = v402.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v402.prefetch
 #adjustframerate
 
-v403 = LSMASHVideoSource(dst_dir + "v403f.mp4").ConvertToYV24()
+v403 = LSMASHVideoSource(dst_dir + "v403f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v403o = v403
-v403 = v403.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v403 = v403.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v403i = v403
-v403 = expr(v403.extractY, v403.extractU, v403.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v403 = v403.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v403a = v403i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v403 = v403.s8_exprF(ex_y)
+#v403 = v403.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v403a = v403i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v403i.interleave(v403).hist_levels.prefetch
 v403 = v403.adjustSize
+v403 = v403.s8_toYV24      # 8 bit, ordered dither
 v403 = v403.assumeFPS(18)
-v403 = v403.add_blank_audio
+v403 = v403.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v403.prefetch
 #adjustframerate
 
-v404 = LSMASHVideoSource(dst_dir + "v404f.mp4").ConvertToYV24()
+v404 = LSMASHVideoSource(dst_dir + "v404f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v404o = v404
-v404 = v404.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v404 = v404.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v404i = v404
-v404 = expr(v404.extractY, v404.extractU, v404.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v404 = v404.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v404a = v404i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v404 = v404.s8_exprF(ex_y)
+#v404 = v404.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v404a = v404i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v404i.interleave(v404).hist_levels.prefetch
 v404 = v404.adjustSize
+v404 = v404.s8_toYV24      # 8 bit, ordered dither
 v404 = v404.assumeFPS(18)
-v404 = v404.add_blank_audio
+v404 = v404.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v404.prefetch
 #adjustframerate
 
-v405 = LSMASHVideoSource(dst_dir + "v405f.mp4").ConvertToYV24()
+v405 = LSMASHVideoSource(dst_dir + "v405f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v405o = v405
-v405 = v405.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v405 = v405.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v405i = v405
-v405 = expr(v405.extractY, v405.extractU, v405.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v405 = v405.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v405a = v405i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v405 = v405.s8_exprF(ex_y)
+#v405 = v405.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v405a = v405i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v405i.interleave(v405).hist_levels.prefetch
 v405 = v405.adjustSize
+v405 = v405.s8_toYV24      # 8 bit, ordered dither
 v405 = v405.assumeFPS(18)
-v405 = v405.add_blank_audio
+v405 = v405.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v405.prefetch
 #adjustframerate
 
-v406 = LSMASHVideoSource(dst_dir + "v406f.mp4").ConvertToYV24()
+v406 = LSMASHVideoSource(dst_dir + "v406f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v406o = v406
-v406 = v406.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v406 = v406.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.9 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v406i = v406
-v406 = expr(v406.extractY, v406.extractU, v406.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v406 = v406.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v406a = v406i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v406 = v406.s8_exprF(ex_y)
+#v406 = v406.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v406a = v406i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v406i.interleave(v406).hist_levels.prefetch
 v406 = v406.adjustSize
+v406 = v406.s8_toYV24      # 8 bit, ordered dither
 v406 = v406.assumeFPS(18)
-v406 = v406.add_blank_audio
+v406 = v406.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v406.prefetch
 #adjustframerate
 
-v407 = LSMASHVideoSource(dst_dir + "v407f.mp4").ConvertToYV24()
+v407 = LSMASHVideoSource(dst_dir + "v407f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v407o = v407
-v407 = v407.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v407 = v407.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.9 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v407i = v407
-v407 = expr(v407.extractY, v407.extractU, v407.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v407 = v407.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v407a = v407i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v407 = v407.s8_exprF(ex_y)
+#v407 = v407.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v407a = v407i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v407i.interleave(v407).hist_levels.prefetch
 v407 = v407.adjustSize
+v407 = v407.s8_toYV24      # 8 bit, ordered dither
 v407 = v407.assumeFPS(18)
-v407 = v407.add_blank_audio
+v407 = v407.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v407.prefetch
 #adjustframerate
 
-v408 = LSMASHVideoSource(dst_dir + "v408f.mp4").ConvertToYV24()
+v408 = LSMASHVideoSource(dst_dir + "v408f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v408o = v408
-v408 = v408.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v408 = v408.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v408i = v408
-v408 = expr(v408.extractY, v408.extractU, v408.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v408 = v408.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v408a = v408i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v408 = v408.s8_exprF(ex_y)
+#v408 = v408.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v408a = v408i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v408i.interleave(v408).hist_levels.prefetch
 v408 = v408.adjustSize
+v408 = v408.s8_toYV24      # 8 bit, ordered dither
 v408 = v408.assumeFPS(18)
-v408 = v408.add_blank_audio
+v408 = v408.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v408.prefetch
 #adjustframerate
 
-v409 = LSMASHVideoSource(dst_dir + "v409f.mp4").ConvertToYV24()
+v409 = LSMASHVideoSource(dst_dir + "v409f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v409o = v409
-v409 = v409.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v409 = v409.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v409i = v409
-v409 = expr(v409.extractY, v409.extractU, v409.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v409 = v409.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v409a = v409i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v409 = v409.s8_exprF(ex_y)
+#v409 = v409.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v409a = v409i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v409i.interleave(v409).hist_levels.prefetch
 v409 = v409.adjustSize
+v409 = v409.s8_toYV24      # 8 bit, ordered dither
 v409 = v409.assumeFPS(18)
-v409 = v409.add_blank_audio
+v409 = v409.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v409.prefetch
 #adjustframerate
 
-v410 = LSMASHVideoSource(dst_dir + "v410f.mp4").ConvertToYV24()
+v410 = LSMASHVideoSource(dst_dir + "v410f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v410o = v410
-v410 = v410.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v410 = v410.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.1 / G0^ 1.9 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 v410i = v410
-v410 = expr(v410.extractY, v410.extractU, v410.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v410 = v410.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v410a = v410i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v410 = v410.s8_exprF(ex_y)
+#v410 = v410.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v410a = v410i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #return v410i.interleave(v410).hist_levels.prefetch
 v410 = v410.adjustSize
+v410 = v410.s8_toYV24      # 8 bit, ordered dither
 v410 = v410.assumeFPS(18)
-v410 = v410.add_blank_audio
+v410 = v410.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v410.prefetch
 #adjustframerate
 
-v411 = LSMASHVideoSource(dst_dir + "v411f.mp4").ConvertToYV24()
+v411 = LSMASHVideoSource(dst_dir + "v411f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 #v411 = v411.autolevels(input_low = 0, output_low = 0, input_high = 255, output_high = 235, autolevel = false, filterRadius = 0, minRng = 0)
 b_ex = undefined
 #b_ex = "z x 1.5 * > z y 1.5 * > & z x y + 2. / - 2. / z ?"
@@ -1080,7 +1161,7 @@ b_ex = undefined
 #v411 = v411.trim(105, -1).loop(v411.frameCount).crop(0, 0, -(v411.width - add_width), 0).stackHorizontal(v411)
 #return v411.histogram.prefetch
 v411o = v411
-v411 = v411.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
+v411 = v411.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
 #v411 = v411.AdjustColor(ou = +4, ov = +0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.3, gam_mac=true, b_expr=b_ex)#,\
 #                       bluePoints="0,0, 26,0, 40,7, 48,33, 66,57, 86,86, 107,107, 160,160, 160,160, 170,170, 180,180, 200,200, 220,220, 255,255",\
 #                       redPoints="0,0, 26,0, 40,7, 48,33, 66,57, 86,86, 107,107, 160,160, 160,160, 170,170, 180,180, 200,200, 220,220, 255,255")
@@ -1088,7 +1169,7 @@ v411 = v411.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, igno
 #v411 = v411.expr("x 16 - 220 / V@ 0.3 < V 0.4 ^ V 0.3 - 0.5 * 0.3 0.4 ^ + ? 220 * 16 +", "x", "x")
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
-ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V / "
+ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
 ex_u = "y" #ex_uv + "y 128. - 128. / * 1.5 / 128. * 128. + gy^ V 0.03 > gy y ?"
 ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 #                             V < P0 ? (V ^ G0) : (V > P1 ? (V ^ G1) : (V - P0) * D + P0)
@@ -1096,9 +1177,9 @@ ex_v = "z" #ex_uv + "z 128. - 128. / * 1.5 / 128. * 128. + gz^ V 0.03 > gz z ?"
 #v411 = expr(v411.extractY, v411.extractU, v411.extractV, "x 16 - 220 / V@ 0.3 < V 0.4 ^ V 0.3 - 0.5 * 0.3 0.4 ^ + ? 220 * 16 +", "y", "z", format = "YUV444P8")
 v411i = v411
 #v411 = v411.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v411 = expr(v411.extractY, v411.extractU, v411.extractV, ex_y, ex_u, ex_v, format = "YUV444P8")
-v411 = v411.autolevels(filterRadius=9, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.)
-v411a = v411i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
+v411 = v411.s8_exprF(ex_y)
+#v411 = v411.s8_autoLevelsF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)    # 8 bit: a no-op after the first; float: would clip the lifted darks
+#v411a = v411i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high=0.003, gamma=1.3)
 #v411 = v411.crop(add_width, 0, 0, 0)
 #v411i = v411i.crop(add_width, 0, 0, 0)
 #v411a = v411a.crop(add_width, 0, 0, 0)
@@ -1107,8 +1188,9 @@ v411a = v411i.autolevels(filterRadius=0, minRng=0, ignore_low=0.093, ignore_high
 #v411 = v411i
 #return v411i.interleave(v411).hist_levels.prefetch
 v411 = v411.adjustSize
+v411 = v411.s8_toYV24      # 8 bit, ordered dither
 v411 = v411.assumeFPS(18)
-v411 = v411.add_blank_audio
+v411 = v411.propSet("_Matrix", 1).propSet("_ColorRange", 1).propSet("_Primaries", 1).propSet("_Transfer", 1)  # BT.709 tv range (autoLevels drops frame props)
 return v411.prefetch
 #adjustframerate
 

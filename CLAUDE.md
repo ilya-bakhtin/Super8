@@ -356,6 +356,31 @@ the fixes below. It produces byte-identical files otherwise.
     take 720p donor frames from `v0`. `propCopy(full.trim(a, b))` on v237 (`autolevels` / `colorYUV` on frame 0), on
     v256 (donor frame 0), and on v225–v227, v229–v232, v239, v240, v247, v248, v250, v255 (`autolevels` on the whole
     clip). Hand-set thSAD 300 kept: v234 and v252 (part 2 and sharp), v253 (sharp only).
+  - 257-288 (prepared 2026-12-23): v257 and v258 are the last colour clips, v259–v288 are B&W. B&W templates (as 097-128);
+    `vNNN-1.avs` / `vNNN-2.avs` of v257 and v258 pass `chroma = true` by hand. The master had v288 outside the `/* */`
+    and the v270 clip block twice (identical; one removed). `propCopy(full.trim(a, b))` on v283 (`colorYUV` on frame 0),
+    v288 (`autolevels` / `colorYUV` on frame 0) and v257, v267, v268, v275, v284, v285 (`autolevels` on the whole clip).
+    Hand-set thSAD 300 kept: v263, v265, v272, v288 (part 2 and sharp).
+  - 289-320, 321-352, 353-384, 385-411 (prepared 2026-12-23, all B&W, templates as 097-128). In 2025 their templates had
+    thSAD 900, and many clips were set to 300 by hand. Those keep 300 in part 2 and sharp (289-320: 17 clips, 321-352: 16,
+    353-384: v357 v358 v379, 385-411: v385 v387 v389 v393 v394 v396 v404). 900 and 321-352 v339's 600 become 400.
+    - Masters: clips being worked on sat outside the `/* */` (v320, v323, v351, v379, v396); now inside. 321-352 v342 had a
+      preview `return v342.histogram…` without `#`, harmless inside the 2025 `/* */`; inside its `s8_want` block it ended
+      the import before the block's `propCopy`. Now commented out (no other block has such a line).
+    - 289-320 held old drafts of v321 / v322 (321-352 has the current ones), now removed.
+    - 385-411's active `global filter16 = true` is commented out (`s8_functions.avs` sets it anyway).
+    - `propCopy(full.trim(a, b))` where frame 0 loses the scan's props:
+      - 289-320: v293–v295, v299, v302, v303, v313, v314 (`autolevels` / `colorYUV` on frame 0), v306 (720p donor
+        frame 0), v317 (`autolevels` on the whole clip);
+      - 321-352: v334 (donor frame 0), v342;
+      - 353-384: v358;
+      - 385-411: v398 (donor frame 0), v400 (all 7 frames are 720p donor frames).
+    - 720p donor frames also in 289-320 v305 (end) and 385-411 v395 (every other frame from frame 9 on: the 2K scan
+      skipped frames there).
+  - Two pass-1 logs have appended partial re-runs after the full run: 257-288 v262 (frames 1–192, then 61–109 twice)
+    and 289-320 v317. A frame listed twice takes its last entry, in Deshaker and in DePan (`deScratchFilm`; tested
+    2026-12-23 on a synthetic log). So the log matches the clip (unique frames = frames − 1), although the line count
+    doesn't.
   `deFlickOverlappedInc` bug (see Deflicker): 033-064 v55 `trim(18, 20)` had frame 19 twice (28 frames, in the old render
   as well). With the fixed function it has 27. Its pass-1 log lost line 20, the zero-motion step between the two copies,
   and lines 21–27 were renumbered 20–26: the log a new pass 1 would give.
@@ -417,9 +442,16 @@ the fixes below. It produces byte-identical files otherwise.
           to 3). They amplify the 1–2-level rounding differences of `AdjustColorF` to 6–10 (v209's threshold `b_expr`: 23 on
           1 % of the pixels). `s8_exprCF` alone is bit-exact on the same 8-bit input.
       - AutoLevels' `gamma` (only v254): luma = 16 + 219 · t^(1/gamma); chroma unchanged.
-      - The plugin's scene detection is not ported (user: a clip is one scene). It mattered in one clip only: 225-256 v256
-        starts with two 720p donor frames, and in 2025 the detection made them a scene of their own. Its colour block splits
-        the `s8_autoLevelsCF` calls at frame 2 (within 4 of 2025; without the split up to 27).
+      - The plugin's scene detection is not ported (user: a clip is one scene). Where it fired in 2025, the colour block
+        splits its `s8_autoLevelsCF` calls at the same frames (`trim` + `trim`):
+        - 225-256 v256 starts with two 720p donor frames, and in 2025 the detection made them a scene of their own. Its
+          colour block splits the calls at frame 2 (within 4 of 2025; without the split up to 27).
+        - 257-288 v258: GamMac makes frame 3 an outlier (Y max 203, neighbours ~165), and the detection gave it its own
+          levels. Levelled with its neighbours it would flash (Y mean +15). The first pass is split 0–2 | 3 | 4–14 and
+          the second 0–5 | 6 | 7–14 (within 3 of 2025).
+        - How to find the scenes: `autolevels(..., debug = true)` prints `n:a,b]` on each frame, the frames its average
+          uses. A scan of all colour blocks of 129-258 is running: the 8-bit chain up to the first `autolevels`, with
+          and without `sceneChgThresh = 255` (`tests\2026-12-23-colour-float\tools\scn` on the NAS).
       - v256 and v257 run `autolevels(filterRadius=9)` before and after the curve, with the same ignore values. Unlike the
         B&W blocks, the second one is a real stretch in 8 bit (about 1 level) and behaves the same in float (v257: share
         ≤ 24 0.80 % vs 0.72 % in 8 bit), so it stays. v258's second one has `ignore_low = 0.03` (deeper blacks) and stays
