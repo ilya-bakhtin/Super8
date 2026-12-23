@@ -339,7 +339,8 @@ the fixes below. It produces byte-identical files otherwise.
   - 129-160 (prepared 2026-12-23, user: unattended, everything in order; parts 1-2 only so far): the first colour bundle
     (v132–v160 colour, v129–v131 B&W).
     - `template-1.avs` / `template-2.avs` pass `chroma = true` to `deScratchFilm`, `deScratchMC`, `spotRemoveMC`.
-    - The master had a stray older draft of v161 (clip and colour block; 161-192 holds the current one), now removed.
+    - The master had a stray older draft of v161 (clip and colour block; 161-192 holds the current one), now removed, and
+      so is `deshake\v161.log` (a copy of 161-192's).
     - `propCopy(full.trim(a, b))` on v130, v132 and v135 (`colorYUV` on frame 0) and on v134 and v139 (`autolevels` on the
       whole clip).
     - Some clips set their own speed (`assumeFPS(12 / 16 / 24)`), as in 2025.
@@ -367,7 +368,8 @@ the fixes below. It produces byte-identical files otherwise.
     - Masters: clips being worked on sat outside the `/* */` (v320, v323, v351, v379, v396); now inside. 321-352 v342 had a
       preview `return v342.histogram…` without `#`, harmless inside the 2025 `/* */`; inside its `s8_want` block it ended
       the import before the block's `propCopy`. Now commented out (no other block has such a line).
-    - 289-320 held old drafts of v321 / v322 (321-352 has the current ones), now removed.
+    - 289-320 held old drafts of v321 / v322 (321-352 has the current ones) and an older `deshake\v321.log` (differs from
+      321-352's), now removed.
     - 385-411's active `global filter16 = true` is commented out (`s8_functions.avs` sets it anyway).
     - `propCopy(full.trim(a, b))` where frame 0 loses the scan's props:
       - 289-320: v293–v295, v299, v302, v303, v313, v314 (`autolevels` / `colorYUV` on frame 0), v306 (720p donor
