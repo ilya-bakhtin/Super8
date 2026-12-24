@@ -312,19 +312,26 @@ the fixes below. It produces byte-identical files otherwise.
   `cmp.avs` (film root) aligns the two scans frame by frame.
 - Clips v1…v411 in batches `001-032` … `353-384`, `385-411` (last batch, renamed from `385-416`).
   No delogo stage.
+- Possible enhancements and open items of the re-render (scratch removal on colour film, v13 false scratches, scratches in
+  still shots, clip-specific fixes, things to judge on the TV): `1977-1979/ENHANCEMENTS.md`. Add new findings there.
 - Re-render with the new pipeline, bundle by bundle. Wherever this file says "001-032" about it (deblockJpeg, `s8_want`,
   dust and scratch removal with pass 2 split in two, lossless keyint-1 intermediates, ffmpeg-only render-steps, colour 219
   and props, sharp 4:4:4 pre500), 033-064, 065-096 and 097-128 have the same too (prepared 2026-12-21, not rendered).
   The differences:
   - thSAD 400 everywhere, so no per-clip values. 033-064 v52 v55 v56 v57 v60 had 500 when the default was 900. 065-096
     v71 v74 v75 v76 v81 v90 v93 and 097-128 v97 v101 had 400, which is now the default (until then v71 v74 v93 had 900 in
-    the sharp stage);
+    the sharp stage). Exception since 2026-12-24: 065-096 v75 has 300 in part 2 and sharp (user, after the ski-pole A/B
+    `tests\2026-12-24-v75-poles\sad300`; the 400 render is kept in `sad400\` there);
   - none of these bundles has 720p donor frames;
   - pass 1 was not re-run; the 2025 logs match the clips (log lines = frames − 1), v55 after the fix below;
   - from 065-096 on, the master header has hair-removal functions: `deScratchMask` and `deScratchMask2` with the
     bundle's `maskN.png` (1–2 in 065-096, 1–6 in 097-128), and `solid_mask` + `ExInpaint` on the top strip. They are
-    kept as they are (user 2026-12-21; the motion-compensated hair fill of `tests\2026-12-10-masks` is postponed) and stay
-    outside the `s8_want` guards;
+    kept as they are (user 2026-12-21; the motion-compensated hair fill of `tests\2026-12-10-masks`, now in
+    `wrk\1977-1979-0\tests\`, is postponed) and stay outside the `s8_want` guards;
+  - 033-064 (2026-12-24, user): `deScratchHairBR(mask_file, x, y)` in the master header removes the same bottom-right gate
+    hair from v57 frame 24 to v64 (065-096's `deScratchMask2` repair, window as parameters): v57 with its own `mask8.png`,
+    v58–v64 with `mask2.png` shifted per clip. Masks in the film root and `033-064\` (`..\maskN.png`, as in 065-096).
+    v57–v64 were re-rendered (`tests\2026-12-24-v57-hair`);
   - some blocks lose the scan's frame props on frame 0 (see Deshake matrix) and end with
     `vNN = vNN.propCopy(full.trim(a, b))`:
     - 065-096: v66–v72 through the `ExInpaint` round trip; v75, v77–v79 through `colorYUV` on frame 0;
@@ -474,7 +481,8 @@ the fixes below. It produces byte-identical files otherwise.
       - v256 and v257 run `autolevels(filterRadius=9)` before and after the curve, with the same ignore values. Unlike the
         B&W blocks, the second one is a real stretch in 8 bit (about 1 level) and behaves the same in float (v257: share
         ≤ 24 0.80 % vs 0.72 % in 8 bit), so it stays. v258's second one has `ignore_low = 0.03` (deeper blacks) and stays
-        too.
+        too. The two chained passes are slow: each frame of the second reads the first on ±9 frames, which reads its own
+        ±9. v256's colour render took 32.5 s/frame (seiki15, 2026-12-24), the other clips of 225-256 about 1.4.
   Colour output is Y 16..235, U = V = 128 (matrix irrelevant, range matters). 001-032 so far: each colour
   block ends with `propSet` `_Matrix`/`_Primaries`/`_Transfer` = 1 (BT.709), `_ColorRange` = 1 (limited)
   — not `propCopy` from the source, which is tagged full range — and `color\render-step.bat` encodes libx265

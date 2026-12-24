@@ -7,6 +7,27 @@ SetFilterMTMode("MaskUpdate", MT_SERIALIZED)
 import("..\s8_functions.avs")
 import("..\deflick_overlapped.avs")
 
+# Bottom-right gate hair, v57 frame 24 to v64 (2026-12-24; tests\2026-12-24-v57-hair on the NAS). The same hair that 065-096's
+# deScratchMask2 removes from v65 on, with the same repair: DeScratch on the block (vertical, then horizontal pass), merged under
+# the mask (0 = repair, 255 = keep). mask2.png (300 x 350, as in 065-096) at x = 1390 + dx, y = height - 350 + dy, the shift fitted
+# per clip to its median frame; v57's own mask8.png (400 x 400 at x 1340, y height - 400), traced in its frames 84-141. Where a
+# shifted window passes the frame bottom, the mask loses its bottom rows.
+function deScratchHairBR(clip c, string mask_file, int x, int y)
+{
+    mask = imageSource(mask_file, end = c.frameCount - 1, fps = 18).convertToYV24
+    mask = mask.levels(16, 1, 235, 0, 255, coring=false)
+    over = y + mask.height - c.height
+    mask = (over > 0) ? mask.crop(0, 0, 0, -over) : mask
+
+    b = c.crop(x, y, mask.width, mask.height).extractY.convertToYV24
+    b = b.deScratch(mindif = 1, asym = 10, maxwidth = 15, minlen = 10, maxlen = 1000, blurlen = 6, maxangle = 45, modeY = 1)
+    b = b.turnRight
+    b = b.deScratch(mindif = 1, asym = 10, maxwidth = 15, minlen = 10, maxlen = 1000, blurlen = 6, maxangle = 45, modeY = 1)
+    b = b.turnLeft
+    b = b.colorYUV(off_y = -2)
+    return c.deScratchBlock(in_mask = mask, in_block = b, x = x, w = mask.width, y = y, h = mask.height, blurlen = 6, maxangle = 45., slope = false)
+}
+
 #global s8_preview = "v33"    # preview with this master opened by itself: build only this clip ("all" = every clip; s8_want)
 
 v0 = LSMASHVideoSource("E:\media\video\Super8\Sources\1977-1979\11214 Bakhtin 02 S8.720p.mov")
@@ -280,6 +301,7 @@ v57 = v57.trim(1, 12).deFlickOverlappedBck(step = 200, toward_darkest = true, ri
       v57.trim(136, 140).deflickOverlappedInc(step = 100, toward_darkest = true, right2left = false) +\
       v57.trim(141, 0)
 v57 = v57.deScratchBlock#.interleave(v57.deScratchBlock(blurlen = 6))
+v57 = v57.trim(0, 23) + v57.trim(24, 0).deScratchHairBR("..\mask8.png", 1340, v57.height - 400)    # gate hair from frame 24 (settled from 25)
 #return v57.hist_levels
 }
 
@@ -289,6 +311,7 @@ v58 = v58.crop(left + 30, top + 0, right + 30, bot + 0)
 v58 = v58.deflickOverlapped(step = 100, radius = 3, toward_darkest = true, right2left = false).trim(0, 3) +\
       v58.trim(4, 0)
 v58 = v58.deScratchBlock
+v58 = v58.deScratchHairBR("..\mask2.png", 1390 + 1, v58.height - 350 + 4)    # bottom-right gate hair
 #return v58.hist_levels
 }
 
@@ -298,6 +321,7 @@ v59 = v59.crop(left + 30, top + 0, right + 30, bot + 0)
 v59 = v59.deflickOverlapped(step = 100, radius = 3, toward_darkest = true, right2left = false).trim(0, 3) +\
       v59.trim(4, 0)
 v59 = v59.deScratchBlock
+v59 = v59.deScratchHairBR("..\mask2.png", 1390 - 3, v59.height - 350 - 2)    # bottom-right gate hair
 #return v59.hist_levels
 }
 
@@ -314,6 +338,7 @@ v60 = v60.deflickOverlapped(step = 100, radius = 3, toward_darkest = true, right
       v60.trim(159, 164).deflickOverlappedInc(step = 50, width = 200, toward_darkest = true, right2left = false) +\
       v60.trim(165, 0)
 v60 = v60.deScratchBlock
+v60 = v60.deScratchHairBR("..\mask2.png", 1390 + 1, v60.height - 350 + 3)    # bottom-right gate hair
 #return v60.hist_levels
 }
 
@@ -323,6 +348,7 @@ v61 = v61.crop(left + 30, top + 0, right + 30, bot + 0)
 v61 = v61.deflickOverlapped(step = 100, radius = 3, toward_darkest = true, right2left = false).trim(0, 3) +\
       v61.trim(4, 0)
 v61 = v61.deScratchBlock
+v61 = v61.deScratchHairBR("..\mask2.png", 1390, v61.height - 350)    # bottom-right gate hair
 #return v61.hist_levels
 }
 
@@ -334,6 +360,7 @@ v62 = v62.deflickOverlapped(step = 100, radius = 3, toward_darkest = true, right
       v62.trim(v62.frameCount - 2, -1).colorYUV(off_y = -16) +\
       v62.trim(v62.frameCount - 1, 0).colorYUV(off_y = -30)
 v62 = v62.deScratchBlock
+v62 = v62.deScratchHairBR("..\mask2.png", 1390 - 1, v62.height - 350 + 11)    # bottom-right gate hair
 #return v62.hist_levels
 }
 
@@ -343,6 +370,7 @@ v63 = v63.crop(left + 30, top + 14, right + 30, bot + 14)    # was top / bot + 0
 v63 = v63.deflickOverlapped(step = 100, radius = 3, toward_darkest = true, right2left = false).trim(0, 3) +\
      v63.trim(4, 0)
 v63 = v63.deScratchBlock
+v63 = v63.deScratchHairBR("..\mask2.png", 1390 - 7, v63.height - 350 - 10)    # bottom-right gate hair (crop top + 14)
 #return v63.hist_levels
 }
 
@@ -353,6 +381,7 @@ v64 = v64.crop(left + 44, top + 0, right + 44, bot + 0)    # was + 60: a bright 
 v64 = v64.deflickOverlapped(step = 100, radius = 3, toward_darkest = true, right2left = false).trim(0, 3) +\
      v64.trim(4, 0)
 v64 = v64.deScratchBlock(x = 1096)    # was 1080 with the crop at + 60: the same scan position
+v64 = v64.deScratchHairBR("..\mask2.png", 1390 - 14, v64.height - 350 - 2)    # bottom-right gate hair (crop left + 44)
 #return v64.hist_levels
 }
 #global filter16 = true
