@@ -687,9 +687,14 @@ function s8_levelsF(clip y, int "input_low", int "output_low", int "input_high",
 # 8 bit, because the first left >= 0.3 % of the pixels at exactly 16 and 235. In float the pixels just above the low point keep
 # their fractions, the shadow lift spreads them to ~16-24, and a second stretch would clip them again (v52: mean -1 level), so
 # those blocks leave it out. v107-v110 (ignore_high 0.009) keep it with ignore_low = 0: the low end stays at 16, as in 8 bit.
-function s8_autoLevelsF(clip y, int "filterRadius", float "ignore_low", float "ignore_high")
+function s8_autoLevelsF(clip y, int "filterRadius", float "ignore_low", float "ignore_high", int "head", int "tail")
 {
     r  = Default(filterRadius, 0)
+    # head / tail: frames before head (after tail) take the points of frame head (tail). For a clip start levelled by
+    # deFlickOverlappedBck: its frames match the anchor in the tile means, not in the extremes (an overexposed start keeps
+    # compressed highlights), and their own points would stretch them away again (2026-12-25, tests\2026-12-25-adjust).
+    hd = Default(head, 0)
+    tl = Default(tail, y.FrameCount - 1)
     il = String(Default(ignore_low, 0.003) * 100., "%.6f")
     ih = String(Default(ignore_high, 0.003) * 100., "%.6f")
     global s8_al_count = s8_al_count + 1
@@ -700,7 +705,7 @@ function s8_autoLevelsF(clip y, int "filterRadius", float "ignore_low", float "i
     # input may itself come from a ScriptClip (the second autolevels of a block reads the first one's output), and its
     # evaluation, nested in this one, sets current_frame, last and the variables of its own script
     v  = g + "_"
-    s  = v + "cf = current_frame" + nl + v + "src = last" + nl + \
+    s  = v + "cf = min(max(current_frame, " + String(hd) + "), " + String(tl) + ")" + nl + v + "src = last" + nl + \
          v + "n0 = max(0, " + v + "cf - " + String(r) + ")" + nl + \
          v + "n1 = min(" + g + ".FrameCount - 1, " + v + "cf + " + String(r) + ")" + nl + \
          v + "lo = 0." + nl + v + "hi = 0." + nl + \
@@ -762,9 +767,15 @@ function s8_rgb8(clip r, clip g, clip b, string ex)
 # interpolated with the fraction. s8_q8: the rounded frame's result is used (= the 8-bit chain).
 function AdjustColorF(clip c, int "ou", int "ov", float "red", float "grn", float "blu", int "x", int "y", int "w", int "h",\
                       float "lo_th", float "hi_th", int "scale", int "lock_chan", bool "gam_mac", string "redPoints", string "bluePoints",\
-                      float "sat_0", float "sat", string "r_expr", string "g_expr", string "b_expr", string "matrix")
+                      float "sat_0", float "sat", string "r_expr", string "g_expr", string "b_expr", string "matrix",\
+                      int "head", int "tail")
 {
     Assert(c.PixelType == "YUV444PS", "AdjustColorF: input must be YUV444PS in 8-bit units (s8_yuvF)")
+    # head / tail: GamMac analyses frame head (tail) for the frames before (after) it, so a clip start levelled by the master's
+    # deflicker gets the anchor's white balance and levels, not its own (start-frame fix, 2026-12-25, tests\2026-12-25-adjust)
+    hd = Default(head, 0)
+    tl = Default(tail, c.FrameCount - 1)
+    Assert(!(s8_q8 && (hd > 0 || tl < c.FrameCount - 1)), "AdjustColorF: head / tail with s8_q8 (the q8 output is the analysed frame)")
     ou = Default(ou, 0)
     ov = Default(ov, 0)
     red = Default(red, 1)
@@ -806,7 +817,10 @@ function AdjustColorF(clip c, int "ou", int "ov", float "red", float "grn", floa
         gf = Expr(yy, uu, vv, eg).s8_q()
         bf = Expr(yy, uu, vv, eb).s8_q()
         hh = c.Height
-        st = StackVertical(s8_rgb8(rf, gf, bf, "x 0.5 + floor"), s8_rgb8(rf, gf, bf, "x floor"), s8_rgb8(rf, gf, bf, "x floor 1 + 255 min"))
+        tp = s8_rgb8(rf, gf, bf, "x 0.5 + floor")
+        tp = hd > 0 ? tp.Trim(hd, -1).Loop(hd) + tp.Trim(hd, 0) : tp
+        tp = tl < c.FrameCount - 1 ? tp.Trim(0, -(tl + 1)) + tp.Trim(tl, -1).Loop(c.FrameCount - 1 - tl) : tp
+        st = StackVertical(tp, s8_rgb8(rf, gf, bf, "x floor"), s8_rgb8(rf, gf, bf, "x floor 1 + 255 min"))
         st = st.GamMac(LockChan=lock_chan, Scale=scale, loTh=lo_th, hiTh=hi_th, RedMul=red, GrnMul=grn, BluMul=blu, verbosity=5, show=false, \
                        x=x, y=y, w=w, h=(h <= 0 ? h - 2 * hh : h))
         st = st.Curves(redPoints = redPoints, bluePoints = bluePoints).ConvertToPlanarRGB()
@@ -873,8 +887,10 @@ function s8_levelsCF(clip c, int "input_low", int "output_low", int "input_high"
 # without border_l / border_r columns), chroma scaled around 128 with the same gain (as s8_levelsCF). gamma (plugin, measured
 # 2026-12-23 on a ramp): luma = 16 + 219 * t ^ (1 / gamma), t = (x - low) / (high - low) clipped to 0..1; chroma does not change
 function s8_autoLevelsCF(clip c, int "filterRadius", float "ignore_low", float "ignore_high", int "border_l", int "border_r", \
-                         float "gamma")
+                         float "gamma", int "head", int "tail")
 {
+    hd = Default(head, 0)    # head / tail as in s8_autoLevelsF
+    tl = Default(tail, c.FrameCount - 1)
     gm = Default(gamma, 1.)
     r  = Default(filterRadius, 0)
     il = String(Default(ignore_low, 0.003) * 100., "%.6f")
@@ -888,7 +904,7 @@ function s8_autoLevelsCF(clip c, int "filterRadius", float "ignore_low", float "
     nl = chr(10)
     q  = chr(34)
     v  = g + "_"
-    s  = v + "cf = current_frame" + nl + v + "src = last" + nl + \
+    s  = v + "cf = min(max(current_frame, " + String(hd) + "), " + String(tl) + ")" + nl + v + "src = last" + nl + \
          v + "n0 = max(0, " + v + "cf - " + String(r) + ")" + nl + \
          v + "n1 = min(" + g + ".FrameCount - 1, " + v + "cf + " + String(r) + ")" + nl + \
          v + "lo = 0." + nl + v + "hi = 0." + nl + \

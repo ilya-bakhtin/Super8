@@ -708,7 +708,7 @@ return v299.prefetch
 v300 = LSMASHVideoSource(dst_dir + "v300f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v300o = v300
-v300 = v300.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v300 = v300.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003, head = 4)    # start-frame fix (2026-12-25): frames before 4 take frame 4's points
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -729,7 +729,7 @@ return v300.prefetch
 v301 = LSMASHVideoSource(dst_dir + "v301f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v301o = v301
-v301 = v301.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v301 = v301.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003, head = 1)    # start-frame fix (2026-12-25): frames before 1 take frame 1's points
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -750,7 +750,7 @@ return v301.prefetch
 v302 = LSMASHVideoSource(dst_dir + "v302f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v302o = v302
-v302 = v302.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v302 = v302.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003, tail = 205)    # start-frame fix (2026-12-25): frames after 205 take frame 205's points
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -897,7 +897,7 @@ return v308.prefetch
 v309 = LSMASHVideoSource(dst_dir + "v309f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v309o = v309
-v309 = v309.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v309 = v309.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003, head = 4)    # start-frame fix (2026-12-25): frames before 4 take frame 4's points
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -1023,7 +1023,7 @@ return v314.prefetch
 v315 = LSMASHVideoSource(dst_dir + "v315f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v315o = v315
-v315 = v315.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v315 = v315.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003, head = 5)    # start-frame fix (2026-12-25): frames before 5 take frame 5's points
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -1107,7 +1107,7 @@ return v318.prefetch
 v319 = LSMASHVideoSource(dst_dir + "v319f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v319o = v319
-v319 = v319.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v319 = v319.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003, head = 2)    # start-frame fix (2026-12-25): frames before 2 take frame 2's points
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "

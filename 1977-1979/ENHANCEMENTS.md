@@ -155,6 +155,12 @@ filters, cyan = by the dust filter, > 6 levels).
     **User 2026-12-24: v75 takes 300.** `065-096\deshake\v75-2.avs` and `sharp\v75.avs` set to 300; the sad300 renders moved
     to the working folder, the 400 ones to `tests\2026-12-24-v75-poles\sad400\`. Other ski clips: not decided.
 - **097-128 v100** (user, 2026-12-24): ski poles broken as well; not analysed yet (which filter, which frames).
+- **SMDegrain's `dct=1` fades moving dark objects** (2026-12-25, `tests\2026-12-25-adjust\skier`, NOTES.md item 5). 033-064
+  v60 156-158: the skier is dark in d, pale in f (p10 of his box 84 / 60 / 41 -> 94 / 72 / 59). Spot removal alone leaves him
+  as he is; SMDegrain alone (thSAD 400, `dct=1`, as in part 2) reproduces f. `dct=0` at 400 keeps him (90 / 61 / 40), so does
+  `dct=1` at 200 (92 / 64 / 44); `dct=0` at 200 equals d. Also 065-096 v76 5-6 (a ghosted head). Probably part of the faded
+  poles. Part 2 and sharp have used `dct=1` since the first 001-032 templates. The grain removal of the variants is not
+  compared yet: an A/B on static and moving scenes before any change.
 - Fix ideas: a shape test (a scratch is long, straight and keeps its x from frame to frame; a pole segment is part of a
   longer line that continues above and below the repair), or a local-motion veto as in item 2. Any fix changes part 1:
   all four stages for the ski clips. A pole on top of a real scratch (v71 frame 10) is hard to save automatically: the
@@ -167,6 +173,58 @@ filters, cyan = by the dust filter, > 6 levels).
   per-frame stretch, which are unchanged (`tests\2026-12-23-render-033-096\shadows.tsv`).
 - **001-032 v31:** the start looks like flicker. The block deflickers frames 0-2 and 16; a camera start-up exposure may need
   `deFlickOverlappedBck` anchored on a later frame, or a longer range.
+- **Hand exposure corrections in the masters** (user 2026-12-25: mostly against the camera's auto-aperture oscillation;
+  review in `tests\2026-12-25-adjust`, NOTES.md, `runs.tsv`, `bursts.tsv`, `strips\`). All 566 runs of `colorYUV` /
+  `autolevels` / `deflickOverlapped*` calls measured in scan, d and r (frame-wide flicker = median of 24 tile deviations).
+  - Inside clips the hand values mostly hold: d and r are level. Off: v75 3-6 (frames 5-6 keep a dark gradient in the sky
+    that a global gain / gamma cannot reach: a tile-local Inc over ~3-7), v76 4-6 (5-6 still greyer), v72 4-6, the clip
+    ends v343 57-58 and v353 76-78.
+  - Clip starts (86 runs still off by >= 6 levels in r): the Bck deflicker levels the overexposed first frame in d, but its
+    highlights stay compressed, and the colour stage's per-frame stretch (B&W: `s8_autoLevelsF(filterRadius = 0)`; colour:
+    GamMac in `AdjustColorF`) takes them back to full range: +13-25 levels again in rc (v269 v276 v300 v346 v197 v253).
+    Averaging the stretch over frames would add more flicker elsewhere than it removes (simulated). Option: frames before
+    a given k take frame k's stretch points (colour and sharp stages only).
+    - **Tested 2026-12-25** (user: try it on v269, v276, v300; `tests\2026-12-25-adjust\startfix`, `startfix_vNNN.png` = d / old r
+      / new r): `s8_autoLevelsF(..., head = k)` (new parameter; `tail` likewise for clip ends; default = unchanged), k = the Bck
+      anchor (3 / 8 / 4). Frame 0 in r: v269 +17.3 -> +2.7, v276 +13.6 -> +5.8 (the rest is a light leak on the right half of
+      frame 0, local), v300 +12.6 -> +3.9. rc is bit-identical from frame k on, r from about k + 3 on.
+    - **Applied 2026-12-25** (user: "use startfix where it's applicable") to 47 B&W clips, 49 ends (`startfix\select.py`,
+      `select.tsv`). A clip end qualifies if it starts with a Bck deflicker range (`head` = its last frame) or a plain
+      `deflickOverlapped` (`head` = the frame after it), or ends with a Fwd range (`tail` = its first frame) or a plain one
+      (`tail` = the frame before it); Inc ranges don't. Selected where r is still >= 4 levels off on those frames and a
+      simulation on the d statistics predicts >= 2 better: 001-032 v9 v28; 065-096 v74 v76; 097-128 v100 v109; 257-288 v259
+      v268 v269 v270 v272 v273 (tail) v276 v281 v287; 289-320 v300 v301 v302 (tail) v309 v315 v319; 321-352 v340 v343
+      (head and tail) v344 v346-v352; 353-384 v353 (head and tail) v356 v360 v363 v376 v378 v381 v383; 385-411 v387 v389
+      v392-v395 v398 v410 (tail). Colour and sharp re-rendered (`render_all.py`), old rc / r in `startfix\prev\`.
+      `verify_all.tsv`: rc changes only before `head` / after `tail` (v109: also frames 2-10 by +0.2-0.8 on average, at most
+      2, through its second `s8_autoLevelsF(filterRadius = 9)`); max |E| on the changed frames of r went down in every clip,
+      e.g. v269 17.3 -> 2.7, v343 20.1 -> 9.9, v351 25.1 -> 19.3 (frame 0 is a washed-out camera-start frame, see below),
+      v389 11.2 -> 0.5. `startfix\compare_all.avs`: old / new interleaved over the changed frames of all 47 clips.
+    - Candidates: 232 B&W clips start with a deflicker range, 26 of them still >= 6 levels off in r (v351 v269 v346 v347 v276
+      v340 v300 v344 v389 v352 v268 v350 v343 v287 v301 v394 v378 v398 v281 v109 v74 v76 v272 v72 v48 v348). Colour: 102,
+      43 still >= 6 off (v142 v253 v138 v195 v193 v232 v151 v157 v141 v197 v236 v152, ...); they need GamMac to analyse the
+      anchor frame instead (see v142 below). `AdjustColorF` and `s8_autoLevelsCF` have `head` / `tail` since 2026-12-25
+      (default = unchanged); test on v140, v142, v143 in `tests\2026-12-25-adjust\gammac`.
+  - No usable picture: v94 5-6 and v74 5-6 (aperture nearly closed; v73 4-5 similar): interpolate from the neighbours or cut.
+    v284 0-1, v351 0, v308 0-1: washed / blurred camera-start frames (keep as a flash or cut). v411 is blank film with
+    scratches (the stretch makes a vignette of it). v60 153-155 (pan over snow): offsets irrelevant, the stretch (gain ~5)
+    blows up grain; only 30 B&W frames have such a narrow range, a gain cap would touch only them.
+  - Untreated exposure jumps of >= 6 levels: 37, mostly camera stops (19) and starts (9). Inside clips: v93 37-42, v264 56-58,
+    v389 128-136, v152 4-5, v265 161-162, v359 154-165, v250 2.
+  - Any master change needs part 1 onward for that clip (and a shorter pass-1 log if frames are cut).
+- **Colour clips: the first frame of every clip needs investigation** (user, 2026-12-25: not only v142 and the clips
+  listed so far). v132-v258 (colour film; v255 is B&W) and 257-288 v257 / v258: brightness and tint of the first frame(s)
+  against the following ones, in r and against the 2025 render; then a GamMac form of the start-frame fix (below).
+- **129-160 v142 looks strange; the 2025 version is acceptable** (user, 2026-12-25; for later research, not analysed yet).
+  Colour clip, 25 frames. Master: `deflickOverlapped` on frames 0-1. Colour block: `AdjustColorF(ou = +10, ov = -10, ...)` with
+  a blue curve that is steep in the darks (`bluePoints` 26 -> 0, 40 -> 7, 48 -> 33, 66 -> 57: slope ~3 between 40 and 48;
+  v140's steep blue curve gave the largest float vs 8-bit differences, see CLAUDE.md), then `s8_autoLevelsCF(filterRadius = 9)`.
+  Measured in the review above: frame 0 is +17 levels in r against +3 in d (the clip-start re-expansion). User 2026-12-25:
+  it is the first frame, brightness and tint. So the colour-film form of the start-frame problem: GamMac in `AdjustColorF`
+  balances and stretches each frame on its own, so the levelled first frame gets its own white balance and levels. A fix
+  would let GamMac analyse the anchor frame for the frames before it (`AdjustColorF` already hands GamMac a stack whose top
+  frame is only analysed). Check that the 2025 render did not have it: the 8-bit chain was the same, so if 2025 is fine,
+  look at what differs (scene detection split frame 0 off in some 2025 blocks, see CLAUDE.md).
 - **033-064 v33, v34: dark coats and faces against snow** (user, 2026-12-24; `tests\2026-12-24-v33-v34-shadows`, `lift.png`
   without and `lift2.png` with the sharp stage's SMDegrain). In the f of v34 frame 42 the frame spans about 31-159 (8-bit
   units); half of the coat is at 31-32, the film's black, and the face lies at 32-48. So the coat has no detail and the face

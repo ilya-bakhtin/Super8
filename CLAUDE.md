@@ -438,6 +438,17 @@ the fixes below. It produces byte-identical files otherwise.
       old plugin chain's output within 1 (the 8-bit resize rounds differently; identical without `adjustSize`). v107–v110
       match it with the plugin's scene detection off (`sceneChgThresh=255`). On v52 the f was 12-bit: rc has the same mean,
       0.16 % at black instead of 0.57 %, and no patches.
+    - Start-frame fix (2026-12-25, user; `tests\2026-12-25-adjust`, NOTES.md and `startfix\` there). A clip start levelled
+      by the master's `deflickOverlappedBck` (or a plain `deflickOverlapped` on its first frames) matches its anchor in the
+      tile means only: an overexposed first frame keeps compressed highlights, and the per-frame stretch took them back to
+      full range (+13-25 levels in rc). `s8_autoLevelsF(..., head = k, tail = t)`: frames before k (after t) take the
+      stretch points of frame k (t); default = unchanged. In 47 B&W clips (49 clip ends, chosen by `startfix\select.py`:
+      still >= 4 off in r, >= 2 better in a simulation; list in ENHANCEMENTS.md), `head` = the Bck anchor or the frame after
+      a plain deflicker range, `tail` = the Fwd anchor; set in the colour script and the master's colour block. Colour and
+      sharp re-rendered; rc changes only before `head` / after `tail` (v109 also slightly on 2-10, its second stretch
+      averages ±9). Colour film: `AdjustColorF(..., head, tail)` makes GamMac analyse frame `head` (`tail`) for the frames
+      before (after) it, and `s8_autoLevelsCF` has the same parameters (test on v140, v142, v143 in
+      `tests\2026-12-25-adjust\gammac`; not used in a colour block yet).
     - Colour film (129+, float since 2026-12-23; user: port to float before the colour bundles render). The blocks work on
       YUV444PS with every plane in 8-bit units:
       - `s8_yuvF` reads the f;
