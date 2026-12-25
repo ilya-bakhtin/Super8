@@ -332,6 +332,18 @@ the fixes below. It produces byte-identical files otherwise.
     hair from v57 frame 24 to v64 (065-096's `deScratchMask2` repair, window as parameters): v57 with its own `mask8.png`,
     v58–v64 with `mask2.png` shifted per clip. Masks in the film root and `033-064\` (`..\maskN.png`, as in 065-096).
     v57–v64 were re-rendered (`tests\2026-12-24-v57-hair`);
+  - 033-064 (2026-12-25, user): `gatehair.avs` (film root, imported by the master header) removes the top-left gate hair
+    in v33–v41. Each block ends with `vNN = vNN.gateHair(vNN.ExtractY().deHairGate(ScriptDir() + "deshake\vNN.log", 0, 0,
+    960, 208, …))`: on the raw clip, luma only, so before `deScratchFilm` in part 1.
+    - `deHairGate` fills the hair from scene-aligned neighbours (DePan with the pass-1 log), else spatially. v33 and v34
+      detect it (v34 with a knot rectangle). v35–v41 use a mask of the V (`hairV_ext.png`; v37 the fixed `hairV.png`), moved
+      per frame by `vNN_soff`. The film weaves in the scanner, so the hair moves in the raw frame (up to 36 px).
+    - The offsets were measured on the raw clip with `tests\2026-12-24-v33-knot\track\match4.py`; remeasure after changing
+      a block's crop. v41: frames 0–4 only (`last = 4`).
+    - Paths are built from `ScriptDir()`, which is the master's folder while it is imported. `gateHair` adds a `Prefetch(6)`
+      and raises `SetMemoryMax` to 10000: the scratch filters request the hair clip out of order (part 1 twice as fast).
+    - The working folder has the test renders: the hair step was checked frame by frame against the integrated master. The
+      previous files are in `tests\2026-12-24-v33-knot\prev\`. The pass-1 logs are the old ones (made with the hair);
   - some blocks lose the scan's frame props on frame 0 (see Deshake matrix) and end with
     `vNN = vNN.propCopy(full.trim(a, b))`:
     - 065-096: v66–v72 through the `ExInpaint` round trip; v75, v77–v79 through `colorYUV` on frame 0;

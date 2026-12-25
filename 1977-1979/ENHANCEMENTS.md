@@ -116,7 +116,7 @@ filter | difference), `ov_film.png`, `count_film.txt` / `count_mc.txt`.
   alike. Other frames not compared yet.
 - Fix, if any: as item 5 (keep the picture on the skier in this clip, or a stricter dust filter here).
 
-### 7. Ski poles broken (v39, v40, v48, 065-096 v71, v75; user, 2026-12-24)
+### 7. Ski poles broken (v39, v40, v48, 065-096 v71, v75, 097-128 v100; user, 2026-12-24)
 
 `tests\2026-12-24-v39-v48-poles\ov_v39.png`, `ov_v40.png`, `ov_v48.png` (raw clip; red = changed by part 1's scratch
 filters, cyan = by the dust filter, > 6 levels).
@@ -154,6 +154,7 @@ filters, cyan = by the dust filter, > 6 levels).
     Re-render cost per clip: parts 2, colour and sharp (v75: 6 min on seiki15).
     **User 2026-12-24: v75 takes 300.** `065-096\deshake\v75-2.avs` and `sharp\v75.avs` set to 300; the sad300 renders moved
     to the working folder, the 400 ones to `tests\2026-12-24-v75-poles\sad400\`. Other ski clips: not decided.
+- **097-128 v100** (user, 2026-12-24): ski poles broken as well; not analysed yet (which filter, which frames).
 - Fix ideas: a shape test (a scratch is long, straight and keeps its x from frame to frame; a pole segment is part of a
   longer line that continues above and below the repair), or a local-motion veto as in item 2. Any fix changes part 1:
   all four stages for the ski clips. A pole on top of a real scratch (v71 frame 10) is hard to save automatically: the
@@ -247,7 +248,7 @@ filters, cyan = by the dust filter, > 6 levels).
     shifts above; both masks in the film root and in `033-064\`. All eight blocks open with log lines + 1 frames and the
     scan's props. v57-v64 re-rendered, all four stages (812 frames); the previous r files are in
     `tests\2026-12-24-v57-hair\prev\` for A/B.
-- **033-064 v33-v35: a loose gate hair (loop) at the top left** (user, 2026-12-24). `tests\2026-12-24-v33-knot` (`look.png`,
+- **033-064 v33-v41: a gate hair at the top left** (user, 2026-12-24: v33 on; 2026-12-25: remove it in all of v33-v41). `tests\2026-12-24-v33-knot` (`look.png`,
   `timeline.png`; `look_r.png` = the current r).
   - It hangs from the top edge of the gate, about x 0-450, y 0-150 of the clip. It enters v33 at about frame 31, settles
     by frame 42 and keeps one shape to the end of the clip. v34 has another stable shape, with a dark clump (the knot) at
@@ -259,6 +260,23 @@ filters, cyan = by the dust filter, > 6 levels).
     (median-traced as for v57) with the same repair or `ExInpaint`, or the postponed motion-compensated fill
     (`hair_lib.avs`, `hb_fix_band2`: band from a long-window top-hat, filled from motion-compensated neighbours), which
     also handles the knot (too wide for DeScratch).
+  - v35-v41 carry a static V (two arms from the top edge, about x 250-560, y 0-110 of the raw clip) until v41 frame 4.
+  - **Done 2026-12-25 (user OK, v37 included):** `deHairGate` (`gatehair.avs`, film root), called at the end of each block
+    in the 033-064 master (`gateHair`: luma only, raw clip). Hair pixels are filled from scene-aligned neighbours (DePan
+    with the pass-1 log), else spatially.
+    - v33: detected (dark, thin, gate-static, brighter in the aligned neighbours). v34: the same with a vote over the
+      neighbours (`frac = 0.5`) plus the knot as a thick dark blob in a rectangle (frames 0-30).
+    - v35-v41: the V's mask (`hairV_ext.png`), moved per frame. The film weaves in the scanner and the hair with it: up to
+      16 px between frames, v35 frames 0-21 36 px higher. The offsets were measured per frame on the raw clip
+      (`track\match4.py`: the template against the black top-hat) and are strings in the master (`vNN_soff`).
+    - v37: the fixed `hairV.png`, no offsets. v41: frames 0-4 only; in frame 4 the hair comes loose (`senv`).
+    - Left over (`ab_sheet.png`, `ab_zoom.png`, `dcheck2_*.png`): v34 frames 0-24 a flat grey fill where the knot was, and
+      a thin strip at the top edge after frame 30; v37 light patches over the branches in some frames; v33 faint traces;
+      v35 a slight fill texture on the building (frames 15, 35); v36 frame 66 a few light blotches.
+    - The renders are the test renders, which match the integrated scripts frame by frame (the hair step was compared on
+      every frame of the nine clips; the later stages are the repo's scripts). The previous files are in
+      `tests\2026-12-24-v33-knot\prev\` (`compare.avs` there interleaves them with the new ones).
+    - Pass-1 logs: unchanged (from the clips with the hair). A new pass 1 would see the clip without it.
 
 ## Final film (`combined`)
 

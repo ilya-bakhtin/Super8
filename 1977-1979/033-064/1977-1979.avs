@@ -6,6 +6,7 @@ SetFilterMTMode("MaskUpdate", MT_SERIALIZED)
 
 import("..\s8_functions.avs")
 import("..\deflick_overlapped.avs")
+import("..\gatehair.avs")    # top-left gate hair, v33-v41 (2026-12-25)
 
 # Bottom-right gate hair, v57 frame 24 to v64 (2026-12-24; tests\2026-12-24-v57-hair on the NAS). The same hair that 065-096's
 # deScratchMask2 removes from v65 on, with the same repair: DeScratch on the block (vertical, then horizontal pass), merged under
@@ -79,6 +80,9 @@ v33 = full.trim(2368, 2429)
 v33 = v33.crop(left + 30, top + 0, right + 30, bot + 0)
 v33 = v33.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v33.trim(3, 0)
+# top-left gate hair (gatehair.avs): loop over the sky (frames ~31-61), detected
+v33 = v33.gateHair(v33.ExtractY().deHairGate(ScriptDir() + "deshake\v33.log", 0, 0, 960, 208, \
+        Kd = 12, tr = 2))
 #return v33.hist_levels
 }
 
@@ -87,6 +91,9 @@ v34 = full.trim(2430, 2477)
 v34 = v34.crop(left + 30, top + 0, right + 30, bot + 0)
 v34 = v34.trim(0, 1).deflickOverlapped(step = 200, radius = 1, toward_darkest = true, right2left = false) +\
       v34.trim(2, 0)
+# top-left gate hair (gatehair.avs): knot and loop (frames 0-~30), detected; the knot as a thick blob in the rectangle bx, by, bw, bh
+v34 = v34.gateHair(v34.ExtractY().deHairGate(ScriptDir() + "deshake\v34.log", 0, 0, 960, 208, \
+        bx = 60, by = 0, bw = 460, bh = 90, cstatic = true, Kl = 36, klast = 30, frac = 0.5))
 #return v34.hist_levels
 }
 
@@ -95,6 +102,13 @@ v35 = full.trim(2483, 2539)
 v35 = v35.crop(left + 30, top + 0, right + 30, bot + 0)
 v35 = v35.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v35.trim(3, 0)
+# top-left gate hair (gatehair.avs): static V, mask moved with the film's weave (offsets measured per frame)
+v35_soff = "8,-36 6,-36 -16,-36 -9,-31 9,-36 18,-32 -13,-36 1,-36 8,-36 4,-36 -11,-36 8,-30 8,-30 -10,-36 7,-19 8,-21 " + \
+           "11,-17 12,-18 10,-29 13,-32 14,-21 5,-12 3,-8 -2,-6 -3,-1 -2,4 0,4 2,3 3,0 2,-4 0,-1 -4,1 " + \
+           "-2,2 -5,0 -5,-5 -3,-5 -6,2 -7,8 -2,7 -1,7 -6,6 -7,3 -2,6 -4,7 -2,-1 -7,0 -6,-4 -4,-1 " + \
+           "-3,-1 -4,0 -1,-4 -2,-2 -2,-11 -6,-6 -8,-8 -2,2 -4,-2"
+v35 = v35.gateHair(v35.ExtractY().deHairGate(ScriptDir() + "deshake\v35.log", 0, 0, 960, 208, \
+        smask = v35.gateHairMask(ScriptDir() + "..\hairV_ext.png"), detect = false, sthr = 0, soff = v35_soff))
 #return v35.hist_levels
 }
 
@@ -103,6 +117,14 @@ v36 = full.trim(2540, 2606)
 v36 = v36.crop(left + 30, top + 0, right + 30, bot + 0)
 v36 = v36.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v36.trim(3, 0)
+# top-left gate hair (gatehair.avs): static V, mask moved with the film's weave (offsets measured per frame)
+v36_soff = "-3,8 -1,-3 0,0 2,-6 2,-3 3,-5 3,-8 0,-8 -3,-3 -3,-2 -4,-3 -3,-6 -1,1 3,-1 2,1 -2,1 " + \
+           "-4,0 2,-9 -4,-12 -4,-15 -7,-6 -6,-15 -5,-16 0,-11 -1,0 6,-1 4,-6 5,-8 5,1 0,-14 -23,-33 0,-5 " + \
+           "19,13 -1,-9 2,-8 1,-13 3,-4 3,-12 4,-9 4,-11 4,0 3,-10 3,-6 4,-4 7,0 9,0 7,0 7,-1 " + \
+           "4,-3 3,-6 1,-5 2,-9 -1,-3 1,-9 0,-1 0,-13 0,0 -1,1 -2,1 0,-6 0,0 0,0 -4,4 -4,4 " + \
+           "-4,4 -4,10 -4,4"
+v36 = v36.gateHair(v36.ExtractY().deHairGate(ScriptDir() + "deshake\v36.log", 0, 0, 960, 208, \
+        smask = v36.gateHairMask(ScriptDir() + "..\hairV_ext.png"), detect = false, sthr = 0, soff = v36_soff))
 #return v36.hist_levels
 }
 
@@ -111,6 +133,9 @@ v37 = full.trim(2607, 2634)
 v37 = v37.crop(left + 30, top + 0, right + 30, bot + 0)
 v37 = v37.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v37.trim(3, 0)
+# top-left gate hair (gatehair.avs): static V over dark branches, fixed mask (light patches in some frames, accepted 2026-12-25)
+v37 = v37.gateHair(v37.ExtractY().deHairGate(ScriptDir() + "deshake\v37.log", 0, 0, 960, 208, \
+        smask = v37.gateHairMask(ScriptDir() + "..\hairV.png"), detect = false, sthr = 0))
 #return v37.hist_levels
 }
 
@@ -119,6 +144,14 @@ v38 = full.trim(2635, 2702)
 v38 = v38.crop(left + 30, top + 0, right + 30, bot + 0)
 v38 = v38.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v38.trim(3, 0)
+# top-left gate hair (gatehair.avs): static V, mask moved with the film's weave (offsets measured per frame)
+v38_soff = "-3,-8 -2,0 -1,-2 0,-7 1,-4 3,-2 3,0 4,-1 4,-4 6,-2 5,-4 6,0 7,-8 7,-1 7,-4 6,-6 " + \
+           "5,-9 3,-5 2,-6 1,-7 -2,-2 0,3 -1,-3 1,-1 2,-3 3,4 0,0 1,6 -1,6 -2,-5 -2,2 -2,10 " + \
+           "-2,4 0,6 1,4 3,7 2,-4 1,-3 2,5 0,4 -2,1 -2,0 -3,-4 -1,4 0,1 1,0 3,1 2,-5 " + \
+           "2,-1 3,2 1,-7 0,1 -1,0 0,0 0,-5 2,0 3,3 3,9 1,5 1,9 1,5 -1,9 -2,10 -3,16 " + \
+           "-3,10 -3,9 -2,13 -1,13"
+v38 = v38.gateHair(v38.ExtractY().deHairGate(ScriptDir() + "deshake\v38.log", 0, 0, 960, 208, \
+        smask = v38.gateHairMask(ScriptDir() + "..\hairV_ext.png"), detect = false, sthr = 0, soff = v38_soff))
 #return v38.hist_levels
 }
 
@@ -127,6 +160,12 @@ v39 = full.trim(2703, 2747)
 v39 = v39.crop(left + 30, top + 0, right + 30, bot + 0)
 v39 = v39.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v39.trim(3, 0)
+# top-left gate hair (gatehair.avs): static V, mask moved with the film's weave (offsets measured per frame)
+v39_soff = "-2,5 -2,4 -1,-2 -2,2 -2,-5 -2,-5 -2,-4 0,-6 0,-8 2,0 4,-1 3,5 1,-1 1,2 -3,-5 -4,-1 " + \
+           "-2,-4 -1,5 2,-8 5,-1 6,-2 5,0 4,-3 4,5 2,2 -1,-1 -2,-5 -3,-4 -3,-4 -2,-3 0,-8 1,-2 " + \
+           "-1,-9 -1,-9 -2,-1 -3,-8 -4,-7 -4,-3 -4,-8 -1,1 0,1 3,1 5,3 4,7 5,0"
+v39 = v39.gateHair(v39.ExtractY().deHairGate(ScriptDir() + "deshake\v39.log", 0, 0, 960, 208, \
+        smask = v39.gateHairMask(ScriptDir() + "..\hairV_ext.png"), detect = false, sthr = 0, soff = v39_soff))
 #return v39.hist_levels
 }
 
@@ -135,6 +174,11 @@ v40 = full.trim(2748, 2776)
 v40 = v40.crop(left + 30, top + 0, right + 30, bot + 0)
 v40 = v40.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v40.trim(3, 0)
+# top-left gate hair (gatehair.avs): static V, mask moved with the film's weave (offsets measured per frame)
+v40_soff = "4,-6 1,-5 2,-11 0,-16 2,-8 4,-7 5,5 7,1 6,-7 4,-7 2,-2 -1,-12 -3,-6 -6,-15 -6,-5 -5,-14 " + \
+           "-3,-7 -2,-2 0,2 -1,0 -2,-3 0,-16 -3,-4 -3,-5 -3,-8 -4,-1 -4,-2 -3,0 -2,2"
+v40 = v40.gateHair(v40.ExtractY().deHairGate(ScriptDir() + "deshake\v40.log", 0, 0, 960, 208, \
+        smask = v40.gateHairMask(ScriptDir() + "..\hairV_ext.png"), detect = false, sthr = 0, soff = v40_soff))
 #return v40.hist_levels
 }
 
@@ -143,6 +187,15 @@ v41 = full.trim(2777, 2845)
 v41 = v41.crop(left + 30, top + 0, right + 30, bot + 0)
 v41 = v41.deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false).trim(0, 2) +\
       v41.trim(3, 0)
+# top-left gate hair (gatehair.avs): static V until frame 4 (frame 4: comes loose, senv), gone from frame 5 (the offsets from frame 5
+# on are unused: one per frame is required)
+v41_soff = "-1,7 -2,-1 0,-5 0,4 3,-21 14,-36 -19,-33 16,-36 7,-22 -6,22 19,-26 24,-24 22,-11 19,-21 4,4 -10,23 " + \
+           "-21,-7 -4,14 3,16 -10,-8 -19,2 -13,-36 21,14 -9,-19 -14,-36 -13,-36 -5,7 17,-22 6,-23 1,-21 -2,-36 16,-31 " + \
+           "-3,-36 6,-18 -4,-16 0,-16 -13,-32 3,-35 -2,-21 -7,-36 10,-20 4,-36 4,-33 21,-18 -12,-36 -8,-36 -3,-36 -16,-36 " + \
+           "-12,-35 0,-34 -7,20 -19,-36 -11,-6 -16,-17 1,4 12,21 12,5 -13,-36 16,27 4,21 6,-36 19,-36 16,-19 -19,10 " + \
+           "8,-24 -5,-35 -10,-36 -6,6 -5,25"
+v41 = v41.gateHair(v41.ExtractY().deHairGate(ScriptDir() + "deshake\v41.log", 0, 0, 960, 208, \
+        smask = v41.gateHairMask(ScriptDir() + "..\hairV_ext.png"), sthr = 8, soff = v41_soff, detect = false, senv = 32, sth = 10), last = 4)
 #return v41.hist_levels
 }
 
