@@ -207,6 +207,22 @@ filters, cyan = by the dust filter, > 6 levels).
       (default = unchanged); test on v140, v142, v143 in `tests\2026-12-25-adjust\gammac` (`gm_vNNN.png`, `compare.avs`):
       frame 0 of v142 E 17.3 -> 6.2 and no blue cast any more (U 125.6 -> 120.9, frame 1 120.5); v143 E 7.5 -> 4.1, blue cast
       gone; v140 unchanged (its step is in d already: frames 1-2 +7 after the master's deflicker on 0-1).
+    - **Applied to the colour clips 2026-12-26** (user: "apply to v142 and v143 and run the colour selection"; done on
+      seiki15, `gammac\all\b_select.py` / `b_select.tsv`, `c_apply.py`, `c_result.tsv`, NOTES.md section "GamMac start-frame
+      fix applied to the colour clips"; A/B: `gammac\compare_all.avs`, v142, v143 and the 45). Same clip-end rules as B&W:
+      98 ends in 97 colour clips; 65 still >= 4 off in the old r (D = max of |E| and the U / V offset from the anchor
+      frames); a partial render of the first frames kept 48 that gained >= 2; after the full render 45 stayed and 3
+      were reverted. In 47 clips now (k = head): v133 v134 v137 v138 v145 v150 v151 v152 v153 v159 (2), v147 v148 (3),
+      v142 (2), v143 (3); 161-192 v161 v169 v174 v176 v177 v182 v190 v192 (2), v162 (1), v167 v178 v179 v180 v183 v184
+      (3), v165 v170 v171 (4); 193-224 v193 v195 v197 v203 v204 (2), v194 (3), v217 (4), v209 (8), v206 (tail 20);
+      225-256 v231 v236 v249 (2), v240 (3), v253 (6), v243 (13). D in r: median 7.7 -> 4.3, 21 of 45 under 4 now (e.g.
+      v253 16.4 -> 1.0, v217 9.5 -> 1.3, v193 14.3 -> 7.5); rc changes only on frames 0 .. head + 8.
+      - Not changed: no gain in the test v141 v146 v154 v156 v157 v189 v198 v199 v201 v205 v206 (start) v207; already
+        under 4 v164 v166; scene-split blocks worse with `head` in `AdjustColorF` only: v160 8.5 -> 18.6, v191 15.0 -> 19.1,
+        v234 12.5 -> 21.0 (test), v175 4.3 -> 6.7, v232 13.2 -> 14.9, v252 5.9 -> 6.5 (full render, reverted). Not tried:
+        v256 (head 3, D 5.8), v257 (head 2, D 8.1), special blocks.
+      - Worst left: v138 14.8, v232 13.2, v151 11.1, v195 9.9, v236 9.0, v204 8.0, v169 7.7, v193 7.5, v192 / v177 7.3,
+        v152 7.2. Not checked whether their step is already in d (as in v140): then only a master change helps.
   - No usable picture: v94 5-6 and v74 5-6 (aperture nearly closed; v73 4-5 similar): interpolate from the neighbours or cut.
     v284 0-1, v351 0, v308 0-1: washed / blurred camera-start frames (keep as a flash or cut). v411 is blank film with
     scratches (the stretch makes a vignette of it). v60 153-155 (pan over snow): offsets irrelevant, the stretch (gain ~5)
@@ -217,6 +233,10 @@ filters, cyan = by the dust filter, > 6 levels).
 - **Colour clips: the first frame of every clip needs investigation** (user, 2026-12-25: not only v142 and the clips
   listed so far). v132-v258 (colour film; v255 is B&W) and 257-288 v257 / v258: brightness and tint of the first frame(s)
   against the following ones, in r and against the 2025 render; then a GamMac form of the start-frame fix (below).
+  - 2026-12-26: the GamMac form is in 47 clips (see "Applied to the colour clips" above). Still to look at: the clips
+    left off there and the worst left; and the 24 colour clips without a deflicker range at frame 0, which the selection
+    did not cover: v132 v135 v155 v158 v168 v173 v186 v187 v188 v196 v208 v211 v213 v214 v215 v225 v229 v235 v237 v246
+    v247 v250 v254 v258.
 - **129-160 v142 looks strange; the 2025 version is acceptable** (user, 2026-12-25; for later research, not analysed yet).
   Colour clip, 25 frames. Master: `deflickOverlapped` on frames 0-1. Colour block: `AdjustColorF(ou = +10, ov = -10, ...)` with
   a blue curve that is steep in the darks (`bluePoints` 26 -> 0, 40 -> 7, 48 -> 33, 66 -> 57: slope ~3 between 40 and 48;

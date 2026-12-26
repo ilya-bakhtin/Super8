@@ -447,8 +447,11 @@ the fixes below. It produces byte-identical files otherwise.
       a plain deflicker range, `tail` = the Fwd anchor; set in the colour script and the master's colour block. Colour and
       sharp re-rendered; rc changes only before `head` / after `tail` (v109 also slightly on 2-10, its second stretch
       averages ±9). Colour film: `AdjustColorF(..., head, tail)` makes GamMac analyse frame `head` (`tail`) for the frames
-      before (after) it, and `s8_autoLevelsCF` has the same parameters (test on v140, v142, v143 in
-      `tests\2026-12-25-adjust\gammac`; not used in a colour block yet).
+      before (after) it, and `s8_autoLevelsCF` has the same parameters. In 47 colour clips since 2026-12-26 (v142, v143
+      after the test in `tests\2026-12-25-adjust\gammac`; 45 more selected and rendered on seiki15, `gammac\all\`, NOTES.md
+      there; list in ENHANCEMENTS.md): both calls get `head` / `tail`, except the scene-split blocks (v138, v153, v192),
+      where only `AdjustColorF` does and a comment line says so. Six split blocks got worse with it and stay without
+      (v160, v191, v234 in the test; v175, v232, v252 reverted after the render).
     - Colour film (129+, float since 2026-12-23; user: port to float before the colour bundles render). The blocks work on
       YUV444PS with every plane in 8-bit units:
       - `s8_yuvF` reads the f;
