@@ -204,7 +204,9 @@ filters, cyan = by the dust filter, > 6 levels).
       v340 v300 v344 v389 v352 v268 v350 v343 v287 v301 v394 v378 v398 v281 v109 v74 v76 v272 v72 v48 v348). Colour: 102,
       43 still >= 6 off (v142 v253 v138 v195 v193 v232 v151 v157 v141 v197 v236 v152, ...); they need GamMac to analyse the
       anchor frame instead (see v142 below). `AdjustColorF` and `s8_autoLevelsCF` have `head` / `tail` since 2026-12-25
-      (default = unchanged); test on v140, v142, v143 in `tests\2026-12-25-adjust\gammac`.
+      (default = unchanged); test on v140, v142, v143 in `tests\2026-12-25-adjust\gammac` (`gm_vNNN.png`, `compare.avs`):
+      frame 0 of v142 E 17.3 -> 6.2 and no blue cast any more (U 125.6 -> 120.9, frame 1 120.5); v143 E 7.5 -> 4.1, blue cast
+      gone; v140 unchanged (its step is in d already: frames 1-2 +7 after the master's deflicker on 0-1).
   - No usable picture: v94 5-6 and v74 5-6 (aperture nearly closed; v73 4-5 similar): interpolate from the neighbours or cut.
     v284 0-1, v351 0, v308 0-1: washed / blurred camera-start frames (keep as a flash or cut). v411 is blank film with
     scratches (the stretch makes a vignette of it). v60 153-155 (pan over snow): offsets irrelevant, the stretch (gain ~5)
