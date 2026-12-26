@@ -473,7 +473,7 @@ import("..\common.avs")
 v161 = LSMASHVideoSource(dst_dir + "v161f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v161o = v161
-v161 = v161.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v161 = v161.AdjustColorF(head = 2, ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 2.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -481,7 +481,7 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v161i = v161
 v161 = v161.s8_exprCF(ex_y, ex_u, ex_v)
-v161 = v161.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v161 = v161.s8_autoLevelsCF(head = 2, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)    # start-frame fix (2026-12-26): GamMac (head in AdjustColorF) and the levels of frames before 2 come from frame 2
 #v161a = v161i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v161i.interleave(v161).hist_levels.prefetch
 v161 = v161.adjustSize
@@ -495,7 +495,7 @@ return v161.prefetch
 v162 = LSMASHVideoSource(dst_dir + "v162f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v162o = v162
-v162 = v162.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v162 = v162.AdjustColorF(head = 1, ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -503,7 +503,7 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v162i = v162
 v162 = v162.s8_exprCF(ex_y, ex_u, ex_v)
-v162 = v162.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v162 = v162.s8_autoLevelsCF(head = 1, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)    # start-frame fix (2026-12-26): GamMac (head in AdjustColorF) and the levels of frames before 1 come from frame 1
 #v162a = v162i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v162 = v162.s8_offsetUVF(off_u = +2, off_v = -2)
 #v162 = v162i
@@ -563,7 +563,7 @@ return v164.prefetch
 v165 = LSMASHVideoSource(dst_dir + "v165f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v165o = v165
-v165 = v165.AdjustColorF(ou = +4, ov = +0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v165 = v165.AdjustColorF(head = 4, ou = +4, ov = +0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -571,7 +571,7 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v165i = v165
 v165 = v165.s8_exprCF(ex_y, ex_u, ex_v)
-v165 = v165.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v165 = v165.s8_autoLevelsCF(head = 4, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)    # start-frame fix (2026-12-26): GamMac (head in AdjustColorF) and the levels of frames before 4 come from frame 4
 #v165a = v165i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v165i.interleave(v165).hist_levels.prefetch
 v165 = v165.adjustSize
@@ -607,7 +607,7 @@ return v166.prefetch
 v167 = LSMASHVideoSource(dst_dir + "v167f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v167o = v167
-v167 = v167.AdjustColorF(ou = +4, ov = +0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v167 = v167.AdjustColorF(head = 3, ou = +4, ov = +0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -615,7 +615,7 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v167i = v167
 v167 = v167.s8_exprCF(ex_y, ex_u, ex_v)
-v167 = v167.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v167 = v167.s8_autoLevelsCF(head = 3, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)    # start-frame fix (2026-12-26): GamMac (head in AdjustColorF) and the levels of frames before 3 come from frame 3
 #v167a = v167i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v167i.interleave(v167).hist_levels.prefetch
 v167 = v167.adjustSize
@@ -651,7 +651,7 @@ return v168.prefetch
 v169 = LSMASHVideoSource(dst_dir + "v169f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v169o = v169
-v169 = v169.AdjustColorF(ou = +0, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v169 = v169.AdjustColorF(head = 2, ou = +0, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -659,7 +659,7 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v169i = v169
 v169 = v169.s8_exprCF(ex_y, ex_u, ex_v)
-v169 = v169.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v169 = v169.s8_autoLevelsCF(head = 2, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)    # start-frame fix (2026-12-26): GamMac (head in AdjustColorF) and the levels of frames before 2 come from frame 2
 #v169a = v169i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v169i.interleave(v169).hist_levels.prefetch
 v169 = v169.adjustSize
@@ -673,7 +673,7 @@ return v169.prefetch
 v170 = LSMASHVideoSource(dst_dir + "v170f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v170o = v170
-v170 = v170.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v170 = v170.AdjustColorF(head = 4, ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -681,7 +681,7 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v170i = v170
 v170 = v170.s8_exprCF(ex_y, ex_u, ex_v)
-v170 = v170.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v170 = v170.s8_autoLevelsCF(head = 4, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)    # start-frame fix (2026-12-26): GamMac (head in AdjustColorF) and the levels of frames before 4 come from frame 4
 #v170a = v170i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v170i.interleave(v170).hist_levels.prefetch
 v170 = v170.adjustSize
@@ -695,7 +695,7 @@ return v170.prefetch
 v171 = LSMASHVideoSource(dst_dir + "v171f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v171o = v171
-v171 = v171.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v171 = v171.AdjustColorF(head = 4, ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -703,7 +703,7 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v171i = v171
 v171 = v171.s8_exprCF(ex_y, ex_u, ex_v)
-v171 = v171.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v171 = v171.s8_autoLevelsCF(head = 4, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)    # start-frame fix (2026-12-26): GamMac (head in AdjustColorF) and the levels of frames before 4 come from frame 4
 #v171a = v171i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v171i.interleave(v171).hist_levels.prefetch
 v171 = v171.adjustSize
@@ -761,7 +761,7 @@ return v173.prefetch
 v174 = LSMASHVideoSource(dst_dir + "v174f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v174o = v174
-v174 = v174.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.5, gam_mac=true, b_expr=b_ex)
+v174 = v174.AdjustColorF(head = 2, ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.5, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 2.7 / G0^ 1.9 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -769,7 +769,7 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v174i = v174
 v174 = v174.s8_exprCF(ex_y, ex_u, ex_v)
-v174 = v174.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v174 = v174.s8_autoLevelsCF(head = 2, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)    # start-frame fix (2026-12-26): GamMac (head in AdjustColorF) and the levels of frames before 2 come from frame 2
 #v174a = v174i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v174i.interleave(v174).hist_levels.prefetch
 v174 = v174.adjustSize
@@ -807,7 +807,7 @@ return v175.prefetch
 v176 = LSMASHVideoSource(dst_dir + "v176f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v176o = v176
-v176 = v176.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.5, gam_mac=true, b_expr=b_ex)
+v176 = v176.AdjustColorF(head = 2, ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.5, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 2.7 / G0^ 1.9 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -815,7 +815,7 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v176i = v176
 v176 = v176.s8_exprCF(ex_y, ex_u, ex_v)
-v176 = v176.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v176 = v176.s8_autoLevelsCF(head = 2, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)    # start-frame fix (2026-12-26): GamMac (head in AdjustColorF) and the levels of frames before 2 come from frame 2
 #v176a = v176i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v176i.interleave(v176).hist_levels.prefetch
 v176 = v176.adjustSize
@@ -829,7 +829,7 @@ return v176.prefetch
 v177 = LSMASHVideoSource(dst_dir + "v177f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v177o = v177
-v177 = v177.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v177 = v177.AdjustColorF(head = 2, ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.9 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -837,7 +837,7 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v177i = v177
 v177 = v177.s8_exprCF(ex_y, ex_u, ex_v)
-v177 = v177.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v177 = v177.s8_autoLevelsCF(head = 2, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)    # start-frame fix (2026-12-26): GamMac (head in AdjustColorF) and the levels of frames before 2 come from frame 2
 #v177a = v177i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v177 = v177.s8_offsetUVF(off_u = -4, off_v = -4)
 #return v177i.interleave(v177).hist_levels.prefetch
@@ -852,7 +852,7 @@ return v177.prefetch
 v178 = LSMASHVideoSource(dst_dir + "v178f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v178o = v178
-v178 = v178.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v178 = v178.AdjustColorF(head = 3, ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.9 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -860,7 +860,7 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v178i = v178
 v178 = v178.s8_exprCF(ex_y, ex_u, ex_v)
-v178 = v178.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v178 = v178.s8_autoLevelsCF(head = 3, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)    # start-frame fix (2026-12-26): GamMac (head in AdjustColorF) and the levels of frames before 3 come from frame 3
 #v178a = v178i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v178 = v178.s8_offsetUVF(off_u = -4, off_v = -4)
 #return v178i.interleave(v178).hist_levels.prefetch
@@ -875,7 +875,7 @@ return v178.prefetch
 v179 = LSMASHVideoSource(dst_dir + "v179f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v179o = v179
-v179 = v179.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v179 = v179.AdjustColorF(head = 3, ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.9 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -883,7 +883,7 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v179i = v179
 v179 = v179.s8_exprCF(ex_y, ex_u, ex_v)
-v179 = v179.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v179 = v179.s8_autoLevelsCF(head = 3, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)    # start-frame fix (2026-12-26): GamMac (head in AdjustColorF) and the levels of frames before 3 come from frame 3
 #v179a = v179i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v179 = v179.s8_offsetUVF(off_u = -4, off_v = -4)
 #return v179i.interleave(v179).hist_levels.prefetch
@@ -898,7 +898,7 @@ return v179.prefetch
 v180 = LSMASHVideoSource(dst_dir + "v180f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v180o = v180
-v180 = v180.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v180 = v180.AdjustColorF(head = 3, ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.9 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -906,7 +906,7 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v180i = v180
 v180 = v180.s8_exprCF(ex_y, ex_u, ex_v)
-v180 = v180.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v180 = v180.s8_autoLevelsCF(head = 3, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)    # start-frame fix (2026-12-26): GamMac (head in AdjustColorF) and the levels of frames before 3 come from frame 3
 #v180a = v180i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v180 = v180.s8_offsetUVF(off_u = -4, off_v = -2)
 #return v180i.interleave(v180).hist_levels.prefetch
@@ -944,7 +944,7 @@ return v181.prefetch
 v182 = LSMASHVideoSource(dst_dir + "v182f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v182o = v182
-v182 = v182.AdjustColorF(ou = +4, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+v182 = v182.AdjustColorF(head = 2, ou = +4, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.9 / G0^ 1.9 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -952,7 +952,7 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v182i = v182
 v182 = v182.s8_exprCF(ex_y, ex_u, ex_v)
-v182 = v182.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v182 = v182.s8_autoLevelsCF(head = 2, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)    # start-frame fix (2026-12-26): GamMac (head in AdjustColorF) and the levels of frames before 2 come from frame 2
 #v182a = v182i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v182 = v182.s8_offsetUVF(off_u = -8, off_v = -2)
 #return v182i.interleave(v182).hist_levels.prefetch
@@ -967,7 +967,7 @@ return v182.prefetch
 v183 = LSMASHVideoSource(dst_dir + "v183f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v183o = v183
-v183 = v183.AdjustColorF(ou = +4, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=2.1, gam_mac=true, b_expr=b_ex)
+v183 = v183.AdjustColorF(head = 3, ou = +4, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=2.1, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -975,7 +975,7 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v183i = v183
 v183 = v183.s8_exprCF(ex_y, ex_u, ex_v)
-v183 = v183.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v183 = v183.s8_autoLevelsCF(head = 3, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)    # start-frame fix (2026-12-26): GamMac (head in AdjustColorF) and the levels of frames before 3 come from frame 3
 #v183a = v183i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v183 = v183.s8_offsetUVF(off_u = -10, off_v = -4)
 #return v183i.interleave(v183).hist_levels.prefetch
@@ -990,7 +990,7 @@ return v183.prefetch
 v184 = LSMASHVideoSource(dst_dir + "v184f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v184o = v184
-v184 = v184.AdjustColorF(ou = +4, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=2.1, gam_mac=true, b_expr=b_ex)
+v184 = v184.AdjustColorF(head = 3, ou = +4, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=2.1, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -998,7 +998,7 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v184i = v184
 v184 = v184.s8_exprCF(ex_y, ex_u, ex_v)
-v184 = v184.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v184 = v184.s8_autoLevelsCF(head = 3, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)    # start-frame fix (2026-12-26): GamMac (head in AdjustColorF) and the levels of frames before 3 come from frame 3
 #v184a = v184i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v184 = v184.s8_offsetUVF(off_u = -10, off_v = -4)
 #return v184i.interleave(v184).hist_levels.prefetch
@@ -1130,7 +1130,7 @@ return v189.prefetch
 v190 = LSMASHVideoSource(dst_dir + "v190f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v190o = v190
-v190 = v190.AdjustColorF(ou = +0, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
+v190 = v190.AdjustColorF(head = 2, ou = +0, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.15 P0^ 0.9 P1^ 1. 2.5 / G0^ 1.9 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -1138,7 +1138,7 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v190i = v190
 v190 = v190.s8_exprCF(ex_y, ex_u, ex_v)
-v190 = v190.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v190 = v190.s8_autoLevelsCF(head = 2, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)    # start-frame fix (2026-12-26): GamMac (head in AdjustColorF) and the levels of frames before 2 come from frame 2
 #v190a = v190i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v190 = v190.s8_offsetUVF(off_u = -6, off_v = -2)
 #return v190i.interleave(v190).hist_levels.prefetch
@@ -1184,7 +1184,8 @@ b_ex = undefined
 #return v192.histogram.prefetch
 v192o = v192
 #v192 = v192.extractY.autoLevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003).convertToYV24
-v192 = v192.AdjustColorF(ou = +0, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)#,\
+# start-frame fix (2026-12-26): GamMac (head in AdjustColorF) analyses frame 2 for the frames before it; the scene-split s8_autoLevelsCF calls below are unchanged
+v192 = v192.AdjustColorF(head = 2, ou = +0, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)#,\
 #                       bluePoints="0,0, 26,0, 40,7, 48,33, 66,57, 86,86, 107,107, 160,160, 160,160, 170,170, 180,180, 200,200, 220,220, 255,255",\
 #                       redPoints="0,0, 26,0, 40,7, 48,33, 66,57, 86,86, 107,107, 160,160, 160,160, 170,170, 180,180, 200,200, 220,220, 255,255")
 #return v192.hist_levels.prefetch

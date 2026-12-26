@@ -2,7 +2,8 @@ import("..\1977-1979.avs")
 v138 = LSMASHVideoSource(dst_dir + "v138f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v138o = v138
-v138 = v138.AdjustColorF(ou = +4, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
+# start-frame fix (2026-12-26): GamMac (head in AdjustColorF) analyses frame 2 for the frames before it; the scene-split s8_autoLevelsCF calls below are unchanged
+v138 = v138.AdjustColorF(head = 2, ou = +4, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
