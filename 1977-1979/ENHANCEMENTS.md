@@ -135,6 +135,35 @@ Proposed:
 - Camera starts may be hit the same way: their first inner frames are often brighter than both neighbours (frame 1 the
   brightest, first-frame analysis). seiki15 scans all clips with such frames (`tests\2026-12-27-flicker-patch`, replaced
   share per frame) before the master-change renders, and holds affected clips back so their parts 1-2 run once.
+- **Scan 2026-12-27** (NOTES.md there; sheets `vNNN_fNNN_dust.png` = d | dust filter with the replaced areas outlined; piped,
+  no renders). Pre-filter over all 411 d: frame mean >= 8 levels above both neighbours in 9 clips (v275 27.7, v131 27.6,
+  v263 17.9, v404 14.7, v372 11.3, v302 10.8, v258 10.3, v377 9.9, v253 8.4), >= 5 in 29. Scanned 77 clips (all master-change
+  clips, the 29, 14 with many tile candidates): replaced share per frame, non-edge frames > 5 % flagged.
+  - Patched because the frame is brighter: v275 (36 of 53 frames, up to 37 %), v302 frame 3 (27 %; the bright frame after
+    the camera start: rectangular grey patches on the wall, patchy faces), v263 64 (18 %; a grey slab in the snow), v372 1
+    (15 %) and 6 (10 %), v72 6 (10 %; right half brighter, grain replaced over it), v258 4 (5.6 %).
+    v302 frame 3 (user, 2026-12-27): probably damaged in the source; interpolating it from frames 2 and 4 may be better.
+    The master already crushes it (`autolevels(gamma = 0.1)`), and the pass-1 log puts it 85 px off its neighbours while
+    2 and 4 are aligned within ~2 px. Test asked of seiki15 (`tests\2026-12-27-v302-f3`): `MFlowInter` between the levelled
+    frames 2 and 4, log lines 3-4 replaced by half the 2 -> 4 motion each; a 720p donor frame if one is clean. User: the
+    donor frame if possible, the interpolation only as the fallback. No clean donor: v302 frames 0-4 match v0 16246-16250
+    (offset full - 22, as v305 / v306; `j12_match.py`), and v0 16249 is the same bad frame, motion-blurred by the camera
+    jerk and washed out, only with less dirt (`v302_f2-4_vs_v0.png`): a defect of the film, not of the scan. So the
+    interpolation is rendered (test master `scripts\master_a.avs`, test log with lines 3-4 = dx 1.07, dy -0.91, rot -0.018,
+    zoom 0.99626; preview `v302_a_master_f2-4.png`).
+    v263 frame 64 (user): the 2025 frame looks slightly better. It lies in a fast pan over snow (log lines 63-64 "skipped"),
+    18 levels brighter than its neighbours; the dust filter replaced 18 % of it with the darker neighbours (a grey slab).
+    **User 2026-12-27: frame 64 is kept out of the dust filter** (`257-288\deshake\v263-2.avs`: frame 64 from the d, then
+    SMDegrain as the rest; as 2025). Part 2, colour and sharp re-rendered on seiki15.
+  - v372 101-106 (7-10 %): filmed off a TV; its brightness bands give patches on the decoration and the face.
+  - v131 22 (21 %): a light-struck frame repaired in pieces (patchwork).
+  - v49 14 (10 %): motion, not flicker: a fir branch waved in front of the camera partly removed (motion-guard case, as v172).
+  - Real dirt, correctly removed: v404 38 / 46, v132 54. All other scanned clips <= 5 %; no master-change clip is held for
+    this (v208 only for the blotches).
+  - Level-matched filter on every frame (test): partial help only (see above).
+  - Fix options, none applied: bright frames levelled in the master (part 1 onwards) or kept out of the dust filter (part 2
+    onwards); v372 101-106 without the dust filter; v131 22 replaced / interpolated or left unrepaired; v49 14 by the motion
+    guard. The current f / rc / r of these clips contain the patches.
 
 ### 6. 033-064 v36: the white stripes on the tracksuit removed or blurred (user, 2026-12-24)
 
@@ -493,6 +522,16 @@ filters, cyan = by the dust filter, > 6 levels).
       - **User 2026-12-27: GamMac analyses the d in v191, v209, v210, v212** (`AdjustColorF(ana = vNNNa, ...)`, see
         CLAUDE.md), only the clips where the user preferred 2025. Colour and sharp re-rendered on seiki15; v191 after its
         master change (Bck at the start) so it renders once. v211 / v213 wait for the master fix of the blotches.
+      - **Rendered 2026-12-27** (seiki15, NOTES.md "JOB 11", `j11_stats.txt`; old rc / r in `tests\2026-12-27-old-look\prev\`;
+        `compare.avs` with `mode = "job11"` = 2025 / previous / new r of the three). The repo's `AdjustColorF(ana = d)` is
+        identical to the test copy on all 46 frames of v191. rc luma, new minus 2025 (0.3 / 10 / 50 / 90 / 99.7 %, mean):
+        v209 -3.0 / -0.9 / +3.2 / +0.1 / +0.2, mean -0.4; v210 -5.2 / +1.3 / +2.5 / +2.6 / +1.7, mean +2.0: both back at
+        2025 (previous render: mean +7.5 / +6.6 above). v212 -3.0 / +8.7 / +11.0 / +9.7 / +3.0, mean +9.4: the shadows are
+        fixed (10 % point +19.0 -> +8.7) but the mids and highlights got brighter (+3..+6 -> +10..+11). v212 is a bright
+        scene: in the d GamMac's 99.6 % input point is 3-4 levels higher (grain and specks that the dust filter and SMDegrain
+        remove later), so its output tops out at 240 instead of 244-247 and the per-frame levels lift the mids. For the user
+        to judge; cheap options if needed: analyse d + SMDegrain without the dust filter, or a larger `hi_th` for the
+        analysis.
     - Ways back to the 2025 look (user's choice): retune these clips, let GamMac analyse a less filtered copy (`AdjustColorF`
       already analyses only the top frame of its stack, which could come from another clip), or larger `lo_th` / `hi_th`.
 - **257-288 v275 (B&W): "old is basically better"** (user, 2026-12-27; aspect not said). 53 frames; master: fixed
