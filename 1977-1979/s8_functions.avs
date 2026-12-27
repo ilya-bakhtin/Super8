@@ -687,7 +687,7 @@ function s8_levelsF(clip y, int "input_low", int "output_low", int "input_high",
 # 8 bit, because the first left >= 0.3 % of the pixels at exactly 16 and 235. In float the pixels just above the low point keep
 # their fractions, the shadow lift spreads them to ~16-24, and a second stretch would clip them again (v52: mean -1 level), so
 # those blocks leave it out. v107-v110 (ignore_high 0.009) keep it with ignore_low = 0: the low end stays at 16, as in 8 bit.
-function s8_autoLevelsF(clip y, int "filterRadius", float "ignore_low", float "ignore_high", int "head", int "tail")
+function s8_autoLevelsF(clip y, int "filterRadius", float "ignore_low", float "ignore_high", int "head", int "tail", bool "clamp")
 {
     r  = Default(filterRadius, 0)
     # head / tail: frames before head (after tail) take the points of frame head (tail). For a clip start levelled by
@@ -695,6 +695,11 @@ function s8_autoLevelsF(clip y, int "filterRadius", float "ignore_low", float "i
     # compressed highlights), and their own points would stretch them away again (2026-12-25, tests\2026-12-25-adjust).
     hd = Default(head, 0)
     tl = Default(tail, y.FrameCount - 1)
+    # clamp = true: the averaging window (+-filterRadius) also stays within head .. tail, so the frames outside them (camera
+    # start / stop) don't enter the other frames' averages (2026-12-27, tests\2026-12-27-colour-last-frames). Default false:
+    # the window is clamped to the clip only, as before. No effect with filterRadius = 0.
+    c0 = Default(clamp, false) ? hd : 0
+    c1 = Default(clamp, false) ? tl : y.FrameCount - 1
     il = String(Default(ignore_low, 0.003) * 100., "%.6f")
     ih = String(Default(ignore_high, 0.003) * 100., "%.6f")
     global s8_al_count = s8_al_count + 1
@@ -706,8 +711,8 @@ function s8_autoLevelsF(clip y, int "filterRadius", float "ignore_low", float "i
     # evaluation, nested in this one, sets current_frame, last and the variables of its own script
     v  = g + "_"
     s  = v + "cf = min(max(current_frame, " + String(hd) + "), " + String(tl) + ")" + nl + v + "src = last" + nl + \
-         v + "n0 = max(0, " + v + "cf - " + String(r) + ")" + nl + \
-         v + "n1 = min(" + g + ".FrameCount - 1, " + v + "cf + " + String(r) + ")" + nl + \
+         v + "n0 = max(" + String(c0) + ", " + v + "cf - " + String(r) + ")" + nl + \
+         v + "n1 = min(" + String(c1) + ", " + v + "cf + " + String(r) + ")" + nl + \
          v + "lo = 0." + nl + v + "hi = 0." + nl + \
          "for (" + v + "k = " + v + "n0, " + v + "n1) {" + nl + \
          "    " + v + "lo = " + v + "lo + YPlaneMin(" + g + ".Trim(" + v + "k, -1), " + il + ")" + nl + \
@@ -768,7 +773,7 @@ function s8_rgb8(clip r, clip g, clip b, string ex)
 function AdjustColorF(clip c, int "ou", int "ov", float "red", float "grn", float "blu", int "x", int "y", int "w", int "h",\
                       float "lo_th", float "hi_th", int "scale", int "lock_chan", bool "gam_mac", string "redPoints", string "bluePoints",\
                       float "sat_0", float "sat", string "r_expr", string "g_expr", string "b_expr", string "matrix",\
-                      int "head", int "tail")
+                      int "head", int "tail", clip "ana")
 {
     Assert(c.PixelType == "YUV444PS", "AdjustColorF: input must be YUV444PS in 8-bit units (s8_yuvF)")
     # head / tail: GamMac analyses frame head (tail) for the frames before (after) it, so a clip start levelled by the master's
@@ -776,6 +781,13 @@ function AdjustColorF(clip c, int "ou", int "ov", float "red", float "grn", floa
     hd = Default(head, 0)
     tl = Default(tail, c.FrameCount - 1)
     Assert(!(s8_q8 && (hd > 0 || tl < c.FrameCount - 1)), "AdjustColorF: head / tail with s8_q8 (the q8 output is the analysed frame)")
+    # ana: GamMac analyses this clip (same ou / ov / sat_0 / matrix, rounded RGB) instead of c, and corrects c with the result.
+    # For the d (s8_yuvF of vNNNd.mp4, before the dust filter and SMDegrain): GamMac's correction reacts to fine grain, and the
+    # lossless f is smoother than the 2025 lossy one, which moved its stretch (v191 +6 levels, steep-lift clips up to +16;
+    # 2026-12-27, tests\2026-12-27-old-look, JOB 6b). Not with s8_q8.
+    Assert(!(s8_q8 && Defined(ana)), "AdjustColorF: ana with s8_q8 (the q8 output is the analysed frame)")
+    Assert(!Defined(ana) || (ana.PixelType == "YUV444PS" && ana.Width == c.Width && ana.Height == c.Height && \
+           ana.FrameCount == c.FrameCount), "AdjustColorF: ana must be YUV444PS in 8-bit units, of c's size and length")
     ou = Default(ou, 0)
     ov = Default(ov, 0)
     red = Default(red, 1)
@@ -817,7 +829,18 @@ function AdjustColorF(clip c, int "ou", int "ov", float "red", float "grn", floa
         gf = Expr(yy, uu, vv, eg).s8_q()
         bf = Expr(yy, uu, vv, eb).s8_q()
         hh = c.Height
-        tp = s8_rgb8(rf, gf, bf, "x 0.5 + floor")
+        if (Defined(ana)) {
+            ay = ana.ExtractY
+            au = ana.ExtractU
+            av = ana.ExtractV
+            au = ou == 0 ? au : au.Expr("x " + s8_f(ou) + " + 0 max 255 min").s8_q()
+            av = ov == 0 ? av : av.Expr("x " + s8_f(ov) + " + 0 max 255 min").s8_q()
+            au = au.s8_satF(sat_0)
+            av = av.s8_satF(sat_0)
+            tp = s8_rgb8(Expr(ay, au, av, er).s8_q(), Expr(ay, au, av, eg).s8_q(), Expr(ay, au, av, eb).s8_q(), "x 0.5 + floor")
+        } else {
+            tp = s8_rgb8(rf, gf, bf, "x 0.5 + floor")
+        }
         tp = hd > 0 ? tp.Trim(hd, -1).Loop(hd) + tp.Trim(hd, 0) : tp
         tp = tl < c.FrameCount - 1 ? tp.Trim(0, -(tl + 1)) + tp.Trim(tl, -1).Loop(c.FrameCount - 1 - tl) : tp
         st = StackVertical(tp, s8_rgb8(rf, gf, bf, "x floor"), s8_rgb8(rf, gf, bf, "x floor 1 + 255 min"))
@@ -887,10 +910,12 @@ function s8_levelsCF(clip c, int "input_low", int "output_low", int "input_high"
 # without border_l / border_r columns), chroma scaled around 128 with the same gain (as s8_levelsCF). gamma (plugin, measured
 # 2026-12-23 on a ramp): luma = 16 + 219 * t ^ (1 / gamma), t = (x - low) / (high - low) clipped to 0..1; chroma does not change
 function s8_autoLevelsCF(clip c, int "filterRadius", float "ignore_low", float "ignore_high", int "border_l", int "border_r", \
-                         float "gamma", int "head", int "tail")
+                         float "gamma", int "head", int "tail", bool "clamp")
 {
-    hd = Default(head, 0)    # head / tail as in s8_autoLevelsF
+    hd = Default(head, 0)    # head / tail / clamp as in s8_autoLevelsF
     tl = Default(tail, c.FrameCount - 1)
+    c0 = Default(clamp, false) ? hd : 0
+    c1 = Default(clamp, false) ? tl : c.FrameCount - 1
     gm = Default(gamma, 1.)
     r  = Default(filterRadius, 0)
     il = String(Default(ignore_low, 0.003) * 100., "%.6f")
@@ -905,8 +930,8 @@ function s8_autoLevelsCF(clip c, int "filterRadius", float "ignore_low", float "
     q  = chr(34)
     v  = g + "_"
     s  = v + "cf = min(max(current_frame, " + String(hd) + "), " + String(tl) + ")" + nl + v + "src = last" + nl + \
-         v + "n0 = max(0, " + v + "cf - " + String(r) + ")" + nl + \
-         v + "n1 = min(" + g + ".FrameCount - 1, " + v + "cf + " + String(r) + ")" + nl + \
+         v + "n0 = max(" + String(c0) + ", " + v + "cf - " + String(r) + ")" + nl + \
+         v + "n1 = min(" + String(c1) + ", " + v + "cf + " + String(r) + ")" + nl + \
          v + "lo = 0." + nl + v + "hi = 0." + nl + \
          "for (" + v + "k = " + v + "n0, " + v + "n1) {" + nl + \
          "    " + v + "lo = " + v + "lo + YPlaneMin(" + g + ".Trim(" + v + "k, -1), " + il + ")" + nl + \

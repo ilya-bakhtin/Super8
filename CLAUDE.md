@@ -452,6 +452,11 @@ the fixes below. It produces byte-identical files otherwise.
       there; list in ENHANCEMENTS.md): both calls get `head` / `tail`, except the scene-split blocks (v138, v153, v192),
       where only `AdjustColorF` does and a comment line says so. Six split blocks got worse with it and stay without
       (v160, v191, v234 in the test; v175, v232, v252 reverted after the render).
+      `clamp = true` (both functions, 2026-12-27; default false = unchanged) also keeps the ±`filterRadius` averaging
+      window inside `head` .. `tail`: without it the camera-start frames before `head` still enter the averages of the
+      next ~9 frames (`tests\2026-12-27-colour-last-frames`). No effect with `filterRadius = 0`, i.e. on every B&W call.
+      Synthetic check: default bit-identical to before; with `clamp` the frames `head` .. `tail` equal the function on the
+      trimmed clip. Not used in any script yet (planned for the colour clip-end batch, see ENHANCEMENTS.md).
     - Colour film (129+, float since 2026-12-23; user: port to float before the colour bundles render). The blocks work on
       YUV444PS with every plane in 8-bit units:
       - `s8_yuvF` reads the f;
@@ -465,6 +470,19 @@ the fixes below. It produces byte-identical files otherwise.
         vertically: the rounded RGB, its floor and floor + 1. GamMac analyses only the top frame (its window `h` minus the two
         added frames), so its correction is the 8-bit one. The output interpolates between the corrected floor and floor + 1
         by the fraction.
+      - `AdjustColorF(..., ana = clip)` (2026-12-27): GamMac analyses `ana` (same offsets, matrix and rounding) and corrects
+        the clip with the result; without `ana` bit-identical to before (synthetic check). Used with the d
+        (`LSMASHVideoSource(dst_dir + "vNNNd.mp4").s8_yuvF()`) in v191, v209, v210, v212, where the user preferred the 2025
+        look: GamMac's correction reacts to fine grain, the 2025 f was a lossy crf-12 encode whose codec noise put grain back
+        after SMDegrain, and on the smoother lossless f the steep-lift clips came out 6-16 levels brighter. Not the matrix
+        (`tests\2026-12-27-old-look`, NOTES.md, JOB 6 / 6b: on v191 the d analysis lands within ~2 of 2025).
+      - Hand colour corrections after GamMac (user 2026-12-27): `bluePoints` (v140–v143, v146; blue 26 → 0, 40 → 7, 48 → 33,
+        66 → 57) removes a hard, wrong-looking blue cast in the shadows. 49 blocks end the colour work with
+        `s8_offsetUVF` (2025: `colorYUV(off_u, off_v)` after `AdjustColor`; U −10..+4, V −4..+4, mostly warming; set by eye
+        where GamMac's own balance didn't look right, simpler than configuring GamMac), applied
+        before `ConvertYUVMatrixF`, so in BT.601 terms as tuned. Tuned in 2025 while the 601 output was shown as 709: on
+        greys the same offsets now give 1–3 levels more G than were seen then (U −10: G +3.9 instead of +2.1); the shadow
+        blue that `bluePoints` treats looks the same within 1.
       - AutoLevels also scales U / V around 128 with the luma's gain (plugin: `128 + trunc((u − 128) · g + 0.5)`).
         `tweak(sat)` multiplies by `round(sat · 4096) / 4096` and rounds down. `s8_q8` reproduces both.
       - The colour blocks keep their `autolevels(filterRadius=9)`: it is their only stretch.
@@ -581,6 +599,13 @@ the fixes below. It produces byte-identical files otherwise.
       trip. The rejected alternative, tagging unchanged, is what an untagged 2025 film probably showed on a TV (HD is
       assumed BT.709). On saturated synthetic colours the two differ by up to 39 levels in G. To be compared on the TV
       once a colour clip is rendered.
+      Checked 2026-12-27 (user in VirtualDub with `tests\2026-12-23-render-129-160\compare.avs`, which hands the viewer
+      RGB converted as Rec709 for both sides, so VirtualDub's own YUV matrix doesn't apply: oversaturated reds of the 2025 render look more natural in the new one,
+      the red / orange tint shifts slightly). seiki15 measured red areas of v133 v136 v140 v143 v151: shown as 709, the 2025
+      reds are R +4..+8, G +1..+8 and chroma +4..+6 above the new ones; each decoded with its own matrix (2025: 601, new: 709)
+      they agree within about 1 in R. Greys don't change. So the difference is the matrix fix and the new render is the
+      faithful one; mpv (and most likely a TV) shows the untagged 2025 files as 709. The new deep reds are slightly more
+      saturated for other reasons (4:4:4 instead of 4:2:0, float chain).
 - `DeflickIncrementalInc.avs` — experimental `deFlickOverlappedIncMC`: motion-compensates the reference
   frame onto the target (MVTools `MCompensate`) before deflickering. Not imported anywhere yet.
 - `385-411/11214 Bakhtin 02 S8.720p_15.mov.avs` (2019 render script, part 15) and `cmp.avs` are
