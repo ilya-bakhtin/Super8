@@ -138,7 +138,9 @@ Suffixes: `m` = delogo output, `d` = deshaked before spot removal (001-032), `f`
   **modified Deflicker.dll**, not stock Deflicker 0.4. `toward_darkest` requires YV24.
 - Propagation wrappers, applied to short `trim` ranges inside a clip:
   - `deFlickOverlappedBck` — anchored on the last frame, works backwards (used at the start of a shot:
-    camera start-up exposure).
+    camera start-up exposure). Only with `toward_darkest = true` (as in all 159 calls in the 1977-1979 masters,
+    2026-12-27): with `false` the plugin is causal (lag = previous frames) and the call changes nothing. A backward pass
+    with `false`: `Reverse().deFlickOverlappedFwd(...).Reverse()` (seiki15, `tests\2026-12-27-v72-f5-7`).
   - `deFlickOverlappedFwd` — anchored on the first frame, works forwards (shot tails).
   - `deFlickOverlappedInc` — from both ends towards the middle (bursts inside a shot).
 - **`deFlickOverlappedInc` bug with 1–3 frames** (found 2026-12-21). The function deflickers the first frames into `rl`

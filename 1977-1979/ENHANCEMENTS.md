@@ -111,6 +111,24 @@ Proposed:
 - **289-320 v317 frame 3** (user, 2026-12-27; B&W, 42 frames): the woman's face. The pass-1 log has a jerk there (frame 3
   dx -45, rot -0.74; frame 1 skipped; the log also has appended partial re-runs), so probably the motion compensation fails
   (dust filter or `deScratchMC`) or `deScratchFilm` gets a wrong scene motion. Added to the same check.
+- **Result of the check** (seiki15, `tests\2026-12-27-v172-flowers\NOTES.md`):
+  - v172: `spotRemoveMC` removes the flowers (6-67 bright pieces per frame, 3244 in all); part 1 removes almost none,
+    SMDegrain only fades grain-sized specks. The flowers flicker from frame to frame, so the 3-frame vote can't tell them
+    from white dust.
+  - Bright-object guard (test copy `spots_guard.avs`; `bguard = 0` = the repo): variant gM gives back 56-60 % of the
+    flowers (75-79 % of their pixels) and keeps the v1 frame 72 and v31 frame 10 / 11 buttons (no other variant does), at
+    a small cost in real dust (v137 frame 49 blob, soft specks and blotch centres in v391). Kept on the benchmark: v172
+    91.4 %, v1 98.1 %, v31 95.7 %, v137 97.8 %, v391 99.5 %. seiki15 leans to gM if a global change is wanted. v172
+    through all stages with g20: `v172_g20_r.mp4`, `compare.avs` = 2025 / current / g20.
+  - v289 frame 105 and v317 frame 3: part 1 is innocent (0.08 % / 0.05 %). The dust filter drops the large moving objects;
+    no global stricter setting is free (on v391 / v137 it gives back real dirt blobs and hairs). Per clip, checked on the
+    whole clip:
+    - v317 `spotRemoveMC(fsharp = 0)` (the findability test also for sharp detections) is clean: 23863 px given back,
+      22137 of them the face of frame 3, the rest small edges of moving bright shapes; no dirt given back
+      (`v317_FS0_kept.png`). Usable as a plain setting in `v317-2.avs`.
+    - v289 `spotRemoveMC(wide = 48)` gives back the hand of frame 105 (86 % of it), but also ~8 large dark one-frame dirt
+      blobs on frames 47, 52, 57, 77, 81, 122, 125 (`v289_W48_kept.png`). So only frame 105 from it (splice, as v263 /
+      v131).
 - If it is fixed: a v31-only exclusion window in `001-032\deshake\v31-2.avs` (keep the `v31d.mp4` picture where the
   buttons are), or `spotRemoveMC` with a lower `maxr` / stricter `agree` for this clip. Only parts 2, colour and sharp
   would be re-rendered. A window doesn't suit v1 (the coat moves through the frame). A general guard instead: for a
@@ -154,13 +172,35 @@ Proposed:
     `v302_strip_f1-5.png` = levelled scan / 720p / 2025 r / current r / variant r; `compare.avs` = 2025 / current / variant,
     frames 0-20): frame 3 is a clean in-between, no patches, no blur, no visible ghosting. Without the 85 px jerk in the
     log Deshaker plans a steadier path at the start, so the framing differs over the first frames (mean |difference| 6-20
-    levels on frames 0-10, ~2 on 20-50, < 1 from frame 56). For the user to judge; if taken, the master block and the log
-    lines 3-4 go into the repo and the test renders replace the working ones.
+    levels on frames 0-10, ~2 on 20-50, < 1 from frame 56). **User 2026-12-27: use the interpolated frame 3.** seiki15
+    puts the master code and log lines 3-4 into the repo (checked: part 1 identical to the test d), and the test renders
+    replace the working ones (previous ones in `tests\2026-12-27-v302-f3\prev\`). **Done** (43a28cf3): part 1 from the
+    repo identical to the test d on all 207 frames (framemd5); the working folder has the new d / f / rc / r;
+    `compare.avs` there = 2025 / previous / new r.
     v372 as a whole (user, 2026-12-27): the 2025 render is better in almost all frames; the step that degrades it is not
     clear. 108 frames, the master only crops; thSAD 400 (2025: 900) in part 2 and sharp; partly filmed off a TV. seiki15
     builds a ladder from 2025 to now, one change per rung (`tests\2026-12-27-v372-ladder`: colour / sharp changes on the
     2025 f, part 2 without the dust filter / with thSAD 900, part 1 without `deblockJpeg`), with the filters' replaced share
     per frame, numbers and a compare script.
+    **Ladder result** (NOTES.md there; `compare.avs` = R0-R6 interleaved, 320 frames, labelled). On the r, frames 0-10 /
+    45-60 / 95-107, mean / 10 % / 90 % | grain flat / textured | detail:
+    R0 2025 r 86.7 / 30 / 173 | 2.82 / 6.33 | 2.11; R1 2025 f -> current colour + sharp 85.4 / 29 / 172 | 2.40 / 5.31 | 1.44;
+    R1b 2025 f -> current colour -> 2025 sharp 86.6 / 30 / 173 | 2.83 / 6.23 | 2.00; R2 d -> no dust filter, 900 -> sharp 900
+    83.6 / 25 / 171 | 1.76 / 5.17 | 1.29; R3 + dust filter 83.2 / 26 / 171 | 1.77 / 5.05 | 1.28; R4 no dust filter, 400
+    82.9 / 25 / 170 | 1.79 / 5.45 | 1.32; R5 current r 82.8 / 25 / 169 | 1.80 / 5.35 | 1.32; R6 part 1 without
+    `deblockJpeg` -> as R2 84.9 / 28 / 172 | 2.37 / 5.27 | 1.43.
+    - The colour stage is not the cause (R1b = 2025 within 0.1).
+    - `deblockJpeg` is the biggest change: R2 -> R6 flat grain +35 %, detail +11 %, mean +1.3, 10 % point +3; R6 lands next
+      to R1, so the gap between the 2025 f and the current f is almost all `deblockJpeg` (its smoother blacks also darken
+      the shadows through the per-frame stretch).
+    - The sharp stage is second: R1 -> R1b (thSAD 900 + plain USM 500 threshold 1 instead of 400 + `UnsharpMaskPreF`)
+      detail 1.44 -> 2.00, textured grain 5.31 -> 6.23, mean +1.2.
+    - The dust filter and thSAD are small here (mean -0.4 / -0.7, grain unchanged); the dust filter replaces 1.7 % on
+      average (frame 1 14.8 %, 6 10.0 %, 101-106 6.6-9.6 %, TV lines), part 1 <= 0.42 % per frame. The smeared bottom band
+      on frame 107 is in the source (2025 too).
+    - So for v372 the 2025 look comes from more grain and detail: without `deblockJpeg` and with the 2025 sharp stage.
+      Per-clip options (user's call): part 1 without `deblockJpeg` (all four stages), and / or the 2025-style sharp
+      (sharp only; the integer USM's specks on smooth areas, see Sharpness, to be checked).
     v263 frame 64 (user): the 2025 frame looks slightly better. It lies in a fast pan over snow (log lines 63-64 "skipped"),
     18 levels brighter than its neighbours; the dust filter replaced 18 % of it with the darker neighbours (a grey slab).
     **User 2026-12-27: frame 64 is kept out of the dust filter** (`257-288\deshake\v263-2.avs`: frame 64 from the d, then
@@ -171,12 +211,28 @@ Proposed:
     gains (4: off +16; 5-6: off +16, gain x1.5; 7: none), which can't level the brighter right half of frame 6. Test asked
     of seiki15 (`tests\2026-12-27-v72-f5-7`): a tile-local `deflickOverlappedInc` on 4-8 (anchors 4 and 8) instead of / after
     the hand gains, all four stages.
+    **Result** (NOTES.md there; `v72_f3-9_strip.png` = 2025 / current / A / B / C, frames 3-9; `compare.avs` = the same,
+    frames 0-15). A plain Inc moves its anchors and makes a new step at 8 -> 9, and `toward_darkest = true` never brightens,
+    so: A = gains of 5-6 removed + Fwd from 4 (`toward_darkest = false`); B = gains kept + the same Fwd; C = gains kept +
+    a ramp: the Fwd from 4 and a backward pass from 8 (`Reverse().deFlickOverlappedFwd(...).Reverse()`, since
+    `deFlickOverlappedBck` with `toward_darkest = false` changes nothing: the plugin is causal in that mode; all 159 Bck
+    calls in the masters use `true`, which works) merged 3/4, 1/2, 1/4 over 5-7; frames 4 and 8 untouched.
+    - r means, frames 3-9: 2025 156.6 / 153.1 / 150.4 / 150.0 / 151.3 / 155.3 / 158.3; current 156.1 / 152.0 / 147.6 /
+      146.2 / 149.5 / 155.2 / 159.0; C 160.8 / 158.2 / 157.3 / 157.4 / 158.8 / 161.2 / 162.8 (A, B between). Frame 6, left
+      / right half in r: current 134 / 158, C 149 / 166 (2025 139 / 161). Dust filter on 5 / 6 / 7: current 0.5 / 10.3 /
+      4.4 %, C 0.6 / 0.7 / 0.3 %.
+    - C is clearly the best: 5-7 flattest, frame 6's halves balanced, the patches gone, no step at 7 -> 8. A ~3-level dip
+      stays on 4-7; the fall from frame 0 is in 2025 too (camera start). If frame 4 still looks dark: the same ramp
+      anchored on 3 and 8.
     v258 frame 4 (5.6 %): user 2026-12-27, keep as is.
   - v372 101-106 (7-10 %): filmed off a TV; its brightness bands give patches on the decoration and the face.
   - v131 22 (21 %): a light-struck frame repaired in pieces (patchwork). **User 2026-12-27: leave it unrepaired** (the
     damage is in the source): `129-160\deshake\v131-2.avs` takes frame 22 from the d, as v263 frame 64; part 2, colour and
-    sharp re-rendered on seiki15.
+    sharp re-rendered on seiki15 (previous files in `tests\2026-12-27-flicker-patch\prev\`, `j16_check.txt`): f and rc differ
+    only on frames 19-25, r on 16-28; `v131_f022_2025_prev_new.png`: the light-struck blob whole, as in 2025, without the
+    patchwork (edges crisper than 2025: the current sharp stage).
   - v49 14 (10 %): motion, not flicker: a fir branch waved in front of the camera partly removed (motion-guard case, as v172).
+    User 2026-12-27: keep as is, it is damage in the source.
   - Real dirt, correctly removed: v404 38 / 46, v132 54. All other scanned clips <= 5 %; no master-change clip is held for
     this (v208 only for the blotches).
   - Level-matched filter on every frame (test): partial help only (see above).
@@ -565,6 +621,23 @@ filters, cyan = by the dust filter, > 6 levels).
     (std of Y - box5) r flat x0.70, textured x0.91: the general 2026 look (`deblockJpeg`, lossless f, pre500). A whole-clip
     deflicker before the dust filter is no fix (flattened tones, drift 87 -> 127). Likely fix for v275: no `spotRemoveMC` (or
     the flicker removed before it) and thSAD 900.
+  - User 2026-12-27: the whole 2025 render is better, not only frame 13. Full-clip test variants asked of seiki15
+    (`tests\2026-12-27-v275-old\variants`): V1 no dust filter + thSAD 900 (part 2 and sharp), V2 + the 2025-style sharp
+    (plain USM 500, threshold 1), V3 + part 1 without `deblockJpeg`; compare.avs with 2025 / current / V1-V3.
+    **Result** (NOTES.md there; `v275_strip_f12-14_26.png` = 2025 / current / V1-V3, frames 12-14 and 26; `compare.avs` =
+    all five, whole clip). r mean / 10 % / 90 % (difference to 2025) | grain flat / textured (ratio) | detail:
+    2025 106.6 / 33.4 / 183.1 | 3.33 / 5.56 | 2.25; current -8.2 / -9.3 / -13.0 | x0.70 / x0.91 | 1.47;
+    V1 -4.6 / -9.5 / -2.4 | x0.64 / x0.78 | 1.37; V2 -3.3 / -9.2 / -1.0 | x0.73 / x0.96 | 1.84;
+    V3 -0.7 / -1.2 / -0.8 | x1.00 / x0.99 | 2.12. **V3 reproduces the 2025 render.**
+    - No dust filter + 900: the highlights come back (90 % point -13.0 -> -2.4), the sky patches of 13-14 are gone.
+    - 2025 USM: detail 1.37 -> 1.84, textured grain x0.78 -> x0.96.
+    - No `deblockJpeg`: the shadows come back (10 % point -9.2 -> -1.2), flat grain x0.73 -> x1.00, mean +2.6.
+    - Why `deblockJpeg` darkens the shadows (`j17_pts.txt`): it doesn't change the scan's levels, but it smooths the darkest
+      outliers (block edges, grain), so the f's 0.3 % point, which the colour stage stretches to 16, sits 2 levels higher
+      (27.8 against 25.8 without it, 2025 25.6) while its 10 % point is unchanged (29.1 / 29.3). v275's darks crowd right
+      above that point, so the stretch and the shadow lift make the 2 levels ~8 at the 10 % point. The same on v372,
+      weaker (10 % point +3); any clip with large flat darks should be affected. Test of the low point (smaller
+      `ignore_low`, the point from the non-deblocked f as reference) asked of seiki15: `tests\2026-12-27-stretch-low`.
 
 ## Framing (crop)
 
