@@ -282,6 +282,14 @@ v302 = v302.trim(0, -1).autolevels(gamma = 0.5).colorYUV(off_y = 20, gain_y = -9
        v302.trim(3, -1).autolevels(gamma = 0.1).colorYUV(off_y = 20, gain_y = -40) +\
        v302.trim(4, 204) +\
        v302.trim(205, 0).deflickOverlappedFwd(step = 200, toward_darkest = true, right2left = false)
+# frame 3 interpolated from frames 2 and 4 (user 2026-12-27, tests\2026-12-27-v302-f3): the 2K frame and the 720p one (v0 16249) are
+# both blurred by a camera jerk and washed out; pass-1 log lines 3-4 = half the 2 -> 4 motion each
+v302_pair = v302.trim(2, -1) + v302.trim(4, -1)
+v302_sup = v302_pair.MSuper(pel = 2, hpad = 16, vpad = 16)
+v302_bv = v302_sup.MAnalyse(isb = true,  delta = 1, blksize = 16, overlap = 8, search = 3, truemotion = true)
+v302_fv = v302_sup.MAnalyse(isb = false, delta = 1, blksize = 16, overlap = 8, search = 3, truemotion = true)
+v302_mid = v302_pair.MFlowInter(v302_sup, v302_bv, v302_fv, time = 50, ml = 100, thSCD1 = 10000, thSCD2 = 255).trim(0, -1)
+v302 = v302.trim(0, 2) + v302_mid + v302.trim(4, 0)
 v302 = v302.propCopy(full.trim(16268, 16474))  # autolevels / colorYUV on frame 0
 #return v302.histogram.assumeFPS(12).prefetch
 }
