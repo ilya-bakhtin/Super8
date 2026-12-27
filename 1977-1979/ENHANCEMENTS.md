@@ -150,13 +150,32 @@ Proposed:
     (offset full - 22, as v305 / v306; `j12_match.py`), and v0 16249 is the same bad frame, motion-blurred by the camera
     jerk and washed out, only with less dirt (`v302_f2-4_vs_v0.png`): a defect of the film, not of the scan. So the
     interpolation is rendered (test master `scripts\master_a.avs`, test log with lines 3-4 = dx 1.07, dy -0.91, rot -0.018,
-    zoom 0.99626; preview `v302_a_master_f2-4.png`).
+    zoom 0.99626; preview `v302_a_master_f2-4.png`). Rendered, all four stages in the test folder (`v302_a_*.mp4`, NOTES.md;
+    `v302_strip_f1-5.png` = levelled scan / 720p / 2025 r / current r / variant r; `compare.avs` = 2025 / current / variant,
+    frames 0-20): frame 3 is a clean in-between, no patches, no blur, no visible ghosting. Without the 85 px jerk in the
+    log Deshaker plans a steadier path at the start, so the framing differs over the first frames (mean |difference| 6-20
+    levels on frames 0-10, ~2 on 20-50, < 1 from frame 56). For the user to judge; if taken, the master block and the log
+    lines 3-4 go into the repo and the test renders replace the working ones.
+    v372 as a whole (user, 2026-12-27): the 2025 render is better in almost all frames; the step that degrades it is not
+    clear. 108 frames, the master only crops; thSAD 400 (2025: 900) in part 2 and sharp; partly filmed off a TV. seiki15
+    builds a ladder from 2025 to now, one change per rung (`tests\2026-12-27-v372-ladder`: colour / sharp changes on the
+    2025 f, part 2 without the dust filter / with thSAD 900, part 1 without `deblockJpeg`), with the filters' replaced share
+    per frame, numbers and a compare script.
     v263 frame 64 (user): the 2025 frame looks slightly better. It lies in a fast pan over snow (log lines 63-64 "skipped"),
     18 levels brighter than its neighbours; the dust filter replaced 18 % of it with the darker neighbours (a grey slab).
     **User 2026-12-27: frame 64 is kept out of the dust filter** (`257-288\deshake\v263-2.avs`: frame 64 from the d, then
-    SMDegrain as the rest; as 2025). Part 2, colour and sharp re-rendered on seiki15.
+    SMDegrain as the rest; as 2025). Part 2, colour and sharp re-rendered on seiki15 (previous f / rc / r in
+    `tests\2026-12-27-flicker-patch\prev\`; `j13_check.txt`): f and rc differ only on frames 61-67, r on 58-70 (the two
+    SMDegrain passes, tr = 3); `v263_f064_2025_prev_new.png`: the slab is gone, frame 64 looks like the 2025 one.
+    v72 (user, 2026-12-27): frames 5, 6 and 7 need the fix, not only 6. The master corrects the dip with frame-wide hand
+    gains (4: off +16; 5-6: off +16, gain x1.5; 7: none), which can't level the brighter right half of frame 6. Test asked
+    of seiki15 (`tests\2026-12-27-v72-f5-7`): a tile-local `deflickOverlappedInc` on 4-8 (anchors 4 and 8) instead of / after
+    the hand gains, all four stages.
+    v258 frame 4 (5.6 %): user 2026-12-27, keep as is.
   - v372 101-106 (7-10 %): filmed off a TV; its brightness bands give patches on the decoration and the face.
-  - v131 22 (21 %): a light-struck frame repaired in pieces (patchwork).
+  - v131 22 (21 %): a light-struck frame repaired in pieces (patchwork). **User 2026-12-27: leave it unrepaired** (the
+    damage is in the source): `129-160\deshake\v131-2.avs` takes frame 22 from the d, as v263 frame 64; part 2, colour and
+    sharp re-rendered on seiki15.
   - v49 14 (10 %): motion, not flicker: a fir branch waved in front of the camera partly removed (motion-guard case, as v172).
   - Real dirt, correctly removed: v404 38 / 46, v132 54. All other scanned clips <= 5 %; no master-change clip is held for
     this (v208 only for the blotches).
