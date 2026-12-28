@@ -329,6 +329,12 @@ the fixes below. It produces byte-identical files otherwise.
     thSAD 900 in part 2, and thSAD 900 + `UnsharpMaskExpr(500, 5, threshold 1)` in sharp. These "V3" renders reproduce the
     2025 r (`tests\2026-12-27-v275-old\variants`, `tests\2026-12-28-v372-v3`). `deblockJpeg` smooths the darkest outliers, so
     the per-frame stretch's low point rises and clips with flat darks crowded above it lose their shadows (ENHANCEMENTS.md);
+  - picture kept from the dust / scratch filters per clip (2026-12-27 / 28, user): single frames from the d by `Trim` splices
+    (129-160 v131 22, 257-288 v263 64, 289-320 v289 105 from `spotRemoveMC(wide = 48)`, 385-411 v404 46); rectangles by
+    `spotKeepRect(c, src, f0, f1, x0, y0, x1, y1)` (`spots.avs`: `src` inside the rectangle on f0..f1, coordinates of the
+    deshaked clip): 257-288 v280 (coat buttons), 097-128 v100 and 257-288 v274 (ski poles). v274's rectangles come from a
+    second part 1 without the scratch filters, `deshake\v274n-1.avs` → `v274nd.mp4` (`render-step.bat <dir> v274n`; not in
+    `render-1.bat`): render it before `v274-2.avs` whenever v274's part 1 is re-rendered;
   - none of these bundles has 720p donor frames;
   - pass 1 was not re-run; the 2025 logs match the clips (log lines = frames − 1), v55 after the fix below;
   - from 065-096 on, the master header has hair-removal functions: `deScratchMask` and `deScratchMask2` with the

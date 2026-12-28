@@ -8,33 +8,34 @@ Most scratch items change deshake part 1, so a fix means all four stages again f
 8 s per frame for B&W, seiki15: about 11-12 s per frame for colour film). Collect the fixes and re-render the affected clips
 once.
 
-## Possible fixes waiting for the user's decision (after the full visual compare)
+## Fixes after the full visual compare (user 2026-12-28: "please do as much as possible unattended")
 
-Index only; details, numbers and test folders in the items below. Nothing here is applied.
-- **v275** (2025 completely better, user 2026-12-28): V3 = part 1 without `deblockJpeg`, no dust filter, thSAD 900, 2025-style
-  sharp (reproduces 2025). Tone and colour, v275.
-- **v372** (2025 definitely better, user 2026-12-28): V3 as v275 reproduces 2025 (`tests\2026-12-28-v372-v3`, renders
-  ready); the dust filter only makes patches there. Item 5a.
-- **Posterised colour clips v211, v213** (and probably v190, v208, v94, v107, v104, v105, v237): cut from the scan before
-  `deblockJpeg` (`full_nodb`). Tone and colour, matrix / old look.
-- **Stretch low point for B&W** (deblock darkens flat darks): `ignore_low = 0.001` everywhere (colour + sharp of all B&W
-  clips, about 10 h on seiki15) or only per clip; or statistics from a non-deblocked luma (untested). Tone and colour, v275.
-- **v72 frames 5-7**: variant C (ramp between frames 4 and 8), tested renders ready. Item 5a.
-- **v179 start** (master Bck 0-5 + Fwd 6-7, head 5 / tail 6) and **v167 start** (head 5). Tone and colour, clip ends.
-- **v284 start** (user 2026-12-28): not in the startfix list. Tested (`tests\2026-12-28-v284-start`): `head = 13` removes
-  the 32-level fade on 2-13 and most of frame 0's white flash (renders ready, colour + sharp only). Frame 0 (broken
-  camera-start frame): keep or cut. Tone and colour, "No usable picture".
-- **Bright objects taken for dust**: v172 flowers, v1 / v31 / v280 buttons. Global guard gM, or per clip (`fsharp = 0`,
-  `wide = 48`, single-frame splice). v280: dust filter only, 14 frames clearly; proposed exclusion windows on frames 40-80
-  (~8 min; `tests\2026-12-28-v280-buttons`). Item 5.
-- **Ski poles** v274, v100: keep the uncleaned picture in small windows on the broken frames (test render not started);
-  v100's old `deScratchMask2` damage (master). v39, v40, v48, v71: no decision (v75 has thSAD 300). Item 7.
-- **Colour batch** (postponed): `clamp`, master Bck / Fwd ranges and colour `head` / `tail` of the clip ends; v190 (one
-  consistent treatment); v212 (GamMac already analyses the d: close enough to 2025, or more tests?); v191 colour and
-  sharp after JOB 7 (master changes v129-v224, parts 1-2, held on seiki15). Tone and colour.
-- **Cuts** (no decision): washed / dark camera-start frames v284 0-1, v351 0, v308 0-1, v94 5-6, v74 5-6. Tone and colour.
-- Smaller: the speck near the boy's shoulder in v289 frame 105 (item 5); v274 frame 210, blocky dust-filter patches on the
-  last frame (item 7).
+Index only; details, numbers and test folders in the items below. Previous working files of every applied item are in its
+test folder under `prev\`, with a `compare.avs` (2025 / previous / new).
+
+Applied 2026-12-28 (rendered on seiki15, working folder updated):
+- **v275, v372**: V3 = cut from `full_nodb` (the scan before `deblockJpeg`), no dust filter, thSAD 900, 2025-style sharp;
+  reproduces 2025 (d891cb13). Tone and colour, v275; item 5a.
+- **v284 start**: `head = 13` (d891cb13). Tone and colour, "No usable picture".
+- **v72 frames 5-7**: variant C, ramp between frames 4 and 8 (981ecbbc). Item 5a.
+- **v404 frame 46**: without the dust filter (b816030c). Item 5a.
+- **v280 coat buttons**: the d kept in 8 rectangles on 40-80 (`spotKeepRect`, 1c3be512). Item 5.
+- **v274, v100 ski poles**: the picture without the scratch / dust filters kept in rectangles on the broken frames
+  (f077df51, 46915db8). Item 7.
+
+Running on seiki15 (JOB 28): the bright-object guard for v172 / v1; the colour batch (master Bck / Fwd ranges v129-v224,
+`full_nodb` for v211 / v213 and tests of the other posterised clips v190 v208 v237 v94 v104 v105 v107, v179 / v167 starts,
+clip ends with `clamp`, v191, a v190 test); a scan of the B&W low point against 2025 with 0.001 test renders (not applied).
+
+Still open (user's call):
+- **Stretch low point for B&W** (deblock darkens flat darks): `ignore_low = 0.001` per clip from the scan, or everywhere.
+  Tone and colour, v275.
+- **Cuts**: washed / dark camera-start frames v284 0, v351 0, v308 0-1, v94 5-6, v74 5-6. Tone and colour.
+- **v274 frame 210** (last frame, blocky dust-filter patches): a window over the feet only (would show black specks there,
+  no blocks); the whole frame from the d would bring back dozens of specks. Item 7.
+- **Ski poles** v39, v40, v48, v71: no decision (v75 has thSAD 300). v100's gate-hair repair cuts pole pieces on 24 and
+  30-35 (as 2025); it stays, the hair is on the whole clip. Item 7.
+- **v31 buttons**: left as is (user). v212: left as is. The speck near the boy's shoulder in v289 frame 105: JOB 28 D.
 
 ## Scratch and dust removal (`spots.avs`)
 
@@ -186,6 +187,11 @@ Proposed:
     77 x 100-200 y 1150-1280; 78 x 50-140 y 1190-1310. The windows hold 16717 replaced px (12180 the buttons, the rest the
     41 / 42 buttons, the stripes and scene content), no dirt (`window_other.png`). Part 2, colour and sharp: ~8 min on
     seiki15; f changes on 37-83.
+  - **Applied 2026-12-28** (1c3be512; user's unattended go-ahead): `spotKeepRect(c, src, f0, f1, x0, y0, x1, y1)` (new in
+    `spots.avs`: keeps `src` inside the rectangle on frames f0..f1, the rest unchanged) puts the d back in the 8 rectangles
+    after `spotRemoveMC` in `257-288\deshake\v280-2.avs`. Part 2, colour and sharp rendered: f / rc changed on 38-83, r on
+    35-86 (framemd5). `j27_sheet_v280.png`: frame 52's lower buttons back as in 2025, the stripe on 45 without the halo.
+    `compare.avs` = 2025 / previous / new, 37-83; NOTES.md has a JOB 27 section.
 - If it is fixed: a v31-only exclusion window in `001-032\deshake\v31-2.avs` (keep the `v31d.mp4` picture where the
   buttons are), or `spotRemoveMC` with a lower `maxr` / stricter `agree` for this clip. Only parts 2, colour and sharp
   would be re-rendered. A window doesn't suit v1 (the coat moves through the frame). A general guard instead: for a
@@ -274,6 +280,9 @@ Proposed:
     - To apply: the clip from a non-deblocked scan (per-clip switch; the same mechanism as `full_nodb` for v211 / v213 and
       v275), `v372-2.avs` without `spotRemoveMC` and thSAD 900, `sharp\v372.avs` SMDegrain 900 + `UnsharpMaskExpr(500, 5,
       1)`. The test renders (and the ladder's `nodb_d.mp4` as d) can be moved into the working folder.
+    - **Applied 2026-12-28** (d891cb13). seiki15 rendered part 1 from the repo master (identical to the test d on all 108
+      frames) and checked part 2 / colour / sharp by framemd5 against the V3 renders (5 frames each, identical), then moved
+      them in. Previous files: `tests\2026-12-28-v372-v3\prev\`. The same for v275 (`tests\2026-12-27-v275-old\variants\prev\`).
     v263 frame 64 (user): the 2025 frame looks slightly better. It lies in a fast pan over snow (log lines 63-64 "skipped"),
     18 levels brighter than its neighbours; the dust filter replaced 18 % of it with the darker neighbours (a grey slab).
     **User 2026-12-27: frame 64 is kept out of the dust filter** (`257-288\deshake\v263-2.avs`: frame 64 from the d, then
@@ -297,6 +306,8 @@ Proposed:
     - C is clearly the best: 5-7 flattest, frame 6's halves balanced, the patches gone, no step at 7 -> 8. A ~3-level dip
       stays on 4-7; the fall from frame 0 is in 2025 too (camera start). If frame 4 still looks dark: the same ramp
       anchored on 3 and 8.
+    - **Applied 2026-12-28** (981ecbbc, 065-096 master, user's unattended go-ahead): variant C. Repo part 1 identical to
+      the test d on all 79 frames, the later stages by framemd5; the C renders moved in, previous in `prev\` there.
     v258 frame 4 (5.6 %): user 2026-12-27, keep as is.
   - v372 101-106 (7-10 %): filmed off a TV; its brightness bands give patches on the decoration and the face.
   - v131 22 (21 %): a light-struck frame repaired in pieces (patchwork). **User 2026-12-27: leave it unrepaired** (the
@@ -310,6 +321,16 @@ Proposed:
     compare): the new frame looks strange.** B&W, 65 frames, `full.trim(24381, 24445)`, thSAD 300, master Bck 0-1 and
     Inc 36-40 (frame 46 untouched by the master). Asked seiki15 (`tests\2026-12-28-v404-f46`): which stage, what it
     replaced, whether it is dirt or content; options as v263 64 / v131 22 (frame from the d) or interpolation.
+    - Result (NOTES.md there; `strip_v404.png`, `j26_stages.txt`, `j26_var_stats.txt`): frame 46 is the only frame that
+      shows the woman's head; on 42-45 and 47 a dark object near the lens (a hand or sleeve) covers her. The dust filter took
+      her head for one-frame dust (one piece of 81.5k px, box x 1123-1441 / y 192-758 of the d, -68) and pasted the dark
+      object of 45 / 47 over it, leaving a jagged white piece of face (black / white outlines after sharp); her dress pattern
+      pieces too (+30..47); a few specks on the man's face (-25..-35) were most likely real dust. Not flicker (d mean 109.6),
+      not part 1 (0.04 %), not Deshaker. The earlier "real dirt" call was wrong for 46.
+    - **Applied** (b816030c, user's unattended go-ahead 2026-12-28): `385-411\deshake\v404-2.avs` takes frame 46 from the
+      d (splice, as v263 / v131); part 2, colour and sharp re-rendered on seiki15, f / rc differ on 43-49, r on 40-52. Head
+      and hair whole as in 2025 (r frame 46 mean 100.0, 2025 101.2, before 97.7). `compare.avs` = 2025 / previous (`prev\`)
+      / new / A2 (the d only in a window over the woman: looks the same).
     All other scanned clips <= 5 %; no master-change clip is held for
     this (v208 only for the blotches).
   - Level-matched filter on every frame (test): partial help only (see above).
@@ -390,6 +411,18 @@ filters, cyan = by the dust filter, > 6 levels).
     y 660-1140), and the patched d again after it on 169-190; about 20 min on seiki15. v100: d overlaid onto the
     `spotRemoveMC` output on 27-33, 39-41, 47-51, 70-72; about 8 min. Optional for v100's old damage: `deScratchMask2` only on
     the frames with the gate hair (67-87; before 67 to be checked), a master change (all stages).
+  - **Applied 2026-12-28** (user's unattended go-ahead; NOTES.md there, JOB 27 section):
+    - v274 (f077df51): `257-288\deshake\v274n-1.avs` = `v274-1.avs` without `deScratchFilm` / `deScratchMC` (same log and
+      geometry) writes `v274nd.mp4` (`render-step.bat <dir> v274n`; not in `render-1.bat`). `v274-2.avs` takes the 4 pole
+      rectangles from it before `spotRemoveMC` and keeps them from that input after it on 169-190 (`spotKeepRect`). f / rc
+      changed on 163-193, r on 160-196: the woman's white pole solid on 169-175, the boy's pole whole on 187 / 189 and
+      visible on 177, as in 2025 (`compare_v274.avs`). Frame 210 left as is: the d frame has dozens of specks; a window
+      over the feet only is possible (black specks there, no blocks).
+    - v100 (46915db8): the d kept in 4 rectangles after `spotRemoveMC` (27-33 x 1340-1490 y 800-1120; 39-41 x 870-920
+      y 790-920; 47-51 x 830-950 y 900-1342; 70-72 x 520-680 y 770-1150). f / rc changed on 24-54 and 67-75, r on 21-57 and
+      64-78; the poles on 29, 31, 48 and the coat-edge line on 71 back as in 2025 (`compare_v100.avs`). The gate hair is
+      on the whole clip (18, 24, 36, 48, 60, 72; `tests\2026-12-28-job27\v100_hair.png`), so `deScratchMask2` stays and
+      its pole gaps on 24 / 30-35 stay, as in 2025.
 - **SMDegrain's `dct=1` fades moving dark objects** (2026-12-25, `tests\2026-12-25-adjust\skier`, NOTES.md item 5). 033-064
   v60 156-158: the skier is dark in d, pale in f (p10 of his box 84 / 60 / 41 -> 94 / 72 / 59). Spot removal alone leaves him
   as he is; SMDegrain alone (thSAD 400, `dct=1`, as in part 2) reproduces f. `dct=0` at 400 keeps him (90 / 61 / 40), so does
@@ -490,6 +523,8 @@ filters, cyan = by the dust filter, > 6 levels).
       1 -> 2 (138 -> 113). seiki15 picks A; the test renders are what the edited script gives (can be moved into the
       working folder). Frame 0 stays a broken camera-start frame in every variant; only a cut removes it (start at 14658,
       pass-1 log one line shorter, parts 1-2 onwards).
+    - **Applied 2026-12-28** (d891cb13): A's rc / r moved in after a framemd5 check of the repo scripts; previous in
+      `prev\` there.
     v411 is blank film with
     scratches (the stretch makes a vignette of it). v60 153-155 (pan over snow): offsets irrelevant, the stretch (gain ~5)
     blows up grain; only 30 B&W frames have such a narrow range, a gain cap would touch only them.
@@ -768,6 +803,8 @@ filters, cyan = by the dust filter, > 6 levels).
     2025 106.6 / 33.4 / 183.1 | 3.33 / 5.56 | 2.25; current -8.2 / -9.3 / -13.0 | x0.70 / x0.91 | 1.47;
     V1 -4.6 / -9.5 / -2.4 | x0.64 / x0.78 | 1.37; V2 -3.3 / -9.2 / -1.0 | x0.73 / x0.96 | 1.84;
     V3 -0.7 / -1.2 / -0.8 | x1.00 / x0.99 | 2.12. **V3 reproduces the 2025 render.**
+    - **Applied 2026-12-28** (d891cb13, user: "2025 is completely better"): V3 in the scripts, the renders moved in after
+      framemd5 checks (see v372 in item 5a).
     - No dust filter + 900: the highlights come back (90 % point -13.0 -> -2.4), the sky patches of 13-14 are gone.
     - 2025 USM: detail 1.37 -> 1.84, textured grain x0.78 -> x0.96.
     - No `deblockJpeg`: the shadows come back (10 % point -9.2 -> -1.2), flat grain x0.73 -> x1.00, mean +2.6.
