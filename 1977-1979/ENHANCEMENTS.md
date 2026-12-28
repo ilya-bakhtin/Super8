@@ -22,8 +22,10 @@ Applied 2026-12-28 (rendered on seiki15, working folder updated):
 - **v280 coat buttons**: the d kept in 8 rectangles on 40-80 (`spotKeepRect`, 1c3be512). Item 5.
 - **v274, v100 ski poles**: the picture without the scratch / dust filters kept in rectangles on the broken frames
   (f077df51, 46915db8). Item 7.
+- **v1 buttons, v172 flowers**: bright-object guard gM in `spotRemoveMC` (`bguard`, default off; 8af20db2, 252f9d65,
+  4549e18e). Item 5.
 
-Running on seiki15 (JOB 28): the bright-object guard for v172 / v1; the colour batch (master Bck / Fwd ranges v129-v224,
+Running on seiki15 (JOB 28): the colour batch (master Bck / Fwd ranges v129-v224,
 `full_nodb` for v211 / v213 and tests of the other posterised clips v190 v208 v237 v94 v104 v105 v107, v179 / v167 starts,
 clip ends with `clamp`, v191, a v190 test); a scan of the B&W low point against 2025 with 0.001 test renders (not applied).
 
@@ -198,6 +200,15 @@ Proposed:
   bright detection, look for a blob of similar size and brightness within about 20 px in both neighbours (not
   compensated). A button that moved finds one, a white speck doesn't. The same guard may help the ski poles (item 7,
   v75).
+- **Guard applied per clip 2026-12-28** (user's unattended go-ahead; seiki15, `tests\2026-12-28-guard\NOTES.md`): the test
+  guard is in `spotRemoveMC` as `bguard` (radius, default 0 = off) with `bgk`, `bgo`, `bgseed`, `bgb`, `bgmc`, `bgdk`
+  (8af20db2; `show = 9`: 128 = given back, 192 = replaced bright, 255 = replaced other). Default bit-identical (synthetic,
+  120 / 120 frames in five modes, and v280's part 2 on all 93 frames). gM (`bguard = 6, bgk = 0.5, bgo = 12, bgseed = 3,
+  bgmc = true, bgb = 2, bgdk = 3`) in 001-032 `v1-2.avs` (252f9d65) and 161-192 `v172-2.avs` (4549e18e); part 2, colour
+  and sharp rendered (previous in `prev\` there). Given back: v1 1.9 % of the replaced pixels (98.1 % kept), v172 8.6 %
+  (91.4 % kept), the JOB 4 shares. `sheet_v1_buttons.png`: the buttons of 70, 72, 74, 76, 88 back as in 2025;
+  `sheet_v172_field.png`: more small white flowers, subtle at 1x. `compare_v1.avs`, `compare_v172.avs` (2025 / previous /
+  new, whole clips). v31 left as is (user).
 
 ### 5a. The dust filter patches the bright frames of flickering scenes (257-288 v275; seiki15, 2026-12-27)
 

@@ -334,7 +334,10 @@ the fixes below. It produces byte-identical files otherwise.
     `spotKeepRect(c, src, f0, f1, x0, y0, x1, y1)` (`spots.avs`: `src` inside the rectangle on f0..f1, coordinates of the
     deshaked clip): 257-288 v280 (coat buttons), 097-128 v100 and 257-288 v274 (ski poles). v274's rectangles come from a
     second part 1 without the scratch filters, `deshake\v274n-1.avs` → `v274nd.mp4` (`render-step.bat <dir> v274n`; not in
-    `render-1.bat`): render it before `v274-2.avs` whenever v274's part 1 is re-rendered;
+    `render-1.bat`): render it before `v274-2.avs` whenever v274's part 1 is re-rendered. Bright-object guard
+    (2026-12-28): `spotRemoveMC(bguard = 6, ...)` gives back a bright detection that has a similar blob within `bguard` px
+    in the previous and next frame (flowers, buttons that move further than the compensation reaches); default 0 = off,
+    bit-identical to before. Used ("gM") in 001-032 v1 and 161-192 v172 (`tests\2026-12-28-guard`);
   - none of these bundles has 720p donor frames;
   - pass 1 was not re-run; the 2025 logs match the clips (log lines = frames − 1), v55 after the fix below;
   - from 065-096 on, the master header has hair-removal functions: `deScratchMask` and `deScratchMask2` with the
