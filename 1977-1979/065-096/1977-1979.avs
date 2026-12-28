@@ -323,6 +323,12 @@ v72 = v72.trim(0, 3) +\
       v72.trim(7, 12) +\
       v72.trim(13, 14).colorYUV(off_y = 16) +\
       v72.trim(15, 0)
+# frames 5-7 (user 2026-12-28, tests\2026-12-27-v72-f5-7, variant C): a ramp between frames 4 and 8, which stay as they are: frames levelled
+# from 4 (Fwd) and from 8 (reversed Fwd; Bck with toward_darkest = false changes nothing), merged 3/4, 1/2, 1/4 (the hand gains on 5-6 stay)
+v72fw = v72.trim(4, 8).convertToYV24.deFlickOverlappedFwd(step = 100, toward_darkest = false, right2left = false)
+v72bw = v72.trim(4, 8).convertToYV24.Reverse().deFlickOverlappedFwd(step = 100, toward_darkest = false, right2left = false).Reverse()
+v72 = v72.trim(0, 4) + Merge(v72bw.trim(1, -1), v72fw.trim(1, -1), 0.75) + Merge(v72bw.trim(2, -1), v72fw.trim(2, -1), 0.5) +\
+      Merge(v72bw.trim(3, -1), v72fw.trim(3, -1), 0.25) + v72.trim(8, 0)
 v72 = v72.deScratchBlock
 v72 = v72.deScratchMask2
 
