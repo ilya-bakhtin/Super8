@@ -794,3 +794,17 @@ function scratchChromaFix(clip p, int cb)
     for (i = 1, cb) { kc = kc + "1 " }
     return Expr(p, ls.mt_convolution(horizontal = "1", vertical = kc), "x y -", format = "Y8")
 }
+
+# Keep the input src (the clip before a dust or scratch filter) instead of the filtered clip c inside a rectangle on frames f0 .. f1
+# (x0, y0 included, x1, y1 excluded; the clip's own geometry, for part 2 the deshaked one). For details that the filters take for
+# dirt: 257-288 v280 coat buttons, v274 and 097-128 v100 ski poles (2026-12-28, tests\2026-12-27-v274-poles,
+# tests\2026-12-28-v280-buttons). Hard edge: src and c differ only on the repaired pixels.
+function spotKeepRect(clip c, clip src, int f0, int f1, int x0, int y0, int x1, int y1)
+{
+    n  = c.FrameCount
+    Assert(f0 >= 0 && f1 >= f0 && f1 < n && src.FrameCount == n, "spotKeepRect: frames " + String(f0) + " .. " + String(f1))
+    ex = "sx " + String(x0) + " >= sx " + String(x1) + " < and sy " + String(y0) + " >= and sy " + String(y1) + " < and y x ?"
+    w  = Expr(c.Trim(f0, -(f1 - f0 + 1)), src.Trim(f0, -(f1 - f0 + 1)), ex)
+    w  = f0 > 0 ? c.Trim(0, -f0) + w : w
+    return f1 < n - 1 ? w + c.Trim(f1 + 1, 0) : w
+}
