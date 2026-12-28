@@ -24,6 +24,7 @@ last = scan1
 assumefps(18)
 
 full = last
+full_nodb = full     # the scan without deblockJpeg: clips that keep the 2025 look take it (user 2026-12-28, ENHANCEMENTS.md)
 full = full.deblockJpeg()
 
 crop(56, 94, -100, -98)
@@ -366,7 +367,8 @@ v371 = v371.trim(0, 1).deflickOverlapped(step = 200, radius = 1, toward_darkest 
 }
 
 if (s8_want("v372")) {
-v372 = full.trim(21678, 21785)
+v372 = full_nodb.trim(21678, 21785)    # without deblockJpeg (user 2026-12-28: the 2025 render is better; "V3",
+                                       # tests\2026-12-28-v372-v3: no dust filter, thSAD 900, 2025-style sharp)
 v372 = v372.crop(left + 60, top + 0, right + 60, bot + 0)
 #return v372.histogram.assumeFPS(18).prefetch
 #return v372.colorYUV(gain_y = 80).hist_levels.prefetch

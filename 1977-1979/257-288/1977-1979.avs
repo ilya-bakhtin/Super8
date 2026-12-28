@@ -24,6 +24,7 @@ last = scan1
 assumefps(18)
 
 full = last
+full_nodb = full     # the scan without deblockJpeg: clips that keep the 2025 look take it (user 2026-12-28, ENHANCEMENTS.md)
 full = full.deblockJpeg()
 
 crop(56, 94, -100, -98)
@@ -314,7 +315,8 @@ v274 = v274.trim(0, 2).deflickOverlappedBck(step = 100, toward_darkest = true, r
 }
 
 if (s8_want("v275")) {
-v275 = full.trim(13982, 14034)
+v275 = full_nodb.trim(13982, 14034)    # without deblockJpeg (user 2026-12-28: the 2025 render is better; "V3",
+                                       # tests\2026-12-27-v275-old\variants: no dust filter, thSAD 900, 2025-style sharp)
 v275 = v275.crop(left + 60, top - 0, right + 60, bot - 0)
 v275 = v275.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
 v275 = v275.propCopy(full.trim(13982, 14034))  # autolevels on the whole clip drops the frame props
@@ -1058,7 +1060,7 @@ return v283.prefetch
 v284 = LSMASHVideoSource(dst_dir + "v284f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v284o = v284
-v284 = v284.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v284 = v284.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003, head = 13)    # start-frame fix (2026-12-28): frames before 13 take frame 13's points (tests\2026-12-28-v284-start)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "

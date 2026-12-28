@@ -324,6 +324,11 @@ the fixes below. It produces byte-identical files otherwise.
     v71 v74 v75 v76 v81 v90 v93 and 097-128 v97 v101 had 400, which is now the default (until then v71 v74 v93 had 900 in
     the sharp stage). Exception since 2026-12-24: 065-096 v75 has 300 in part 2 and sharp (user, after the ski-pole A/B
     `tests\2026-12-24-v75-poles\sad300`; the 400 render is kept in `sad400\` there);
+  - 2025 look per clip (user 2026-12-28, after the full visual compare): 257-288 v275 and 353-384 v372 are cut from
+    `full_nodb` (the scan before `deblockJpeg`, set in the master header where a clip uses it), have no dust filter and
+    thSAD 900 in part 2, and thSAD 900 + `UnsharpMaskExpr(500, 5, threshold 1)` in sharp. These "V3" renders reproduce the
+    2025 r (`tests\2026-12-27-v275-old\variants`, `tests\2026-12-28-v372-v3`). `deblockJpeg` smooths the darkest outliers, so
+    the per-frame stretch's low point rises and clips with flat darks crowded above it lose their shadows (ENHANCEMENTS.md);
   - none of these bundles has 720p donor frames;
   - pass 1 was not re-run; the 2025 logs match the clips (log lines = frames − 1), v55 after the fix below;
   - from 065-096 on, the master header has hair-removal functions: `deScratchMask` and `deScratchMask2` with the
