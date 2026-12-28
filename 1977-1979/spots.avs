@@ -34,6 +34,7 @@
 #   detections with both polarities side by side (blur, shifted edges) are dropped (bipol); the replacement is
 #   level-matched (lvl) and soft-edged (feather). show = 3: hole-finder diagnostic.
 #
+# show: 9 = bright-object guard (0 = not replaced, 128 = given back, 192 = replaced, bright detection, 255 = replaced, other)
 # show: 8 = debug masks stacked vertically: detection, low (size test map), big (survives maxr), wl (wide test), add-back
 #          cores, sharp edges, add-back, final
 # show: 7 = boundary test (red = detection replaced, green = continues into a moving object: kept, blue = continuing ring px)
@@ -60,7 +61,7 @@ function edgeValid(clip y, clip sa, clip bv, clip b2, clip fv, clip f2, int pel)
 
 function spotRemoveMC(clip c, int "thr", float "tex", int "agree", int "maxr", int "grow", int "blksize", int "pel", int "show", \
                       float "lowf", int "wide", float "widef", int "sharp", float "focus", int "fgrow", int "bipol", float "blurk", float "sharpk", float "edgeb", int "edsad", int "edband", int "edlev", int "edtrust", int "edsharp", int "edsize", int "find", int "fbad", int "frange", float "fth", bool "fboth", int "fzone", int "fero", int "fseed", int "fctx", float "fk", bool "fspread", int "fsharp", int "cont", float "cmarg", float "cfrac", \
-                      int "feather", int "lvl", bool "chroma")
+                      int "feather", int "lvl", bool "chroma", int "bguard", float "bgk", int "bgo", int "bgseed", int "bgb", bool "bgmc", int "bgdk")
 {
     thr     = default(thr, 20)
     tex     = default(tex, 0.25)             # + tex * local contrast (3x3 range of the neighbours): textures need more
@@ -130,6 +131,16 @@ function spotRemoveMC(clip c, int "thr", float "tex", int "agree", int "maxr", i
     grow    = default(grow, 2)
     feather = default(feather, 2)            # soft edge of the replaced area (px); 0 = hard
     lvl     = default(lvl, 12)               # replacement level-matched to the frame within +-lvl px around the patch; 0 = off
+    bguard  = default(bguard, 0)             # bright-object guard (2026-12-28, tests\2026-12-27-v172-flowers): radius in px, 0 = off.
+                                             # A replaced bright piece is given back when its bright structure (top-hat) is also in
+                                             # the previous and in the next frame within bguard px (flowers, buttons that flicker or
+                                             # move: present in the neighbours, only not at the same place)
+    bgk     = default(bgk, 0.5)              # guard: the neighbours' top-hat must reach bgk x the frame's
+    bgo     = default(bgo, 6)                # guard: top-hat opening radius (px): structures up to ~2 bgo wide count
+    bgseed  = default(bgseed, 3)             # guard: a piece is given back when >= bgseed of a 5x5 window pass the test
+    bgb     = default(bgb, 0)                # guard: top-hats box-blurred over (2 bgb + 1)^2 px: solid blobs count, grain peaks not
+    bgmc    = default(bgmc, false)           # guard: neighbours = the free-search compensated frames (find > 0), not the raw ones
+    bgdk    = default(bgdk, 0)               # guard: > 0: a bright piece within bgdk px of a dark detection is not given back (blotch)
     chroma  = default(chroma, false)         # YV24: the replaced pixels also get the mean of the compensated neighbours' U and V
                                              # (same vectors and clip-edge handling as the luma, no level matching); false = chroma kept
     blksize = default(blksize, 16)
@@ -206,6 +217,8 @@ function spotRemoveMC(clip c, int "thr", float "tex", int "agree", int "maxr", i
     mb = Expr(ys, bmin, bmax, fmin, fmax, bs, fs, act, th + "x z - TH > x b - TH > & " + ag)    # brighter than both
     m  = Expr(md, mb, "x y max")
     m0 = m
+    mbg0 = mb                                # guard: bright and dark detections
+    mdg0 = md
     if (find > 0) {
         bF  = sa.MAnalyse(isb = true,  delta = 1, blksize = find, overlap = find / 2, search = 3, truemotion = false, badSAD = fbad, badrange = frange)
         fF  = sa.MAnalyse(isb = false, delta = 1, blksize = find, overlap = find / 2, search = 3, truemotion = false, badSAD = fbad, badrange = frange)
@@ -400,6 +413,33 @@ function spotRemoveMC(clip c, int "thr", float "tex", int "agree", int "maxr", i
         small = se.Trim(0, -1) + small.Trim(1, -(n - 2)) + se.Trim(n - 1, -1)
         keepT = Defined(keepT) ? Expr(keepT, small, "x y min") : keepT
     }
+    smallng = small                                                  # before the guard (show = 9)
+    if (bguard > 0 && n >= 3) {
+        Assert(!bgmc || find > 0, "spotRemoveMC: bgmc needs find > 0")
+        pv  = bgmc ? bsF : ys.Trim(2, -1) + ys.Trim(0, n - 2)        # previous frame (frame 0: frame 2)
+        nx  = bgmc ? fsF : ys.Trim(1, 0) + ys.Trim(n - 3, -1)         # next frame (last frame: n-3)
+        kbg = ""
+        for (i = 1, 2 * bgb + 1) { kbg = kbg + "1 " }
+        tf  = Expr(ys, ys.mt_inpand_multi(sw = bgo, sh = bgo).mt_expand_multi(sw = bgo, sh = bgo), "x y -")
+        tp  = Expr(pv, pv.mt_inpand_multi(sw = bgo, sh = bgo).mt_expand_multi(sw = bgo, sh = bgo), "x y -")
+        tn  = Expr(nx, nx.mt_inpand_multi(sw = bgo, sh = bgo).mt_expand_multi(sw = bgo, sh = bgo), "x y -")
+        tf  = bgb > 0 ? tf.mt_convolution(horizontal = kbg, vertical = kbg) : tf
+        tp  = bgb > 0 ? tp.mt_convolution(horizontal = kbg, vertical = kbg) : tp
+        tn  = bgb > 0 ? tn.mt_convolution(horizontal = kbg, vertical = kbg) : tn
+        mp  = tp.mt_expand_multi(sw = bguard, sh = bguard)
+        mn  = tn.mt_expand_multi(sw = bguard, sh = bguard)
+        okg = Expr(mbg0, tf, mp, mn, "x 0 > y 4 > & z y " + string(bgk) + " * >= & a y " + string(bgk) + " * >= & 255 0 ?")
+        k5  = "1 1 1 1 1"
+        sdg = Expr(okg, okg.mt_convolution(horizontal = k5, vertical = k5), "x 0 > y " + string(255.0 * bgseed / 25 - 0.5) + " > & 255 0 ?")
+        kpg = mt_hysteresis(sdg, mbg0)
+        if (bgdk > 0) {
+            mdx = mdg0.mt_expand_multi(sw = bgdk, sh = bgdk)
+            kpg = Expr(kpg, mt_hysteresis(Expr(kpg, mdx, "x 0 > y 0 > & 255 0 ?"), kpg), "y 0 > 0 x ?")   # pieces touching a dark detection
+        }
+        for (i = 1, grow + 1) { kpg = kpg.mt_expand() }
+        small = Expr(small, kpg, "y 0 > 0 x ?")
+        keepT = Defined(keepT) ? Expr(keepT, kpg, "y 0 > 0 x ?") : keepT
+    }
     rep = Expr(bc, fc, "x y + 2 /")
     if (Defined(keepT)) {
         rep = mt_merge(rep, Expr(bcT, fcT, "x y + 2 /"), keepT, luma = true)
@@ -446,7 +486,10 @@ function spotRemoveMC(clip c, int "thr", float "tex", int "agree", int "maxr", i
         diag = Expr(small, near, "x 0 > y 0 > 255 128 ? 0 ?")
     }
 
-    return show == 1 ? small : \
+    mbgw = mbg0
+    for (i = 1, grow + 1) { mbgw = mbgw.mt_expand() }
+    return show == 9 ? Expr(smallng, small, mbgw, "x 0 = 0 y 0 = 128 z 0 > 192 255 ? ? ?") : \
+           show == 1 ? small : \
            show == 2 ? CombinePlanes(y, Expr(small, "x 0 > 90 128 ?"), Expr(small, "x 0 > 210 128 ?"), planes = "YUV", \
                                      source_planes = "YYY", pixel_type = "YUV444P8") : \
            show == 3 ? diag : \
