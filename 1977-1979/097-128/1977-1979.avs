@@ -23,6 +23,7 @@ last = scan1
 assumefps(18)
 
 full = last
+full_nodb = full     # the scan without deblockJpeg (user 2026-12-28, ENHANCEMENTS.md): clips that keep the 2025 look, or whose 8-bit stretch posterises the deblocked darks, take it
 full = full.deblockJpeg()
 
 crop(56, 94, -100, -98)
@@ -257,7 +258,7 @@ v103 = v103.propCopy(full.trim(5399, 5410))  # ExInpaint round trip (PC.709) + s
 }
 
 if (s8_want("v104")) {
-v104 = full.trim(5411, 5444)
+v104 = full_nodb.trim(5411, 5444)    # without deblockJpeg: its 8-bit stretch posterised the deblocked darks (JOB 28 B)
 v104 = v104.crop(left + 70, top + 10, right + 70, bot + 10)
 v104 = v104.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false) +\
        v104.trim(2, 0)
@@ -284,7 +285,7 @@ v104 = v104.propCopy(full.trim(5411, 5444))  # ExInpaint round trip (PC.709) + s
 }
 
 if (s8_want("v105")) {
-v105 = full.trim(5445, 5467)
+v105 = full_nodb.trim(5445, 5467)    # without deblockJpeg: its 8-bit stretch posterised the deblocked darks (JOB 28 B)
 v105 = v105.crop(left + 70, top + 10, right + 70, bot + 10)
 v105 = v105.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false) +\
        v105.trim(2, v105.frameCount - 3) +\
@@ -328,7 +329,7 @@ v106 = v106.propCopy(full.trim(5468, 5476))  # ExInpaint round trip (PC.709) + s
 }
 
 if (s8_want("v107")) {
-v107 = full.trim(5477, 5499)
+v107 = full_nodb.trim(5477, 5499)    # without deblockJpeg: its 8-bit stretch posterised the deblocked darks (JOB 28 B)
 v107 = v107.crop(left + 70, top + 10, right + 70, bot + 10)
 v107 = v107.trim(0, -1).autolevels(gamma = 6.0).colorYUV(off_y = -200, gain_y = 300) +\
        v107.trim(1, -1).autolevels(gamma = 3.0).colorYUV(off_y = -90, gain_y = 100) +\
