@@ -766,14 +766,15 @@ function s8_rgb8(clip r, clip g, clip b, string ex)
 }
 
 # = AdjustColor on YUV444PS in 8-bit units (s8_yuvF). Same parameters; the input is read as BT.709 limited range (as AdjustColor reads
-# the 12-bit f), the way back is BT.601 limited range (as AdjustColor's ConvertToYV24). GamMac and Curves (GradationCurve) are 8-bit
+# the 12-bit f; full = true: as full range, the f's real range, test 2026-12-29, default false = unchanged), the way back is BT.601
+# limited range (as AdjustColor's ConvertToYV24). GamMac and Curves (GradationCurve) are 8-bit
 # RGB only and act per channel as a curve: the float RGB goes through them twice, rounded down and one level up, stacked under the
 # rounded frame that GamMac analyses (its window stays in that frame: the curve of the frame itself), and the two results are
 # interpolated with the fraction. s8_q8: the rounded frame's result is used (= the 8-bit chain).
 function AdjustColorF(clip c, int "ou", int "ov", float "red", float "grn", float "blu", int "x", int "y", int "w", int "h",\
                       float "lo_th", float "hi_th", int "scale", int "lock_chan", bool "gam_mac", string "redPoints", string "bluePoints",\
                       float "sat_0", float "sat", string "r_expr", string "g_expr", string "b_expr", string "matrix",\
-                      int "head", int "tail", clip "ana")
+                      int "head", int "tail", clip "ana", bool "full")
 {
     Assert(c.PixelType == "YUV444PS", "AdjustColorF: input must be YUV444PS in 8-bit units (s8_yuvF)")
     # head / tail: GamMac analyses frame head (tail) for the frames before (after) it, so a clip start levelled by the master's
@@ -807,6 +808,7 @@ function AdjustColorF(clip c, int "ou", int "ov", float "red", float "grn", floa
     sat = Default(sat, 1)
     sat_0 = Default(sat_0, 1)
     matrix = Default(matrix, "Rec709")
+    full = Default(full, false)
 
     yy = c.ExtractY
     uu = c.ExtractU
@@ -817,11 +819,12 @@ function AdjustColorF(clip c, int "ou", int "ov", float "red", float "grn", floa
     uu = uu.s8_satF(sat_0)
     vv = vv.s8_satF(sat_0)
     if (gam_mac) {
-        # to RGB 0..255 (ConvertToRGB: limited range, clamped)
+        # to RGB 0..255 (ConvertToRGB: limited range, clamped; full: full range, nothing clipped for 0..255 input)
         kr = s8_kr(matrix)
         kb = s8_kb(matrix)
         kg = 1. - kr - kb
-        pre = "x 16 - 219 / YN^ y 128 - 224 / UN^ z 128 - 224 / VN^ "
+        pre = full ? "x 255 / YN^ y 128 - 255 / UN^ z 128 - 255 / VN^ " \
+                   : "x 16 - 219 / YN^ y 128 - 224 / UN^ z 128 - 224 / VN^ "
         er = pre + "YN VN " + s8_f(2. * (1. - kr)) + " * + 255 * 0 max 255 min"
         eg = pre + "YN UN " + s8_f(2. * (1. - kb) * kb / kg) + " * - VN " + s8_f(2. * (1. - kr) * kr / kg) + " * - 255 * 0 max 255 min"
         eb = pre + "YN UN " + s8_f(2. * (1. - kb)) + " * + 255 * 0 max 255 min"

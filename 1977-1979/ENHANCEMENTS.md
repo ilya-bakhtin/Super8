@@ -34,12 +34,48 @@ Applied 2026-12-29 (rendered on seiki15, working folder updated):
 - **v289 frame 105**: the speck near the boy's shoulder and two darkened light edges of the arm / hand, from the dust
   filter; the d kept in two rectangles (JOB 29 A / A2; 696b849d, 2e60e21e). Item 5, v289.
 
+User verdicts on the eye-check list (2026-12-29; recorded only, the work starts after all verdicts):
+- Black level at the colour clip starts: cb is the best (`tests\2026-12-29-start-black`); which clips get it: to ask.
+- Colour batch, the previous render is better in: v107 (its batch change: cut from `full_nodb`); v138 (master Bck at the
+  start; colour: scene split removed + head 3); v190 (cut from `full_nodb`; the previous render has the posterised darks,
+  P 39.9 % in d).
+- Colour batch, previous better, but the start's black level is the issue: v158, v173, v175, v188, v198. User: use cb for
+  v158 and probably for v173 and v175 (instead of a revert). v158, v175, v188 and v198 are cb test clips; v173 has the
+  bump but was not in the test (it has the clamp already, so cb = b added). v198's batch change is the master Bck only
+  (its colour change was reverted); cb flattens its start blacks (34-40 -> 19-20), mid-tone D 12.3 -> 14.2.
+- Colour batch: every other changed clip is kept (v132, v167, v179 included). v191 and v201 are cb test clips too, but
+  were not flagged: whether they get cb, to ask.
+- S1 0.001 for the B&W clips (`tests\2026-12-28-stretch-low-scan`): 0.001 is good in all clips except two of the three
+  that overshoot 2025: v297 keeps 0.003; v411 keeps 2025 (to ask: the 2025 look as V3, like v275 / v372, or the current
+  render with 0.003). v107 was not flagged; it goes back to `full` (colour batch verdict above), which moves its low point.
+- Cuts: in the final `combined\1977-1979.avs` only, not in the bundles. Already there (working copy 2026-12-29): v235 0,
+  v284 0, v351 0 (`trim(1, 0)`); the last frame of v161, v207, v231, v236 (`trim(0, frameCount - 2)`); v153-v155 left
+  out as in 2025 (but the new `v129_160` line still lists `v153.FR` .. `v155.FR`: fix when assembling). Not there: v151 0,
+  v308 0-1, v284 1; mid-clip v94 5-6, v74 5-6 (v73 4-5 similar): interpolate or cut, user's call when assembling.
+- v274 frame 210: leave as is. It gets 0.001 like the other B&W clips (colour / sharp; the frame-210 patches are part 2).
+- Ski poles v39, v40, v48 (033-064), v71 (065-096): leave as is (first answered thSAD 300, then changed).
+- SMDegrain `dct` (`tests\2026-12-27-dct`): leave `dct=1` everywhere, v60's skier included.
+- v275 and v372 (V3, the 2025 look): fine.
+- v284 start (A, `head = 13`): fine. Later, not now: maybe a re-render of the start with 720p donor frames.
+- v72 5-7 (C): fine.
+- v404 frame 46 (applied: the whole frame from the d): fine.
+- v280 buttons (applied: 8 `spotKeepRect` rectangles): fine.
+- v274 poles (rectangles): good. v100 poles: keep the current fix for now, but the problem is still there on frames 44,
+  45, 46, 59, 60, 61 (outside the 4 rectangles; cause not checked yet: part 1, dust filter or gate-hair mask).
+- v1 buttons and v172 flowers (guard gM): fine.
+- v289 frame 105 (two rectangles): fine.
+- Colour matrix (exact 601 -> 709) and the AutoLevels scene splits: keep the current settings; both stay on the TV list.
+  The user believes the splits are correct.
+- Range in the colour stage: `AdjustColorF` reads the full-range f as limited (as 2025; the per-clip tuning was made on
+  that reading). The user asked to see what the correct (full-range) read changes: `AdjustColorF(..., full = true)` (new,
+  default unchanged, synthetic md5 identical), test on seiki15 (JOB 30, `tests\2026-12-29-colour-range`).
+
 Still open (user's call):
 - **Black level at the colour clip starts** (side effect of the colour batch): look at v175, v188, v191, v158, v198 in the
   batch `compare.avs`; v132 (D 6.4 -> 7.7) and v179 (gains little) by eye too. A fix is tested and ready
   (`tests\2026-12-29-start-black\compare.avs`, variant cb: clamp + a black-level match to the later frames; removes the
   bump in all six test clips). The crushed first frames of v158 / v191 come from the sharp stage, not fixed. Tone and
-  colour, "Colour batch result".
+  colour, "Colour batch result". User: cb is the best (verdicts below).
 - **Stretch low point for B&W** (deblock darkens flat darks): `ignore_low = 0.001` (S1) per clip or everywhere. Test
   renders of all 72 affected clips: `tests\2026-12-28-stretch-low-scan\compare.avs` (2025 / current / S1, also per
   bundle). S1 closes a median 30 % of the gap to 2025; no effect on 17 clips, among them the darkest; above 2025 on v411,
