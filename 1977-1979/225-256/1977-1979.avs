@@ -186,6 +186,8 @@ if (s8_want("v229")) {
 v229 = full.trim(10641, 10679)
 v229 = v229.crop(left + 60, top + 10, right + 60, bot + 10)
 v229 = v229.autolevels(input_low = 0, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
+# JOB 28 B (2026-12-28, tests\2026-12-28-colour-batch): Fwd 37-end (camera stop: last frame brighter, anchor 37)
+v229 = v229.trim(0, 36) + v229.trim(37, 0).deflickOverlappedFwd(step = 200, toward_darkest = true, right2left = false)
 v229 = v229.propCopy(full.trim(10641, 10679))  # autolevels on the whole clip drops the frame props
 #return v229.histogram.prefetch
 #return v229.colorYUV(gain_y = 80).hist_levels.prefetch
@@ -220,6 +222,8 @@ v232 = v232.trim(0, -1).crop(left + 60, top + 40, right + 60, bot + 40) +\
 v232 = v232.autolevels(input_low = 0, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
 v232 = v232.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false) +\
        v232.trim(2, 0)
+# JOB 28 B (2026-12-28, tests\2026-12-28-colour-batch): Fwd 95-end (camera stop: last frame brighter, anchor 95)
+v232 = v232.trim(0, 94) + v232.trim(95, 0).deflickOverlappedFwd(step = 200, toward_darkest = true, right2left = false)
 v232 = v232.propCopy(full.trim(10762, 10858))  # autolevels on the whole clip drops the frame props
 #return v232.histogram.prefetch
 #return v232.colorYUV(gain_y = 80).hist_levels.prefetch
@@ -230,6 +234,8 @@ v233 = full.trim(10859, 10883)
 v233 = v233.crop(left + 60, top + 10, right + 60, bot + 10)
 v233 = v233.trim(0, 5).deflickOverlappedBck(step = 100, toward_darkest = true, right2left = false) +\
        v233.trim(6, 0)
+# JOB 28 B (2026-12-28, tests\2026-12-28-colour-batch): Fwd 23-end (camera stop: last frame brighter, anchor 23)
+v233 = v233.trim(0, 22) + v233.trim(23, 0).deflickOverlappedFwd(step = 200, toward_darkest = true, right2left = false)
 #return v233.histogram.prefetch
 #return v233.colorYUV(gain_y = 80).hist_levels.prefetch
 }
@@ -253,8 +259,9 @@ v235 = v235.crop(left + 60, top + 10, right + 60, bot + 10)
 if (s8_want("v236")) {
 v236 = full.trim(10935, 10950)
 v236 = v236.crop(left + 60, top + 10, right + 60, bot + 10)
-v236 = v236.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false) +\
-       v236.trim(2, 0)
+# JOB 28 B (2026-12-28, tests\2026-12-28-colour-batch): Bck 0-2 (camera start, anchor 2)
+v236 = v236.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
+       v236.trim(3, 0)
 #return v236.histogram.prefetch
 #return v236.colorYUV(gain_y = 80).hist_levels.prefetch
 }
@@ -389,6 +396,10 @@ if (s8_want("v250")) {
 v250 = full.trim(11874, 11970)
 v250 = v250.crop(left + 60, top - 30, right + 60, bot - 30)
 v250 = v250.autolevels(input_low = 8, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
+# JOB 28 B (2026-12-28, tests\2026-12-28-colour-batch): frame 2 between 1 and 3 (dip): levelled from 1 (Fwd) and from 3 (reversed Fwd), merged as a ramp
+v250fw = v250.trim(1, 3).deflickOverlappedFwd(step = 200, toward_darkest = false, right2left = false)
+v250bw = v250.trim(1, 3).Reverse().deflickOverlappedFwd(step = 200, toward_darkest = false, right2left = false).Reverse()
+v250 = v250.trim(0, 1) + Merge(v250bw.trim(1, -1), v250fw.trim(1, -1), 0.5) + v250.trim(3, 0)
 v250 = v250.propCopy(full.trim(11874, 11970))  # autolevels on the whole clip drops the frame props
 #return v250.histogram.prefetch
 #return v250.colorYUV(gain_y = 80).hist_levels.prefetch
@@ -408,6 +419,8 @@ v252 = full.trim(12071, 12161)
 v252 = v252.crop(left + 60, top - 30, right + 60, bot - 30)
 v252 = v252.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false) +\
        v252.trim(2, 0)
+# JOB 28 B (2026-12-28, tests\2026-12-28-colour-batch): Fwd 89-end (camera stop: last frame brighter, anchor 89)
+v252 = v252.trim(0, 88) + v252.trim(89, 0).deflickOverlappedFwd(step = 200, toward_darkest = true, right2left = false)
 #return v252.histogram.prefetch
 #return v252.colorYUV(gain_y = 80).hist_levels.prefetch
 }
@@ -679,7 +692,8 @@ return v233.prefetch
 v234 = LSMASHVideoSource(dst_dir + "v234f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v234o = v234
-v234 = v234.AdjustColorF(ou = +2, ov = +0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=2.1, gam_mac=true, b_expr=b_ex)
+# JOB 28 B (2026-12-29, tests\2026-12-28-colour-batch): tail 5: frames after 5 take the GamMac analysis of frame 5 (scene-split block: its s8_autoLevelsCF calls unchanged)
+v234 = v234.AdjustColorF(tail = 5, ou = +2, ov = +0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=2.1, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 2.1 / G0^ 1.7 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
