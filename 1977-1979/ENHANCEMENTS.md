@@ -35,19 +35,20 @@ Applied 2026-12-29 (rendered on seiki15, working folder updated):
   filter; the d kept in two rectangles (JOB 29 A / A2; 696b849d, 2e60e21e). Item 5, v289.
 
 User verdicts on the eye-check list (2026-12-29; recorded only, the work starts after all verdicts):
-- Black level at the colour clip starts: cb is the best (`tests\2026-12-29-start-black`); which clips get it: to ask.
-- Colour batch, the previous render is better in: v107 (its batch change: cut from `full_nodb`); v138 (master Bck at the
-  start; colour: scene split removed + head 3); v190 (cut from `full_nodb`; the previous render has the posterised darks,
-  P 39.9 % in d).
+- Black level at the colour clip starts: cb is the best (`tests\2026-12-29-start-black`); it goes to v158, v173, v175, v188,
+  v198 (below).
+- Colour batch, the previous render is better in: v107 (its batch change: cut from `full_nodb`); v190 (cut from
+  `full_nodb`; the previous render has the posterised darks, P 39.9 % in d). Both go back to `full`. v138 (master Bck at
+  the start; colour: scene split removed + head 3) was flagged too, then kept (below).
 - Colour batch, previous better, but the start's black level is the issue: v158, v173, v175, v188, v198. User: use cb for
   v158 and probably for v173 and v175 (instead of a revert). v158, v175, v188 and v198 are cb test clips; v173 has the
   bump but was not in the test (it has the clamp already, so cb = b added). v198's batch change is the master Bck only
   (its colour change was reverted); cb flattens its start blacks (34-40 -> 19-20), mid-tone D 12.3 -> 14.2.
-- Colour batch: every other changed clip is kept (v132, v167, v179 included). v191 and v201 are cb test clips too, but
-  were not flagged: whether they get cb, to ask.
+- Colour batch: every other changed clip is kept (v132, v167, v179 included). v191, v201 (cb test clips, not flagged) and
+  v138: the current renders look good on their own ("when nothing is to interleave"): kept, no cb, no revert.
 - S1 0.001 for the B&W clips (`tests\2026-12-28-stretch-low-scan`): 0.001 is good in all clips except two of the three
-  that overshoot 2025: v297 keeps 0.003; v411 keeps 2025 (to ask: the 2025 look as V3, like v275 / v372, or the current
-  render with 0.003). v107 was not flagged; it goes back to `full` (colour batch verdict above), which moves its low point.
+  that overshoot 2025: v297 keeps 0.003; v411 (blank film after the end) as close to 2025 as possible: V3, like v275 /
+  v372. v107 was not flagged; it goes back to `full` (colour batch verdict above), which moves its low point.
 - Cuts: in the final `combined\1977-1979.avs` only, not in the bundles. Already there (working copy 2026-12-29): v235 0,
   v284 0, v351 0 (`trim(1, 0)`); the last frame of v161, v207, v231, v236 (`trim(0, frameCount - 2)`); v153-v155 left
   out as in 2025 (but the new `v129_160` line still lists `v153.FR` .. `v155.FR`: fix when assembling). Not there: v151 0,
@@ -69,6 +70,22 @@ User verdicts on the eye-check list (2026-12-29; recorded only, the work starts 
 - Range in the colour stage: `AdjustColorF` reads the full-range f as limited (as 2025; the per-clip tuning was made on
   that reading). The user asked to see what the correct (full-range) read changes: `AdjustColorF(..., full = true)` (new,
   default unchanged, synthetic md5 identical), test on seiki15 (JOB 30, `tests\2026-12-29-colour-range`).
+  - Result (NOTES.md there; `f_clip.txt`, `j30.txt`, `j30_diff.txt`, `sheet_vNNN.png`; `compare.avs` = 2025 / current /
+    full, 1176 frames, and `compare_NNN.avs`). Clipping by the limited read, all 126 clips with `AdjustColorF` (GamMac's
+    window, after `ou` / `ov`): median 0.005 %, mean 0.22 %, 5 clips above 1 %. Y outside 16..235 is rare (at most 0.11 %
+    below, 0.36 % above); the clipping comes mostly through the chroma: R < 0 in dark areas with large offsets (v139
+    10.2 %, v140 1.2 %), RGB > 255 in bright saturated clips (v239 3.7 %, v226 1.1 %, v186 1.0 %). The full read clips at
+    most 0.12 % (v252, v254: white highlights).
+  - Rendered v139, v239, v140, v226, v186, v209, v252, v176 (control without clipping; without `full` framemd5-identical
+    to the working rc and r). In rc the change is tone only: mean |dY| 0.35-1.97, mean shift -1.5 (v209) .. +1.5 (v186);
+    the sharp stage adds 1-1.8 levels of grain-level difference. v176 changes as much as the clipped clips: the effect is
+    mostly GamMac seeing a lower-contrast input, not the recovered pixels. 2 % / 98 % points within 1; highlights better
+    where they clipped (v239 >= 234 4.96 -> 3.35 %, its brightest white keeps more gradation; v252); shadows <= 17 less
+    crushed in v139 and v209, more in v239, v252, v176; chroma +0.2..+1.8 (v139 -0.9). In the sheets current and full
+    look nearly the same; 2025 differs from both far more.
+  - Side finding: v239 frame 0 is the tail of the previous shot (2025 too); frame 1 has blotchy film damage on the wall
+    map, already in the d, which sat 2.1 turns into blue / orange blotches in the current r (2025 r frame 1 clean). The
+    master deflickers 0-1 together. Not investigated (`thumbs\v239_{d,f,r,2025}_all.png`).
 
 Still open (user's call):
 - **Black level at the colour clip starts** (side effect of the colour batch): look at v175, v188, v191, v158, v198 in the
