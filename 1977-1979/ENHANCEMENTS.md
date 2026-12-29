@@ -36,7 +36,10 @@ Applied 2026-12-29 (rendered on seiki15, working folder updated):
 
 User verdicts on the eye-check list (2026-12-29; recorded only, the work starts after all verdicts):
 - Black level at the colour clip starts: cb is the best (`tests\2026-12-29-start-black`); it goes to v158, v173, v175, v188,
-  v198 (below).
+  v198 (below). Applied 2026-12-29 (seiki15, JOB 31 A, 657563cf..e0907b8a): `s8_blackMatchCF(last, ref)` in
+  s8_functions, references measured on the new chain (full read): v158 0-13 -> 19.8, v173 0-12 -> 23.8 (not in the test;
+  to look at), v175 0-3 -> 29 (its whole clip sits higher: cb only matches the start to frames 4-5), v188 0-2 -> 22.8,
+  v198 0-12 -> 18.4 (+ head 3, clamp). Each script equals the test chain (framemd5). Renders in JOB 31.
 - Colour batch, the previous render is better in: v107 (its batch change: cut from `full_nodb`); v190 (cut from
   `full_nodb`; the previous render has the posterised darks, P 39.9 % in d). Both go back to `full`. v138 (master Bck at
   the start; colour: scene split removed + head 3) was flagged too, then kept (below).
@@ -86,6 +89,8 @@ User verdicts on the eye-check list (2026-12-29; recorded only, the work starts 
   - Side finding: v239 frame 0 is the tail of the previous shot (2025 too); frame 1 has blotchy film damage on the wall
     map, already in the d, which sat 2.1 turns into blue / orange blotches in the current r (2025 r frame 1 clean). The
     master deflickers 0-1 together. Not investigated (`thumbs\v239_{d,f,r,2025}_all.png`).
+  - **User 2026-12-29: full range looks better, even without changing the UV offsets.** `full = true` is the default since
+    927b7d9d; all colour clips re-render in JOB 31 (with cb, B&W 0.001, v107 / v190 back to `full`, v411 V3).
 
 Still open (user's call):
 - **Black level at the colour clip starts** (side effect of the colour batch): look at v175, v188, v191, v158, v198 in the

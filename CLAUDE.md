@@ -489,6 +489,11 @@ the fixes below. It produces byte-identical files otherwise.
       `clamp = true` in `s8_autoLevelsCF` (v132 v140 v141 v156 v173 v186 v187 v189 v195 v199 v201 v205 v206 v207). In 5
       of them the AutoLevels scene split is gone (v138, v158, v175, v191, v199: one `s8_autoLevelsCF` with `head`, since
       the master now levels their starts; the block's comment names the 2025 scenes).
+      Side effect of the batch: lifted blacks on the first frames after a levelled start. Fix ("cb", user 2026-12-29,
+      `tests\2026-12-29-start-black`): `clamp = true` plus `s8_blackMatchCF(last, ref)` after `s8_autoLevelsCF`: on frames
+      0 .. last a toe moves each frame's 2 % luma point to `ref` (luma >= 100 and chroma unchanged), `ref` = the mean 2 % point
+      of the following frames, measured once on the clip's chain and written into the block. v158 (13, 19.8), v173 (12,
+      23.8), v175 (3, 29), v188 (2, 22.8), v198 (12, 18.4; also `head = 3`), JOB 31.
     - Colour film (129+, float since 2026-12-23; user: port to float before the colour bundles render). The blocks work on
       YUV444PS with every plane in 8-bit units:
       - `s8_yuvF` reads the f;
