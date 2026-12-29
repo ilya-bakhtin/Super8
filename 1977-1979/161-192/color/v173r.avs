@@ -12,6 +12,7 @@ ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v173i = v173
 v173 = v173.s8_exprCF(ex_y, ex_u, ex_v)
 v173 = v173.s8_autoLevelsCF(head = 3, clamp = true, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v173 = v173.s8_blackMatchCF(12, 23.8)    # cb (user 2026-12-29, tests\2026-12-29-start-black): frames 0-12 take the 2 % luma point 23.8 = the mean of frames 13-22 (measured on this chain, JOB 31)
 #v173a = v173i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v173i.interleave(v173).hist_levels.prefetch
 v173 = v173.adjustSize

@@ -777,6 +777,7 @@ ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v173i = v173
 v173 = v173.s8_exprCF(ex_y, ex_u, ex_v)
 v173 = v173.s8_autoLevelsCF(head = 3, clamp = true, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v173 = v173.s8_blackMatchCF(12, 23.8)    # cb (user 2026-12-29, tests\2026-12-29-start-black): frames 0-12 take the 2 % luma point 23.8 = the mean of frames 13-22 (measured on this chain, JOB 31)
 #v173a = v173i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v173i.interleave(v173).hist_levels.prefetch
 v173 = v173.adjustSize
@@ -822,7 +823,8 @@ ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v175i = v175
 v175 = v175.s8_exprCF(ex_y, ex_u, ex_v)
 # 2025: AutoLevels' scene detection split this clip 0 | 1-5; the split is gone since JOB 28 B (the master now levels the start in d)
-v175 = v175.s8_autoLevelsCF(head = 4, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v175 = v175.s8_autoLevelsCF(head = 4, clamp = true, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v175 = v175.s8_blackMatchCF(3, 29)    # cb (user 2026-12-29, tests\2026-12-29-start-black): frames 0-3 take the 2 % luma point 29 = the mean of frames 4-5 (measured on this chain, JOB 31)
 #v175a = v175i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v175i.interleave(v175).hist_levels.prefetch
 v175 = v175.adjustSize
@@ -1125,7 +1127,8 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v188i = v188
 v188 = v188.s8_exprCF(ex_y, ex_u, ex_v)
-v188 = v188.s8_autoLevelsCF(head = 3, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v188 = v188.s8_autoLevelsCF(head = 3, clamp = true, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v188 = v188.s8_blackMatchCF(2, 22.8)    # cb (user 2026-12-29, tests\2026-12-29-start-black): frames 0-2 take the 2 % luma point 22.8 = the mean of frames 3-7 (measured on this chain, JOB 31)
 #v188a = v188i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v188 = v188.s8_offsetUVF(off_u = -6, off_v = -2)
 #return v188i.interleave(v188).hist_levels.prefetch

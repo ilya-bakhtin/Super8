@@ -11,7 +11,8 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v188i = v188
 v188 = v188.s8_exprCF(ex_y, ex_u, ex_v)
-v188 = v188.s8_autoLevelsCF(head = 3, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v188 = v188.s8_autoLevelsCF(head = 3, clamp = true, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v188 = v188.s8_blackMatchCF(2, 22.8)    # cb (user 2026-12-29, tests\2026-12-29-start-black): frames 0-2 take the 2 % luma point 22.8 = the mean of frames 3-7 (measured on this chain, JOB 31)
 #v188a = v188i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v188 = v188.s8_offsetUVF(off_u = -6, off_v = -2)
 #return v188i.interleave(v188).hist_levels.prefetch

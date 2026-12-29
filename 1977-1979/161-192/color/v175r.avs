@@ -12,7 +12,8 @@ ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v175i = v175
 v175 = v175.s8_exprCF(ex_y, ex_u, ex_v)
 # 2025: AutoLevels' scene detection split this clip 0 | 1-5; the split is gone since JOB 28 B (the master now levels the start in d)
-v175 = v175.s8_autoLevelsCF(head = 4, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v175 = v175.s8_autoLevelsCF(head = 4, clamp = true, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v175 = v175.s8_blackMatchCF(3, 29)    # cb (user 2026-12-29, tests\2026-12-29-start-black): frames 0-3 take the 2 % luma point 29 = the mean of frames 4-5 (measured on this chain, JOB 31)
 #v175a = v175i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v175i.interleave(v175).hist_levels.prefetch
 v175 = v175.adjustSize
