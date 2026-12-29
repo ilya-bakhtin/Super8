@@ -329,6 +329,10 @@ the fixes below. It produces byte-identical files otherwise.
     thSAD 900 in part 2, and thSAD 900 + `UnsharpMaskExpr(500, 5, threshold 1)` in sharp. These "V3" renders reproduce the
     2025 r (`tests\2026-12-27-v275-old\variants`, `tests\2026-12-28-v372-v3`). `deblockJpeg` smooths the darkest outliers, so
     the per-frame stretch's low point rises and clips with flat darks crowded above it lose their shadows (ENHANCEMENTS.md);
+  - `full_nodb` without the rest of V3 (2026-12-29, colour batch): 097-128 v104 v105 v107, 161-192 v190, 193-224 v211 v213.
+    Their blocks stretch the levels in 8 bit (gamma 1.5-2.5, offsets, gains), which posterised the deblocked darks into
+    black blotches with hard edges (`tests\2026-12-27-blotches`); from the scan before `deblockJpeg` they keep grain as in
+    2025. Dust filter, thSAD and sharp stay as in the other clips;
   - picture kept from the dust / scratch filters per clip (2026-12-27 / 28, user): single frames from the d by `Trim` splices
     (129-160 v131 22, 257-288 v263 64, 289-320 v289 105 from `spotRemoveMC(wide = 48)`, 385-411 v404 46); rectangles by
     `spotKeepRect(c, src, f0, f1, x0, y0, x1, y1)` (`spots.avs`: `src` inside the rectangle on f0..f1, coordinates of the
@@ -472,7 +476,12 @@ the fixes below. It produces byte-identical files otherwise.
       window inside `head` .. `tail`: without it the camera-start frames before `head` still enter the averages of the
       next ~9 frames (`tests\2026-12-27-colour-last-frames`). No effect with `filterRadius = 0`, i.e. on every B&W call.
       Synthetic check: default bit-identical to before; with `clamp` the frames `head` .. `tail` equal the function on the
-      trimmed clip. Not used in any script yet (planned for the colour clip-end batch, see ENHANCEMENTS.md).
+      trimmed clip.
+      Colour batch (2026-12-29, seiki15, `tests\2026-12-28-colour-batch`; list and numbers in ENHANCEMENTS.md): master
+      deflicker at the start or end of 46 colour clips; `head` / `tail` set or moved in 25 colour blocks, 14 of them with
+      `clamp = true` in `s8_autoLevelsCF` (v132 v140 v141 v156 v173 v186 v187 v189 v195 v199 v201 v205 v206 v207). In 5
+      of them the AutoLevels scene split is gone (v138, v158, v175, v191, v199: one `s8_autoLevelsCF` with `head`, since
+      the master now levels their starts; the block's comment names the 2025 scenes).
     - Colour film (129+, float since 2026-12-23; user: port to float before the colour bundles render). The blocks work on
       YUV444PS with every plane in 8-bit units:
       - `s8_yuvF` reads the f;
@@ -532,6 +541,8 @@ the fixes below. It produces byte-identical files otherwise.
             | 225-256 | v232 0-1 \| 2-96; v234 0-1 \| 2-8; v239 0 \| 1-4; v246 0-44 \| 45-79; v252 0 \| 1-90 |
 
           - Left unsplit: v152, v207 and v236, at most 1.1 levels. Every other block, and v257's second pass, is unaffected.
+          - Since the colour batch (2026-12-29) v138, v158, v175, v191 and v199 are unsplit again, with `head` (see the
+            start-frame fix above); the other 12 splits stay.
           - The scenes were read from `autolevels(..., debug = true)`, which prints `n:a,b]` on each frame: the frames its
             average uses. Each split was then checked in 8 bit: the plugin per scene with `sceneChgThresh = 255` gives
             output identical to the 2025 call, for all 17 splits including v256 and v258.

@@ -25,19 +25,31 @@ Applied 2026-12-28 (rendered on seiki15, working folder updated):
 - **v1 buttons, v172 flowers**: bright-object guard gM in `spotRemoveMC` (`bguard`, default off; 8af20db2, 252f9d65,
   4549e18e). Item 5.
 
-Running on seiki15 (JOB 28): the colour batch (master Bck / Fwd ranges v129-v224,
-`full_nodb` for v211 / v213 and tests of the other posterised clips v190 v208 v237 v94 v104 v105 v107, v179 / v167 starts,
-clip ends with `clamp`, v191, a v190 test); a scan of the B&W low point against 2025 with 0.001 test renders (not applied).
+Applied 2026-12-29 (rendered on seiki15, working folder updated):
+- **Colour batch** (JOB 28 B; 901f2690..a256db9d; `tests\2026-12-28-colour-batch`, `compare.avs` = all 55 changed clips,
+  previous / new r over the changed frames, `compare_NNN-MMM.avs` per bundle): master deflicker at the start or end of 46
+  colour clips, `full_nodb` for 6 posterised clips (v104 v105 v107 v190 v211 v213), colour `head` / `tail` / `clamp` in 20
+  clips, 5 scene-split blocks made one call with `head`. The mid-tone flash at the clip starts is gone (e.g. v187 D 33 -> 6).
+  New side effect: a black-level bump on the first frames of some clips (below). Tone and colour, "Colour batch result".
+
+Running on seiki15 (JOB 28 C): the B&W low point against 2025, test renders of 72 clips with `ignore_low = 0.001` in
+`tests\2026-12-28-stretch-low-scan` (not applied).
 
 Still open (user's call):
+- **Black level at the colour clip starts** (side effect of the colour batch): look at v175, v188, v191, v158, v198 in the
+  batch `compare.avs`; v132 (D 6.4 -> 7.7) and v179 (gains little) by eye too. Tone and colour, "Colour batch result".
 - **Stretch low point for B&W** (deblock darkens flat darks): `ignore_low = 0.001` per clip from the scan, or everywhere.
   Tone and colour, v275.
-- **Cuts**: washed / dark camera-start frames v284 0, v351 0, v308 0-1, v94 5-6, v74 5-6. Tone and colour.
+- **Cuts**: washed / dark camera-start frames v284 0, v351 0, v308 0-1, v94 5-6, v74 5-6; colour film v155 0-1 (washed
+  whip pan), v235 0 (a frame of another shot), v151 0 (hazy), v161 25 (start of a whip pan); torn splice frames v207 47,
+  v231 41, v236 15. Tone and colour.
 - **v274 frame 210** (last frame, blocky dust-filter patches): a window over the feet only (would show black specks there,
   no blocks); the whole frame from the d would bring back dozens of specks. Item 7.
 - **Ski poles** v39, v40, v48, v71: no decision (v75 has thSAD 300). v100's gate-hair repair cuts pole pieces on 24 and
   30-35 (as 2025); it stays, the hair is on the whole clip. Item 7.
-- **v31 buttons**: left as is (user). v212: left as is. The speck near the boy's shoulder in v289 frame 105: JOB 28 D.
+- **v31 buttons**: left as is (user). v212: left as is.
+- **v289 frame 105, speck near the boy's shoulder**: made by the dust filter on the edge of the moving arm; the d is clean
+  there. Queued on seiki15 (JOB 29 A): the d kept in a rectangle on that frame (item 5, v289).
 
 ## Scratch and dust removal (`spots.avs`)
 
@@ -167,6 +179,11 @@ Proposed:
     (2025 / previous / new): the hand and the face are back as in 2025; the dark diagonal smear above the hand in 2025 is
     film dirt, removed in both new renders. A small black / white speck near the boy's shoulder (r about x 670, y 710,
     frame 105) is in the previous and the new r, not in 2025; unrelated, not looked at.
+  - **The shoulder speck** (seiki15, JOB 28 D, `tests\2026-12-29-v289-speck\NOTES.md`): `spotRemoveMC` (plain and
+    `wide = 48` alike) takes the light edge of the fast-moving arm for bright specks and fills them from mismatched
+    motion-compensated neighbours. The d is clean there; 2025 had no dust filter. Fix: `spotKeepRect(c, d, 105, 105, 790,
+    800, 860, 930)` in `v289-2.avs`, or frame 105 from the d. The rectangle is queued on seiki15 (JOB 29 A: part 2, colour,
+    sharp of v289; only frame 105 may change in f / rc).
 - **257-288 v280** (user, 2026-12-28, in the full visual compare: "buttons"; B&W, 93 frames, `full.trim(14352, 14444)`,
   thSAD 400, master Bck 0-4 and `colorYUV` on 89-92). Probably the same as v1 / v31. Asked seiki15
   (`tests\2026-12-28-v280-buttons`): which frames and filter, and what the guard gM, `fsharp = 0` (v317) and `wide = 48`
@@ -635,6 +652,48 @@ filters, cyan = by the dust filter, > 6 levels).
           off, see CLAUDE.md). seiki15 renders the master changes of v129-v224 now, deshake parts 1 and 2 only
           (`tests\2026-12-27-master-ends`, kept where d gets >= 2 better); colour and sharp wait for the matrix decision
           (v191, v209-v213, `tests\2026-12-27-old-look`).
+      - **Colour batch result** (seiki15, JOB 28 B, 2026-12-29; user 2026-12-28: "please do as much as possible
+        unattended"; 901f2690..a256db9d; `tests\2026-12-28-colour-batch`: NOTES.md, `b_report.txt` = per-clip table with D
+        in r previous -> new, `compare.avs` = all 55 changed clips, previous r from `prev\` / new r interleaved and labelled
+        over the changed frames, 1082 frames, `compare_NNN-MMM.avs` per bundle, `b_strip.png` = frames 0-5 of v175 v191
+        v199 v179 v138, previous over new; the previous d / f / rc / r of every re-rendered clip in `prev\`, the masters
+        before the batch in `masters_orig\`). Scope: the colour clips v129-v258 and the posterised clips (blotches item
+        above), after the user's full compare.
+        - Masters (kept where d got >= 2 better without a new step): `deflickOverlappedBck` at the start of v138 v140 v141
+          v146 v150 v154 v156 v157 v158 v160 v169 v173 v175 v177 v186 v187 v188 v189 v191 v192 v193 v195 v198 v199 v201
+          v204 v205 v206 v207 v236 (v187: after its hand gains, which stay); a reversed Fwd (darker first frames) on v132
+          v208 v214; Fwd on the last frames of v142 v147 v164 v166 v177 v185 v220 v229 v232 v233 v252; v179 Bck 0-5 + Fwd
+          6-7; inside a clip v152 2-5 (kept by judgment: the evaluation flags its anchors, which don't change) and v250 Inc
+          1-3. Not kept: v218 end (4.6 -> 3.9), v232 and v234 starts (tilts, hazy rc).
+        - `full_nodb`: v104 v105 v107 v190 v211 v213 (P in r -> 0; v104 / v105 / v107 get their 2025 low point back in rc).
+          Not kept: v94 and v237 (no clear P drop), v208 (P worse). v190's "one consistent treatment" in the master was
+          rejected (tile flicker 0.6 -> 3.1): v190 is plain `full_nodb`. v212 left as is.
+        - Colour stage (chosen in rc, then checked alone in r: the committed colour script on the new f through sharp
+          against the new r; `b_rsh.py` / `b_rsh.txt`). Kept (>= 2 better in r): `head` (h) with `clamp` (c) in both calls
+          v132 h1c, v140 h4c, v141 h4c, v156 h3c, v173 h3c, v186 h1c, v187 h4c, v189 h3c, v195 h3c, v201 h3c, v205 h4c,
+          v206 h3c (tail 20 stays), v207 h3c; without clamp v157 h3, v188 h3, v257 h2; `AdjustColorF` only v192 h3, v234
+          tail 5. v167 h5 and v179 h5 / t6 as specified (in r v167 +1.5; v179 start +0.7, end -3.5 on weak 8-frame
+          references; the alternative is v179 with the master change only).
+        - Unsplit + `head` (beyond the plan's v252 item): v138, v158, v175, v191 (`ana` kept), v199. With the master
+          levelling the start, the 2025 scene split kept frame 0's own stretch and got worse; one `s8_autoLevelsCF` with
+          `head` gives 4-9 better in r. Each block's comment names the 2025 scenes, so each can be reverted alone.
+        - Reverted to the previous colour script after the r check (their master changes stay; re-rendered): v160, v164,
+          v177, v198, v215 (back to its previous render, frame-identical), v233, v252 (split removed + head 1 doesn't pass:
+          start -0.7, end +0.1). v166 kept its colour script (master Fwd only).
+        - D in r, previous -> new, e.g. v138 37.0 -> 24.6, v140 21.9 -> 6.1, v141 21.3 -> 3.7, v146 20.4 -> 7.6, v158
+          36.3 -> 16.4, v187 33.2 -> 5.9, v205 14.2 -> 2.0, v234 end 32.8 -> 25.3, v233 end 8.1 -> 1.8. Every clip got
+          better except v132 6.4 -> 7.7 (its master part made r worse while d got 4.9 -> 1.0; small, judge by eye).
+        - **Side effect, black level at the start** (not in D, which uses tile medians = mid-tones; NOTES.md "Black level
+          at the clip starts", per-frame 2 % luma point): a bump on the ~6 frames after the anchor, 25-40 where the
+          previous r, 2025 and the clip's later frames have 16-23: v138, v158, v173, v177, v189, v191, v192, v193, v198,
+          v201. Crushed first frames in v158 (7-14) and v191 (8-15; 2025 24-26). Two short clips lifted as a whole: v175
+          (6 frames) 17-19 -> 17-39, v188 (8 frames) 16-18 -> 25-33. Mostly from the master change: the levelled
+          camera-start frames no longer pull the ±9-frame stretch average of their neighbours, so clips with only the
+          master change show it too; `clamp` alone doesn't prevent it. The mid-tone flash the batch was for (D 20-40) is
+          gone and is far more visible. Possible fix in the colour stage: a low point for frames k .. k+9 that doesn't
+          average in the levelled frames, or a black-level match to the later frames. seiki15 proposes that the user look
+          at v175, v188, v191, v158, v198 first; a test of such a fix on those clips is queued after JOB 28 C (JOB 29 B,
+          test only).
 - **129-160 v142 looks strange; the 2025 version is acceptable** (user, 2026-12-25; for later research, not analysed yet).
   Colour clip, 25 frames. Master: `deflickOverlapped` on frames 0-1. Colour block: `AdjustColorF(ou = +10, ov = -10, ...)` with
   a blue curve that is steep in the darks (`bluePoints` 26 -> 0, 40 -> 7, 48 -> 33, 66 -> 57: slope ~3 between 40 and 48;
