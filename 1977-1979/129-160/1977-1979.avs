@@ -185,6 +185,9 @@ v132 = \
        v132.trim(9, 10).colorYUV(gain_y = -6) +\
        v132.trim(11, -1).colorYUV(gain_y = -4) +\
        v132.trim(12, 0)
+# JOB 28 B (2026-12-28, tests\2026-12-28-colour-batch): frame 0 darker: levelled backwards from 1 (reversed Fwd, toward_darkest = false)
+v132 = v132.trim(0, 1).Reverse().deflickOverlappedFwd(step = 200, toward_darkest = false, right2left = false).Reverse() +\
+       v132.trim(2, 0)
 v132 = v132.assumeFPS(24)
 v132 = v132.propCopy(full.trim(6613, 6679))  # colorYUV on frame 0 sets _ColorRange = 1
 #return v132.histogram.prefetch
@@ -346,8 +349,9 @@ v137 = v137.assumeFPS(16)
 if (s8_want("v138")) {
 v138 = full.trim(7330, 7390)
 v138 = v138.crop(left + 60, top + 10, right + 60, bot + 10)
-v138 = v138.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false) +\
-       v138.trim(2, 0)
+# JOB 28 B (2026-12-28, tests\2026-12-28-colour-batch): Bck 0-3 (camera start, anchor 3)
+v138 = v138.trim(0, 3).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
+       v138.trim(4, 0)
 #v138 = v138.trim(0, 4).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
 #       v138.trim(5, 0)
 v138 = v138.assumeFPS(16)
@@ -373,8 +377,9 @@ if (s8_want("v140")) {
 v140 = full.trim(7522, 7565)
 v140 = v140.crop(left + 60, top + 10, right + 60, bot + 10)
 #v140 = v140.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
-v140 = v140.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false) +\
-       v140.trim(2, 0)
+# JOB 28 B (2026-12-28, tests\2026-12-28-colour-batch): Bck 0-4 (camera start, anchor 4)
+v140 = v140.trim(0, 4).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
+       v140.trim(5, 0)
 #v140 = v140.trim(0, 4).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
 #       v140.trim(5, 0)
 #v140 = v140.assumeFPS(16)
@@ -386,8 +391,9 @@ if (s8_want("v141")) {
 v141 = full.trim(7566, 7588)
 v141 = v141.crop(left + 60, top + 10, right + 60, bot + 10)
 #v141 = v141.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
-v141 = v141.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false) +\
-       v141.trim(2, 0)
+# JOB 28 B (2026-12-28, tests\2026-12-28-colour-batch): Bck 0-4 (camera start, anchor 4)
+v141 = v141.trim(0, 4).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
+       v141.trim(5, 0)
 #v141 = v141.trim(0, 4).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
 #       v141.trim(5, 0)
 #v141 = v141.assumeFPS(16)
@@ -404,6 +410,8 @@ v142 = v142.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest 
 #v142 = v142.trim(0, 4).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
 #       v142.trim(5, 0)
 #v142 = v142.assumeFPS(16)
+# JOB 28 B (2026-12-28, tests\2026-12-28-colour-batch): Fwd 23-end (camera stop: last frame brighter, anchor 23)
+v142 = v142.trim(0, 22) + v142.trim(23, 0).deflickOverlappedFwd(step = 200, toward_darkest = true, right2left = false)
 #return v142.histogram.prefetch
 #return v142.colorYUV(gain_y = 80).hist_levels.prefetch
 }
@@ -451,8 +459,9 @@ if (s8_want("v146")) {
 v146 = full.trim(7771, 7792)
 v146 = v146.crop(left + 60, top + 10, right + 60, bot + 10)
 #v146 = v146.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
-v146 = v146.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false) +\
-       v146.trim(2, 0)
+# JOB 28 B (2026-12-28, tests\2026-12-28-colour-batch): Bck 0-4 (camera start, anchor 4)
+v146 = v146.trim(0, 4).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
+       v146.trim(5, 0)
 #v146 = v146.trim(0, 3).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
 #       v146.trim(4, 0)
 #v146 = v146.assumeFPS(16)
@@ -469,6 +478,8 @@ v147 = v147.crop(left + 60, top + 10, right + 60, bot + 10)
 v147 = v147.trim(0, 3).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
        v147.trim(4, 0)
 #v147 = v147.assumeFPS(16)
+# JOB 28 B (2026-12-28, tests\2026-12-28-colour-batch): Fwd 34-end (camera stop: last frame brighter, anchor 34)
+v147 = v147.trim(0, 33) + v147.trim(34, 0).deflickOverlappedFwd(step = 200, toward_darkest = true, right2left = false)
 #return v147.histogram.prefetch
 #return v147.colorYUV(gain_y = 80).hist_levels.prefetch
 }
@@ -503,8 +514,9 @@ if (s8_want("v150")) {
 v150 = full.trim(8033, 8046)
 v150 = v150.crop(left + 60, top + 10, right + 60, bot + 10)
 #v150 = v150.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
-v150 = v150.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false) +\
-       v150.trim(2, 0)
+# JOB 28 B (2026-12-28, tests\2026-12-28-colour-batch): Bck 0-2 (camera start, anchor 2)
+v150 = v150.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
+       v150.trim(3, 0)
 #v150 = v150.trim(0, 3).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
 #       v150.trim(4, 0)
 #v150 = v150.assumeFPS(16)
@@ -534,6 +546,10 @@ v152 = v152.crop(left + 60, top + 10, right + 60, bot + 10)
 v152 = v152.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
        v152.trim(3, 0)
 #v152 = v152.assumeFPS(16)
+# JOB 28 B (2026-12-28, tests\2026-12-28-colour-batch): frames 3-4 between 2 and 5 (dip): levelled from 2 (Fwd) and from 5 (reversed Fwd), merged as a ramp
+v152fw = v152.trim(2, 5).deflickOverlappedFwd(step = 200, toward_darkest = false, right2left = false)
+v152bw = v152.trim(2, 5).Reverse().deflickOverlappedFwd(step = 200, toward_darkest = false, right2left = false).Reverse()
+v152 = v152.trim(0, 2) + Merge(v152bw.trim(1, -1), v152fw.trim(1, -1), 0.6667) + Merge(v152bw.trim(2, -1), v152fw.trim(2, -1), 0.3333) + v152.trim(5, 0)
 #return v152.histogram.prefetch
 #return v152.colorYUV(gain_y = 80).hist_levels.prefetch
 }
@@ -555,8 +571,9 @@ if (s8_want("v154")) {
 v154 = full.trim(8280, 8311)
 v154 = v154.crop(left + 60, top + 10, right + 60, bot + 10)
 #v154 = v154.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
-v154 = v154.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false) +\
-       v154.trim(2, 0)
+# JOB 28 B (2026-12-28, tests\2026-12-28-colour-batch): Bck 0-2 (camera start, anchor 2)
+v154 = v154.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
+       v154.trim(3, 0)
 #v154 = v154.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
 #       v154.trim(3, 0)
 #v154 = v154.assumeFPS(16)
@@ -585,8 +602,9 @@ v156 = v156.crop(left + 60, top + 10, right + 60, bot + 10)
 #v156 = v156.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
 #v156 = v156.trim(0, -1).colorYUV(gain_Y = -40) +\
 #       v156.trim(1, 0)
-v156 = v156.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false) +\
-       v156.trim(2, 0)
+# JOB 28 B (2026-12-28, tests\2026-12-28-colour-batch): Bck 0-3 (camera start, anchor 3)
+v156 = v156.trim(0, 3).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
+       v156.trim(4, 0)
 #v156 = v156.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
 #       v156.trim(3, 0)
 #v156 = v156.assumeFPS(16)
@@ -600,8 +618,9 @@ v157 = v157.crop(left + 60, top + 10, right + 60, bot + 10)
 #v157 = v157.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
 #v157 = v157.trim(0, -1).colorYUV(gain_Y = -40) +\
 #       v157.trim(1, 0)
-v157 = v157.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false) +\
-       v157.trim(2, 0)
+# JOB 28 B (2026-12-28, tests\2026-12-28-colour-batch): Bck 0-3 (camera start, anchor 3)
+v157 = v157.trim(0, 3).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
+       v157.trim(4, 0)
 #v157 = v157.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
 #       v157.trim(3, 0)
 #v157 = v157.assumeFPS(16)
@@ -620,6 +639,9 @@ v158 = v158.crop(left + 60, top + 10, right + 60, bot + 10)
 #v158 = v158.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
 #       v158.trim(3, 0)
 #v158 = v158.assumeFPS(16)
+# JOB 28 B (2026-12-28, tests\2026-12-28-colour-batch): Bck 0-4 (camera start, anchor 4)
+v158 = v158.trim(0, 4).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
+       v158.trim(5, 0)
 #return v158.histogram.prefetch
 #return v158.colorYUV(gain_y = 80).hist_levels.prefetch
 }
@@ -644,8 +666,9 @@ v160 = v160.crop(left + 60, top + 10, right + 60, bot + 10)
 #v160 = v160.autolevels(input_low = 14, output_low = 0, input_high = 255, output_high = 235, autolevel = false)
 #v160 = v160.trim(0, -1).colorYUV(off_Y = -10, gain_Y = +10) +\
 #       v160.trim(1, 0).colorYUV(gain_Y = +20)
-v160 = v160.trim(0, 1).deflickOverlapped(step = 100, radius = 1, toward_darkest = true, right2left = false) +\
-       v160.trim(2, 0)
+# JOB 28 B (2026-12-28, tests\2026-12-28-colour-batch): Bck 0-2 (camera start, anchor 2)
+v160 = v160.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
+       v160.trim(3, 0)
 #v160 = v160.trim(0, 2).deflickOverlappedBck(step = 200, toward_darkest = true, right2left = false) +\
 #       v160.trim(3, 0)
 #v160 = v160.assumeFPS(16)
@@ -730,7 +753,8 @@ v132 = LSMASHVideoSource(dst_dir + "v132f.mp4").s8_yuvF()      # float, 8-bit un
 b_ex = undefined
 v132o = v132
 #return v132.histogram.prefetch
-v132 = v132.AdjustColorF(ou = +2, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)#,\
+# JOB 28 B (2026-12-29, tests\2026-12-28-colour-batch): head 1, clamp: frames before 1 take the GamMac analysis and the stretch points of frame 1, averaging window kept inside head .. tail
+v132 = v132.AdjustColorF(head = 1, ou = +2, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)#,\
 #return v132.crop(500, 200, -400, -200).histogram.prefetch
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.7 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
@@ -739,7 +763,7 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v132i = v132
 v132 = v132.s8_exprCF(ex_y, ex_u, ex_v)
-v132 = v132.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.003, border_l=10, border_r=10)
+v132 = v132.s8_autoLevelsCF(head = 1, clamp = true, filterRadius=9, ignore_low=0.003, ignore_high=0.003, border_l=10, border_r=10)
 v132 = v132.s8_levelsCF(input_low = 0, output_low = 4, input_high = 255, output_high = 240)
 #v132a = v132i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v132 = v132.s8_offsetUVF(off_u = -2, off_v = -2)
@@ -876,8 +900,8 @@ return v137.prefetch
 v138 = LSMASHVideoSource(dst_dir + "v138f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v138o = v138
-# start-frame fix (2026-12-26): GamMac (head in AdjustColorF) analyses frame 2 for the frames before it; the scene-split s8_autoLevelsCF calls below are unchanged
-v138 = v138.AdjustColorF(head = 2, ou = +4, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
+# JOB 28 B (2026-12-29, tests\2026-12-28-colour-batch): one s8_autoLevelsCF over the clip instead of the 2025 scene split, head 3: frames before 3 take the GamMac analysis and the stretch points of frame 3
+v138 = v138.AdjustColorF(head = 3, ou = +4, ov = -0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -885,9 +909,8 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v138i = v138
 v138 = v138.s8_exprCF(ex_y, ex_u, ex_v)
-# scenes as AutoLevels' scene detection made them in 2025 (debug = true; the 8-bit split gives the identical output): 0-2 | 3-60
-v138 = v138.trim(0, -3).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.003) +\
-       v138.trim(3, 0).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.003)
+# 2025: AutoLevels' scene detection split this clip 0-2 | 3-60; the split is gone since JOB 28 B (the master now levels the start in d)
+v138 = v138.s8_autoLevelsCF(head = 3, filterRadius=9, ignore_low=0.003, ignore_high=0.003)
 #v138a = v138i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 v138 = v138.s8_offsetUVF(off_u = -2, off_v = -2)
 #return v138i.interleave(v138).hist_levels.prefetch
@@ -924,7 +947,8 @@ return v139.prefetch
 v140 = LSMASHVideoSource(dst_dir + "v140f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v140o = v140
-v140 = v140.AdjustColorF(ou = +10, ov = -10, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex,\
+# JOB 28 B (2026-12-29, tests\2026-12-28-colour-batch): head 4, clamp: frames before 4 take the GamMac analysis and the stretch points of frame 4, averaging window kept inside head .. tail
+v140 = v140.AdjustColorF(head = 4, ou = +10, ov = -10, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex,\
                         bluePoints="0,0, 26,0, 40,7, 48,33, 66,57, 86,86, 107,107, 140,140, 150,150, 170,170, 180,180, 200,200, 220,220, 255,255")
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
@@ -933,7 +957,7 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v140i = v140
 v140 = v140.s8_exprCF(ex_y, ex_u, ex_v)
-v140 = v140.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v140 = v140.s8_autoLevelsCF(head = 4, clamp = true, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
 #v140a = v140i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v140i.interleave(v140).hist_levels.prefetch
 v140 = v140.adjustSize
@@ -947,7 +971,8 @@ return v140.prefetch
 v141 = LSMASHVideoSource(dst_dir + "v141f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v141o = v141
-v141 = v141.AdjustColorF(ou = +10, ov = -10, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex,\
+# JOB 28 B (2026-12-29, tests\2026-12-28-colour-batch): head 4, clamp: frames before 4 take the GamMac analysis and the stretch points of frame 4, averaging window kept inside head .. tail
+v141 = v141.AdjustColorF(head = 4, ou = +10, ov = -10, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.7, gam_mac=true, b_expr=b_ex,\
                         bluePoints="0,0, 26,0, 40,7, 48,33, 66,57, 86,86, 107,107, 141,141, 150,150, 170,170, 180,180, 200,200, 220,220, 255,255")
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
@@ -956,7 +981,7 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v141i = v141
 v141 = v141.s8_exprCF(ex_y, ex_u, ex_v)
-v141 = v141.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v141 = v141.s8_autoLevelsCF(head = 4, clamp = true, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
 #v141a = v141i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v141i.interleave(v141).hist_levels.prefetch
 v141 = v141.adjustSize
@@ -1299,7 +1324,8 @@ return v155.prefetch
 v156 = LSMASHVideoSource(dst_dir + "v156f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v156o = v156
-v156 = v156.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+# JOB 28 B (2026-12-29, tests\2026-12-28-colour-batch): head 3, clamp: frames before 3 take the GamMac analysis and the stretch points of frame 3, averaging window kept inside head .. tail
+v156 = v156.AdjustColorF(head = 3, ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -1307,7 +1333,7 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v156i = v156
 v156 = v156.s8_exprCF(ex_y, ex_u, ex_v)
-v156 = v156.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v156 = v156.s8_autoLevelsCF(head = 3, clamp = true, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
 #v156a = v156i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v156i.interleave(v156).hist_levels.prefetch
 v156 = v156.adjustSize
@@ -1321,7 +1347,8 @@ return v156.prefetch
 v157 = LSMASHVideoSource(dst_dir + "v157f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v157o = v157
-v157 = v157.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+# JOB 28 B (2026-12-29, tests\2026-12-28-colour-batch): head 3: frames before 3 take the GamMac analysis and the stretch points of frame 3
+v157 = v157.AdjustColorF(head = 3, ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -1329,7 +1356,7 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v157i = v157
 v157 = v157.s8_exprCF(ex_y, ex_u, ex_v)
-v157 = v157.s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v157 = v157.s8_autoLevelsCF(head = 3, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
 #v157a = v157i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v157i.interleave(v157).hist_levels.prefetch
 v157 = v157.adjustSize
@@ -1343,7 +1370,8 @@ return v157.prefetch
 v158 = LSMASHVideoSource(dst_dir + "v158f.mp4").s8_yuvF()      # float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v158o = v158
-v158 = v158.AdjustColorF(ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
+# JOB 28 B (2026-12-29, tests\2026-12-28-colour-batch): one s8_autoLevelsCF over the clip instead of the 2025 scene split, head 4: frames before 4 take the GamMac analysis and the stretch points of frame 4
+v158 = v158.AdjustColorF(head = 4, ou = +2, ov = +2, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.9, gam_mac=true, b_expr=b_ex)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.9 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -1351,9 +1379,8 @@ ex_u = "y" #ex_uv + "y 128. - * 128. +"
 ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v158i = v158
 v158 = v158.s8_exprCF(ex_y, ex_u, ex_v)
-# scenes as AutoLevels' scene detection made them in 2025 (debug = true; the 8-bit split gives the identical output): 0 | 1-39
-v158 = v158.trim(0, -1).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003) +\
-       v158.trim(1, 0).s8_autoLevelsCF(filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+# 2025: AutoLevels' scene detection split this clip 0 | 1-39; the split is gone since JOB 28 B (the master now levels the start in d)
+v158 = v158.s8_autoLevelsCF(head = 4, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
 #v158a = v158i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v158i.interleave(v158).hist_levels.prefetch
 v158 = v158.adjustSize
