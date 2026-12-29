@@ -336,7 +336,8 @@ the fixes below. It produces byte-identical files otherwise.
   - picture kept from the dust / scratch filters per clip (2026-12-27 / 28, user): single frames from the d by `Trim` splices
     (129-160 v131 22, 257-288 v263 64, 289-320 v289 105 from `spotRemoveMC(wide = 48)`, 385-411 v404 46); rectangles by
     `spotKeepRect(c, src, f0, f1, x0, y0, x1, y1)` (`spots.avs`: `src` inside the rectangle on f0..f1, coordinates of the
-    deshaked clip): 257-288 v280 (coat buttons), 097-128 v100 and 257-288 v274 (ski poles). v274's rectangles come from a
+    deshaked clip): 257-288 v280 (coat buttons), 097-128 v100 and 257-288 v274 (ski poles), 289-320 v289 frame 105 (two
+    rectangles over the splice: arm and hand edges). v274's rectangles come from a
     second part 1 without the scratch filters, `deshake\v274n-1.avs` → `v274nd.mp4` (`render-step.bat <dir> v274n`; not in
     `render-1.bat`): render it before `v274-2.avs` whenever v274's part 1 is re-rendered. Bright-object guard
     (2026-12-28): `spotRemoveMC(bguard = 6, ...)` gives back a bright detection that has a similar blob within `bguard` px

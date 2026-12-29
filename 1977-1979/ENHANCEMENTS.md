@@ -31,15 +31,19 @@ Applied 2026-12-29 (rendered on seiki15, working folder updated):
   colour clips, `full_nodb` for 6 posterised clips (v104 v105 v107 v190 v211 v213), colour `head` / `tail` / `clamp` in 20
   clips, 5 scene-split blocks made one call with `head`. The mid-tone flash at the clip starts is gone (e.g. v187 D 33 -> 6).
   New side effect: a black-level bump on the first frames of some clips (below). Tone and colour, "Colour batch result".
-
-Running on seiki15 (JOB 28 C): the B&W low point against 2025, test renders of 72 clips with `ignore_low = 0.001` in
-`tests\2026-12-28-stretch-low-scan` (not applied).
+- **v289 frame 105**: the speck near the boy's shoulder and two darkened light edges of the arm / hand, from the dust
+  filter; the d kept in two rectangles (JOB 29 A / A2; 696b849d, 2e60e21e). Item 5, v289.
 
 Still open (user's call):
 - **Black level at the colour clip starts** (side effect of the colour batch): look at v175, v188, v191, v158, v198 in the
-  batch `compare.avs`; v132 (D 6.4 -> 7.7) and v179 (gains little) by eye too. Tone and colour, "Colour batch result".
-- **Stretch low point for B&W** (deblock darkens flat darks): `ignore_low = 0.001` per clip from the scan, or everywhere.
-  Tone and colour, v275.
+  batch `compare.avs`; v132 (D 6.4 -> 7.7) and v179 (gains little) by eye too. A fix is tested and ready
+  (`tests\2026-12-29-start-black\compare.avs`, variant cb: clamp + a black-level match to the later frames; removes the
+  bump in all six test clips). The crushed first frames of v158 / v191 come from the sharp stage, not fixed. Tone and
+  colour, "Colour batch result".
+- **Stretch low point for B&W** (deblock darkens flat darks): `ignore_low = 0.001` (S1) per clip or everywhere. Test
+  renders of all 72 affected clips: `tests\2026-12-28-stretch-low-scan\compare.avs` (2025 / current / S1, also per
+  bundle). S1 closes a median 30 % of the gap to 2025; no effect on 17 clips, among them the darkest; above 2025 on v411,
+  v297, v107. Tone and colour, v275.
 - **Cuts**: washed / dark camera-start frames v284 0, v351 0, v308 0-1, v94 5-6, v74 5-6; colour film v155 0-1 (washed
   whip pan), v235 0 (a frame of another shot), v151 0 (hazy), v161 25 (start of a whip pan); torn splice frames v207 47,
   v231 41, v236 15. Tone and colour.
@@ -48,8 +52,6 @@ Still open (user's call):
 - **Ski poles** v39, v40, v48, v71: no decision (v75 has thSAD 300). v100's gate-hair repair cuts pole pieces on 24 and
   30-35 (as 2025); it stays, the hair is on the whole clip. Item 7.
 - **v31 buttons**: left as is (user). v212: left as is.
-- **v289 frame 105, speck near the boy's shoulder**: made by the dust filter on the edge of the moving arm; the d is clean
-  there. Queued on seiki15 (JOB 29 A): the d kept in a rectangle on that frame (item 5, v289).
 
 ## Scratch and dust removal (`spots.avs`)
 
@@ -182,8 +184,14 @@ Proposed:
   - **The shoulder speck** (seiki15, JOB 28 D, `tests\2026-12-29-v289-speck\NOTES.md`): `spotRemoveMC` (plain and
     `wide = 48` alike) takes the light edge of the fast-moving arm for bright specks and fills them from mismatched
     motion-compensated neighbours. The d is clean there; 2025 had no dust filter. Fix: `spotKeepRect(c, d, 105, 105, 790,
-    800, 860, 930)` in `v289-2.avs`, or frame 105 from the d. The rectangle is queued on seiki15 (JOB 29 A: part 2, colour,
-    sharp of v289; only frame 105 may change in f / rc).
+    800, 860, 930)` in `v289-2.avs`, or frame 105 from the d.
+  - **Applied 2026-12-29** (seiki15, JOB 29 A / A2, 696b849d, 2e60e21e; NOTES.md sections there): `v289d = v289` before
+    the dust filter, and after the frame-105 splice `spotKeepRect(v289d, 105, 105, 790, 800, 860, 930)` (the speck) and
+    `spotKeepRect(v289d, 105, 105, 860, 975, 910, 1105)`: the same false detection had turned a light notch of the arm
+    (about 865-882, 982-1005) into a dark one and filled a light block of the hand (880-905, 1067-1100) with dark, in the
+    previous render too. All detections in the rectangles sit on the arm's light edge and the d holds no dust there.
+    `j29a_crop.png`, `j29a2_crop.png`: the new f / r match 2025 there. Part 2, colour, sharp rendered; f / rc differ only
+    on 102-108 (part 2's SMDegrain, tr = 3), r on 99-111. Previous files: `prev\` (before A), `prev2\` (A).
 - **257-288 v280** (user, 2026-12-28, in the full visual compare: "buttons"; B&W, 93 frames, `full.trim(14352, 14444)`,
   thSAD 400, master Bck 0-4 and `colorYUV` on 89-92). Probably the same as v1 / v31. Asked seiki15
   (`tests\2026-12-28-v280-buttons`): which frames and filter, and what the guard gM, `fsharp = 0` (v317) and `wide = 48`
@@ -694,6 +702,43 @@ filters, cyan = by the dust filter, > 6 levels).
           average in the levelled frames, or a black-level match to the later frames. seiki15 proposes that the user look
           at v175, v188, v191, v158, v198 first; a test of such a fix on those clips is queued after JOB 28 C (JOB 29 B,
           test only).
+        - **Cause** (seiki15): in `s8_autoLevelsCF` `head` only moves the window centre for the frames before it. Without
+          `clamp`, frames k .. k+9 still average in the levelled frames' own points; the Bck darkened those frames, so
+          the averaged low point drops and the blacks lift. The smaller bump of the clamped clips looks like exposure still
+          settling past the anchor.
+        - **Test** (seiki15, JOB 29 B, 2026-12-29; test only, nothing applied; `tests\2026-12-29-start-black`: NOTES.md,
+          `j29b.txt` / `.json`, `compare.avs` = first 15 frames per clip, 2025 / current / c / b / cb interleaved, 340
+          frames; `sb_functions.avs`). Variants: c = `head` + `clamp` in `s8_autoLevelsCF` (v198 also `head = 3` in
+          `AdjustColorF`); b = current + `sb_blackMatchCF` after the stretch: a toe (luma >= 100 and chroma unchanged)
+          moves each frame's 2 % luma point to a reference, in long clips frames 0 .. k+9 to the mean of k+10 .. k+19, in
+          short clips frames 0 .. k-1 to k .. n-1; cb = both (v201 has the clamp already: cb only). 2 % luma point in r,
+          frames 0-14:
+
+          | clip | 2025 | current | c | b | cb |
+          |------|------|---------|---|---|----|
+          | v175 (6 fr.) | 24 flat | 17 -> 39 ramp | 9 -> 17 | 45-47 | 22-24 |
+          | v188 (8 fr.) | 19-22 | 25-33, bump at k = 3 | 17-24 | 30-34 (frame 3 stays) | 17-25 |
+          | v191 | 26 -> 19 | 8-19 on 0-3, 26-31 on 4-10 | bump 24 | 9-16, then 16-18 | 7-15, then 17-18 |
+          | v158 | 24 -> 18 | 7-17, then 23-27 on 4-7 | bump 23 | 10-15, then 18-19 | 10-15, then 17-19 |
+          | v198 | 35 -> 18 -> 23 | 34-40 on 0-5 | 31-39 | 18-20 flat | 19-20 flat |
+          | v201 | 46 -> 24 | 44-45 on 0-3 | - | - | 20-26 flat |
+
+          - b and cb remove the bump in all six clips; the start settles at the later frames' level. c alone only
+            reduces it (v191 31 -> 24, v158 27 -> 23, v188 33 -> 24), hardly changes v198, and deepens the whole of the
+            short v175 (cb lands at 22-24, the 2025 level).
+          - The mid-tone flash stays gone. D at the start, 2025 / current / c / b / cb: v175 5.0 / 4.1 / 4.9 / 5.8 / 5.7;
+            v188 13.8 / 9.2 / 9.4 / 9.2 / 9.4; v191 4.3 / 2.6 / 3.0 / 2.8 / 2.0; v158 36.2 / 16.4 / 17.3 / 19.1 / 18.5;
+            v198 11.4 / 12.3 / 11.8 / 12.7 / 14.2; v201 12.5 / 7.1 / - / - / 2.9.
+          - The crushed first frames stay in every variant. v191's rc frames 0-3 are not clipped (2 % point 17-18,
+            nothing <= 16), but r has its 2 % point at 0 on frames 0-1 and 7-9 % <= 16 (2025 2 %): the sharp stage
+            (SMDegrain + `UnsharpMaskPreF(500)` on a dark frame with bright parts) crushes them. v158's rc is clipped on
+            0-3 (9 / 7 / 5 / 3 % <= 16); b and cb remove that, but r frame 0 keeps 5 % (2025 1 %). A separate fix
+            (a lower low point before `head`, or a weaker sharp stage on those frames); not tested.
+          - The sharp stage spreads the toe 3 frames further (SMDegrain tr = 3; v175 b r frames 4-5 38 -> 47).
+          - `sb_blackMatchCF` is a ScriptClip reading 10 reference frames per toe frame through the whole colour chain
+            (35-frame rc 250-870 s against 50-85 s). Applied for real, the reference would be measured once and written
+            into the block as a number.
+          - Ready if the user sees the bump: cb (b where a clip has no clamp).
 - **129-160 v142 looks strange; the 2025 version is acceptable** (user, 2026-12-25; for later research, not analysed yet).
   Colour clip, 25 frames. Master: `deflickOverlapped` on frames 0-1. Colour block: `AdjustColorF(ou = +10, ov = -10, ...)` with
   a blue curve that is steep in the darks (`bluePoints` 26 -> 0, 40 -> 7, 48 -> 33, 66 -> 57: slope ~3 between 40 and 48;
@@ -909,6 +954,27 @@ filters, cyan = by the dust filter, > 6 levels).
         the colour stage's levels average the points over +-9 frames, and GamMac sets each RGB channel's black first
         (`lo_th = 0.004`); colour darks may have a real dark tail that anchors the point, rather than v275's flat darks
         crowded above it; the colour curves are less steep near black.
+      - **Scan of all B&W clips with S1** (seiki15, JOB 28 C, 2026-12-29; test only, nothing applied;
+        `tests\2026-12-28-stretch-low-scan`: NOTES.md, `c_table.txt` / `.tsv` = per clip 2025 / current / S1 r: 10 % point,
+        share <= 17, mean, P; `c_sum.txt`; `compare.avs` = all 72 clips, 9903 frames, ~4 GB at open, and
+        `compare_NNN-MMM.avs` per bundle, 0.2-1.6 GB: 2025 r (601 shown as 709) / current r / S1 r interleaved per frame,
+        whole clips, label and frame number top left, 54 fps). The 72 clips whose r 10 % point or share at black was >= 3
+        off 2025 (v275 / v372 excluded): colour and sharp of the repo scripts with `ignore_low = 0.001` in the per-frame
+        `s8_autoLevelsF(filterRadius = 0)` line, everything else unchanged (`vNNN_s1_rc` / `vNNN_s1_r.mp4`; v105 / v107
+        against their `full_nodb` batch render; v107-v109 keep their second call with `ignore_low = 0`). 144 renders, all
+        frame counts match.
+        - 10 % point, S1 minus current: median +1.6 levels (0 .. +14.8); it closes a median 30 % of the gap to 2025
+          (quartiles 19 / 42 %). Mean: median +0.6. Share <= 17: median 0.68 % -> 0.35 %. P unchanged except v352 7.2 ->
+          8.0 %.
+        - Above 2025 with S1 (bright clips whose low end moves a lot): v411 mean 120.3 (2025 116.5, current 107.4), v297
+          139.0 (129.3 / 124.2), v107 64.9 (61.1 / 60.1).
+        - No effect (within 1 level): v97 v352 v266 v276 v269 v22 v112 v131 v81 v316 v340 v315 v371 v91 v346 v375 v259.
+          Among them the dark clips with the highest 2025 P (v276, v340, v266, v269, v352, v315): their darks are most
+          likely flat after `deblockJpeg`, so the 0.1 % and 0.3 % points are almost the same. S1 recovers only about a
+          third of the 2025 black level; the rest needs the full fix above (statistics from the non-deblocked luma) or
+          `full_nodb` per clip.
+        - The 2025 r of v55 has frame 19 twice (the old `deFlickOverlappedInc` bug, 28 frames against 27); the compare
+          files drop its position 20 so the columns stay aligned.
 
 ## Framing (crop)
 
