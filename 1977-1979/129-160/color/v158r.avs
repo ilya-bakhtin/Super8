@@ -12,7 +12,8 @@ ex_v = "z" #ex_uv + "z 128. - * 128. +"
 v158i = v158
 v158 = v158.s8_exprCF(ex_y, ex_u, ex_v)
 # 2025: AutoLevels' scene detection split this clip 0 | 1-39; the split is gone since JOB 28 B (the master now levels the start in d)
-v158 = v158.s8_autoLevelsCF(head = 4, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v158 = v158.s8_autoLevelsCF(head = 4, clamp = true, filterRadius=9, ignore_low=0.003, ignore_high=0.0003)
+v158 = v158.s8_blackMatchCF(13, 19.8)    # cb (user 2026-12-29, tests\2026-12-29-start-black): frames 0-13 take the 2 % luma point 19.8 = the mean of frames 14-23 (measured on this chain, JOB 31)
 #v158a = v158i.autolevels(filterRadius=0, minRng=0, ignore_low=0.003, ignore_high=0.003, gamma=1.3)
 #return v158i.interleave(v158).hist_levels.prefetch
 v158 = v158.adjustSize
