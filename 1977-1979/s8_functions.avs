@@ -956,6 +956,37 @@ function s8_autoLevelsCF(clip c, int "filterRadius", float "ignore_low", float "
     return s8_q8 ? r2.Expr("x 0.5 + floor", "x", "x") : r2
 }
 
+# Black-level match at a colour clip start ("cb", user 2026-12-29 after tests\2026-12-29-start-black, JOB 29 B; with head + clamp in
+# AdjustColorF / s8_autoLevelsCF), for YUV444PS in 8-bit units, after s8_autoLevelsCF. A start levelled by the master's deflicker
+# matches its anchor in the tile means only; its low point can still sit below or above the following frames'. On frames 0 .. last
+# the frame's pct % luma point p (of the luma rounded to 8 bit, as s8_autoLevelsCF measures) goes to ref: the mean pct % point of the
+# clip's following frames, measured once on the clip's chain and written into the block as a number. A toe: luma >= knee unchanged,
+# p -> ref, linear in between; below p shifted by ref - p; clamped to 16 .. 235. Chroma unchanged, other frames unchanged. Same output
+# as the test's sb_blackMatchCF(c, last, ref0, ref1) when ref is its mean of frames ref0 .. ref1 (synthetic check, JOB 31).
+function s8_blackMatchCF(clip c, int last, float ref, float "pct", float "knee")
+{
+    pc = String(Default(pct, 2.0), "%.6f")
+    kn = Default(knee, 100.)
+    global s8_al_count = s8_al_count + 1
+    g  = "s8_bm" + String(s8_al_count)
+    Eval("global " + g + " = c.ExtractY.Expr(" + chr(34) + "x 0.5 + floor" + chr(34) + ", format = " + chr(34) + "Y8" + chr(34) + ")")
+    nl = chr(10)
+    q  = chr(34)
+    v  = g + "_"
+    # ScriptClip rules as in s8_autoLevelsF: current_frame and last kept first, the frame read with Trim(k, -1), names per instance
+    s  = v + "cf = current_frame" + nl + v + "src = last" + nl + \
+         v + "p = Float(YPlaneMin(" + g + ".Trim(" + v + "cf, -1), " + pc + "))" + nl + \
+         v + "kn = max(" + String(kn) + ", " + v + "p + 1.)" + nl + \
+         v + "P = String(" + v + "p, " + q + "%.6f" + q + ")" + nl + \
+         v + "R = " + q + String(ref, "%.6f") + q + nl + \
+         v + "K = String(" + v + "kn, " + q + "%.6f" + q + ")" + nl + \
+         v + "ey = " + q + "x " + q + " + " + v + "P + " + q + " <= x " + q + " + " + v + "R + " + q + " " + q + " + " + v + "P + " + q + " - + x " + q + \
+         " + " + v + "K + " + q + " >= x " + q + " + " + v + "R + " + q + " x " + q + " + " + v + "P + " + q + " - " + q + " + " + v + "K + " + q + " " + q + \
+         " + " + v + "R + " + q + " - * " + q + " + " + v + "K + " + q + " " + q + " + " + v + "P + " + q + " - / + ? ? 16 max 235 min" + q + nl + \
+         v + "cf <= " + String(last) + " ? Expr(" + v + "src, " + v + "ey, " + q + "x" + q + ", " + q + "x" + q + ") : " + v + "src"
+    return ScriptClip(c, s, local = true)
+}
+
 # colorYUV(off_u, off_v) on YUV444PS in 8-bit units (clamped as in 8 bit)
 function s8_offsetUVF(clip c, float "off_u", float "off_v")
 {
