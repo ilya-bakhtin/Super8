@@ -324,12 +324,14 @@ the fixes below. It produces byte-identical files otherwise.
     v71 v74 v75 v76 v81 v90 v93 and 097-128 v97 v101 had 400, which is now the default (until then v71 v74 v93 had 900 in
     the sharp stage). Exception since 2026-12-24: 065-096 v75 has 300 in part 2 and sharp (user, after the ski-pole A/B
     `tests\2026-12-24-v75-poles\sad300`; the 400 render is kept in `sad400\` there);
-  - 2025 look per clip (user 2026-12-28, after the full visual compare): 257-288 v275 and 353-384 v372 are cut from
+  - 2025 look per clip (user 2026-12-28, after the full visual compare): 257-288 v275, 353-384 v372 and (2026-12-29)
+    385-411 v411 are cut from
     `full_nodb` (the scan before `deblockJpeg`, set in the master header where a clip uses it), have no dust filter and
     thSAD 900 in part 2, and thSAD 900 + `UnsharpMaskExpr(500, 5, threshold 1)` in sharp. These "V3" renders reproduce the
     2025 r (`tests\2026-12-27-v275-old\variants`, `tests\2026-12-28-v372-v3`). `deblockJpeg` smooths the darkest outliers, so
     the per-frame stretch's low point rises and clips with flat darks crowded above it lose their shadows (ENHANCEMENTS.md);
-  - `full_nodb` without the rest of V3 (2026-12-29, colour batch): 097-128 v104 v105 v107, 161-192 v190, 193-224 v211 v213.
+  - `full_nodb` without the rest of V3 (2026-12-29, colour batch): 097-128 v104 v105, 193-224 v211 v213 (v107 and v190
+    went back to `full` the same day: the user preferred the previous render).
     Their blocks stretch the levels in 8 bit (gamma 1.5-2.5, offsets, gains), which posterised the deblocked darks into
     black blotches with hard edges (`tests\2026-12-27-blotches`); from the scan before `deblockJpeg` they keep grain as in
     2025. Dust filter, thSAD and sharp stay as in the other clips;
@@ -440,6 +442,10 @@ the fixes below. It produces byte-identical files otherwise.
   001-032 fixed), then `autolevels(filterRadius=9)`. X and Y (1.1–1.9) are the per-clip knobs. The second
   `autolevels` is a no-op after the per-frame one (the curve keeps 16 and 235); it only acts where the
   first is missing (the colour clips of 129-258) or has smaller `ignore_` values (097-128 v107–v110).
+  Since 2026-12-29 (user, after `tests\2026-12-28-stretch-low-scan`) the B&W per-frame stretch has `ignore_low = 0.001`
+  (0.1 % point; was 0.003): `deblockJpeg` smooths the darkest outliers, and with 0.003 the low point rose and the shadows
+  lifted. Exceptions with 0.003: v297 (user: 0.001 overshoots 2025) and the V3 clips v275, v372, v411. The colour clips'
+  `s8_autoLevelsCF` keep 0.003.
   AutoLevels (0.12 Beta03, `plugins64`) is 8-bit only, ignores frame props and drops them from its output.
   - **In float since 2026-12-23** (001-128, user's choice after `tests\2026-12-23-shadows-16bit`, NOTES.md there). The 8-bit f
     had 1-level steps in its smooth darks (SMDegrain removes the grain that hid them). The per-frame stretch (×1.5–2) and the
@@ -620,6 +626,11 @@ the fixes below. It produces byte-identical files otherwise.
     - With the new 709 full-range intermediate, `AdjustColor` decodes 709 and reads the range as limited. Since
       2026-12-21 it sets `_ColorRange = 1` itself, also for clips without `ou` / `ov`. GamMac then gets the same RGB as
       in 2025 (within 3–5 levels, synthetic test).
+    - Since 2026-12-29 `AdjustColorF` reads the f as full range by default (`full = true`; `full = false` = the limited read
+      above). User's choice after `tests\2026-12-29-colour-range` (JOB 30): the limited read clipped mostly through the
+      chroma (median 0.005 % of the pixels, v139 10 %, v239 3.7 %); with the full read GamMac sees a lower-contrast RGB,
+      the rc tone moves by 0.4-2 levels on average, highlights keep their gradation where they clipped. The per-clip
+      offsets, curves and GamMac settings are unchanged.
     - Its way back, `ConvertToYV24()`, stays BT.601, so the colour blocks' output is BT.601 limited range.
     - User's choice 2026-12-21: convert it exactly, for one consistent BT.709 film. A block that calls `AdjustColor`
       (all colour clips, all with GamMac) ends with `vNNN = vNNN.ConvertYUVMatrix("Rec601", "Rec709")` before the BT.709

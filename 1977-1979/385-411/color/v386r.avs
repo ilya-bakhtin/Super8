@@ -2,7 +2,7 @@ import("..\1977-1979.avs")
 v386 = LSMASHVideoSource(dst_dir + "v386f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v386o = v386
-v386 = v386.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v386 = v386.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.5 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "

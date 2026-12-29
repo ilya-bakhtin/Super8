@@ -23,7 +23,6 @@ last = scan1
 assumefps(18)
 
 full = last
-full_nodb = full     # the scan without deblockJpeg (user 2026-12-28, ENHANCEMENTS.md): clips that keep the 2025 look, or whose 8-bit stretch posterises the deblocked darks, take it
 full = full.deblockJpeg()
 
 crop(56, 94, -100, -98)
@@ -452,7 +451,7 @@ v189 = v189.trim(0, 3).deflickOverlappedBck(step = 200, toward_darkest = true, r
 }
 
 if (s8_want("v190")) {
-v190 = full_nodb.trim(9307, 9315)    # without deblockJpeg: its 8-bit stretch posterised the deblocked darks (JOB 28 B)
+v190 = full.trim(9307, 9315)    # (JOB 28 B's scan without deblockJpeg reverted, user 2026-12-29: the previous render is better)
 v190 = v190.crop(left + 60, top + 10, right + 60, bot + 10)
 v190 = v190.trim(0, -1) +\
        v190.trim(1, -1).colorYUV(gain_y = 12) +\

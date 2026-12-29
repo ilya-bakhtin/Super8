@@ -7,7 +7,7 @@ b_ex = undefined
 #v288 = v288.trim(105, -1).loop(v288.frameCount).crop(0, 0, -(v288.width - add_width), 0).stackHorizontal(v288)
 #return v288.histogram.prefetch
 v288o = v288
-v288 = v288.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v288 = v288.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 #v288 = v288.AdjustColor(ou = +4, ov = +0, x=10, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.3, gam_mac=true, b_expr=b_ex)#,\
 #                       bluePoints="0,0, 26,0, 40,7, 48,33, 66,57, 86,86, 107,107, 160,160, 160,160, 170,170, 180,180, 200,200, 220,220, 255,255",\
 #                       redPoints="0,0, 26,0, 40,7, 48,33, 66,57, 86,86, 107,107, 160,160, 160,160, 170,170, 180,180, 200,200, 220,220, 255,255")

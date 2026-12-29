@@ -450,7 +450,7 @@ import("..\common.avs")
 v33 = LSMASHVideoSource(dst_dir + "v33f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v33o = v33
-v33 = v33.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v33 = v33.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -471,7 +471,7 @@ return v33.prefetch
 v34 = LSMASHVideoSource(dst_dir + "v34f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v34o = v34
-v34 = v34.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v34 = v34.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -492,7 +492,7 @@ return v34.prefetch
 v35 = LSMASHVideoSource(dst_dir + "v35f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v35o = v35
-v35 = v35.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v35 = v35.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -513,7 +513,7 @@ return v35.prefetch
 v36 = LSMASHVideoSource(dst_dir + "v36f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v36o = v36
-v36 = v36.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v36 = v36.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -534,7 +534,7 @@ return v36.prefetch
 v37 = LSMASHVideoSource(dst_dir + "v37f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v37o = v37
-v37 = v37.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v37 = v37.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -555,7 +555,7 @@ return v37.prefetch
 v38 = LSMASHVideoSource(dst_dir + "v38f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v38o = v38
-v38 = v38.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v38 = v38.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -576,7 +576,7 @@ return v38.prefetch
 v39 = LSMASHVideoSource(dst_dir + "v39f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v39o = v39
-v39 = v39.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v39 = v39.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -597,7 +597,7 @@ return v39.prefetch
 v40 = LSMASHVideoSource(dst_dir + "v40f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v40o = v40
-v40 = v40.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v40 = v40.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -618,7 +618,7 @@ return v40.prefetch
 v41 = LSMASHVideoSource(dst_dir + "v41f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v41o = v41
-v41 = v41.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v41 = v41.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -639,7 +639,7 @@ return v41.prefetch
 v42 = LSMASHVideoSource(dst_dir + "v42f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v42o = v42
-v42 = v42.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v42 = v42.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -660,7 +660,7 @@ return v42.prefetch
 v43 = LSMASHVideoSource(dst_dir + "v43f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v43o = v43
-v43 = v43.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v43 = v43.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -681,7 +681,7 @@ return v43.prefetch
 v44 = LSMASHVideoSource(dst_dir + "v44f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v44o = v44
-v44 = v44.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v44 = v44.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -702,7 +702,7 @@ return v44.prefetch
 v45 = LSMASHVideoSource(dst_dir + "v45f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v45o = v45
-v45 = v45.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v45 = v45.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -723,7 +723,7 @@ return v45.prefetch
 v46 = LSMASHVideoSource(dst_dir + "v46f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v46o = v46
-v46 = v46.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v46 = v46.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -744,7 +744,7 @@ return v46.prefetch
 v47 = LSMASHVideoSource(dst_dir + "v47f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v47o = v47
-v47 = v47.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v47 = v47.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -765,7 +765,7 @@ return v47.prefetch
 v48 = LSMASHVideoSource(dst_dir + "v48f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v48o = v48
-v48 = v48.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v48 = v48.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -786,7 +786,7 @@ return v48.prefetch
 v49 = LSMASHVideoSource(dst_dir + "v49f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v49o = v49
-v49 = v49.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v49 = v49.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -807,7 +807,7 @@ return v49.prefetch
 v50 = LSMASHVideoSource(dst_dir + "v50f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v50o = v50
-v50 = v50.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v50 = v50.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -828,7 +828,7 @@ return v50.prefetch
 v51 = LSMASHVideoSource(dst_dir + "v51f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v51o = v51
-v51 = v51.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v51 = v51.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -849,7 +849,7 @@ return v51.prefetch
 v52 = LSMASHVideoSource(dst_dir + "v52f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v52o = v52
-v52 = v52.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v52 = v52.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -870,7 +870,7 @@ return v52.prefetch
 v53 = LSMASHVideoSource(dst_dir + "v53f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v53o = v53
-v53 = v53.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v53 = v53.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -891,7 +891,7 @@ return v53.prefetch
 v54 = LSMASHVideoSource(dst_dir + "v54f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v54o = v54
-v54 = v54.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v54 = v54.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -912,7 +912,7 @@ return v54.prefetch
 v55 = LSMASHVideoSource(dst_dir + "v55f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v55o = v55
-v55 = v55.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v55 = v55.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -933,7 +933,7 @@ return v55.prefetch
 v56 = LSMASHVideoSource(dst_dir + "v56f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v56o = v56
-v56 = v56.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v56 = v56.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -954,7 +954,7 @@ return v56.prefetch
 v57 = LSMASHVideoSource(dst_dir + "v57f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v57o = v57
-v57 = v57.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v57 = v57.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -975,7 +975,7 @@ return v57.prefetch
 v58 = LSMASHVideoSource(dst_dir + "v58f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v58o = v58
-v58 = v58.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v58 = v58.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -996,7 +996,7 @@ return v58.prefetch
 v59 = LSMASHVideoSource(dst_dir + "v59f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v59o = v59
-v59 = v59.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v59 = v59.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -1017,7 +1017,7 @@ return v59.prefetch
 v60 = LSMASHVideoSource(dst_dir + "v60f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v60o = v60
-v60 = v60.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v60 = v60.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -1039,7 +1039,7 @@ v61 = LSMASHVideoSource(dst_dir + "v61f.mp4").s8_lumaF()      # luma in float, 8
 b_ex = undefined
 #b_ex = "z x 1.5 * > z y 1.5 * > & z x y + 2. / - 2. / z ?"
 v61o = v61
-v61 = v61.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v61 = v61.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -1060,7 +1060,7 @@ return v61.prefetch
 v62 = LSMASHVideoSource(dst_dir + "v62f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v62o = v62
-v62 = v62.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v62 = v62.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -1081,7 +1081,7 @@ return v62.prefetch
 v63 = LSMASHVideoSource(dst_dir + "v63f.mp4").s8_lumaF()      # luma in float, 8-bit units (f: 12 bit, 2026-12-23)
 b_ex = undefined
 v63o = v63
-v63 = v63.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v63 = v63.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 ex_pfx = "0.1 P0^ 0.9 P1^ 1. 1.7 / G0^ 1.5 G1^ P0 G0 ^ VP0^ P1 G1 ^ VP1^ VP1 VP0 - D^ "
 ex_y = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? 219. * 16. +"
 ex_uv = ex_pfx + "x 16. - 219. / V@ P0 < V G0 ^ V P1 > V G1 ^ V P0 - D * P1 P0 - / VP0 + ? ? V 0.001 max / 3. min "
@@ -1107,7 +1107,7 @@ b_ex = undefined
 #v64 = v64.trim(105, -1).loop(v64.frameCount).crop(0, 0, -(v64.width - add_width), 0).stackHorizontal(v64)
 #return v64.histogram.prefetch
 v64o = v64
-v64 = v64.s8_autoLevelsF(filterRadius=0, ignore_low=0.003, ignore_high=0.003)
+v64 = v64.s8_autoLevelsF(filterRadius=0, ignore_low=0.001, ignore_high=0.003)
 #v64 = v64.AdjustColor(ou = -4, ov = -0, x=500, y=10, w=-10, h=-10, lo_th=0.004, hi_th=0.004, lock_chan=1, sat=1.3, gam_mac=true, b_expr=b_ex)#,\
 #                      bluePoints="0,0, 26,0, 40,7, 48,33, 66,57, 86,86, 107,107, 130,130, 150,150, 170,170, 180,180, 200,200, 220,220, 255,255",\
 #                      redPoints="0,0, 26,0, 40,7, 48,33, 66,57, 86,86, 107,107, 130,130, 150,150, 170,170, 180,180, 200,200, 220,220, 255,255")

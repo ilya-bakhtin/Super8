@@ -766,8 +766,9 @@ function s8_rgb8(clip r, clip g, clip b, string ex)
 }
 
 # = AdjustColor on YUV444PS in 8-bit units (s8_yuvF). Same parameters; the input is read as BT.709 limited range (as AdjustColor reads
-# the 12-bit f; full = true: as full range, the f's real range, test 2026-12-29, default false = unchanged), the way back is BT.601
-# limited range (as AdjustColor's ConvertToYV24). GamMac and Curves (GradationCurve) are 8-bit
+# the 12-bit f, full = false) or as full range, the f's real range (full = true, the default since 2026-12-29: user after the test
+# tests\2026-12-29-colour-range, JOB 30; GamMac sees a lower-contrast RGB, nothing clipped), the way back is BT.601 limited range
+# (as AdjustColor's ConvertToYV24). GamMac and Curves (GradationCurve) are 8-bit
 # RGB only and act per channel as a curve: the float RGB goes through them twice, rounded down and one level up, stacked under the
 # rounded frame that GamMac analyses (its window stays in that frame: the curve of the frame itself), and the two results are
 # interpolated with the fraction. s8_q8: the rounded frame's result is used (= the 8-bit chain).
@@ -808,7 +809,7 @@ function AdjustColorF(clip c, int "ou", int "ov", float "red", float "grn", floa
     sat = Default(sat, 1)
     sat_0 = Default(sat_0, 1)
     matrix = Default(matrix, "Rec709")
-    full = Default(full, false)
+    full = Default(full, true)
 
     yy = c.ExtractY
     uu = c.ExtractU
