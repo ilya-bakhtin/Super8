@@ -14,6 +14,7 @@ v289 = v289.Trim(0, 104) + v289w.Trim(105, -1) + v289.Trim(106, 0)     # frame 1
 # swings fast there, the compensated neighbours don't match, so the filter took its light edge for bright specks and filled them
 # with dark arm / shadow pixels (dark blobs with light rims, with and without wide = 48)
 v289 = v289.spotKeepRect(v289d, 105, 105, 790, 800, 860, 930)
+v289 = v289.spotKeepRect(v289d, 105, 105, 860, 975, 910, 1105)     # the same on the light notch and block of the arm / hand below it (JOB 29 A2)
 v289 = v289.Filter(th_SAD=300, th_SADC=300, dct=1, tr=3, RefineMotion=false, contrasharp=false, blksize=16, overlap=8,\
                                truemotion=false, sigma_y=0, sigma_c=0, prefilter=2, out16=true)
 # 12-bit lossless f (2026-12-23): SMDegrain's 16-bit result is kept for the colour stage, which works in float (s8_functions)
