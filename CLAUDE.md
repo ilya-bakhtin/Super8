@@ -296,6 +296,13 @@ the fixes below. It produces byte-identical files otherwise.
   - With it, everything except RIFE is byte-identical on both machines. A synthetic suite of 32 cases showed every other filter
     identical on AMD and Intel: float Expr, masktools, RgTools, DePan(Estimate), DeScratch, Deflicker, SmoothD2, Deshaker, the
     colour chain. So were v32 parts 1 and 2 with a fixed count.
+  - Exception found 2026-12-30 (seiki15, `tests\2026-12-30-v107-d-repro`, NOTES.md there): part 1's scratch repairs are not
+    reproducible from one process to the next, on either machine. Two renders of the unchanged 097-128 `v107-1.avs` differ in
+    every frame, only where `deScratchFilm` / `deScratchMC` changed the picture: 0-0.66 % of the pixels, luma, up to 64
+    levels; the same without `Prefetch`. Cause: DePanEstimate (the film weave in both filters) gives slightly different
+    estimates in separate processes (frame 1 dx −0.75 vs −0.74), most likely through FFTW's timed planning (`FFTW_MEASURE`);
+    within one process it is stable. A borderline line then crosses a detection threshold. The rest of part 1 (master block,
+    RGB conversion, Deshaker), part 2 and the colour stage stay byte-identical on the same input. v32 had matched by chance.
   - 12 made seiki15's part 2 65 % slower; 1 (= `mt=false`) slows SMDegrain. Laptop renders made before this (12 strips) cannot be
     reproduced bit-exactly any more. The other films' `common.avs` copies don't have the line.
 - Media (`*.mov`, `*.mp4`, `*.avi`, `*.lwi`, `*.tiff`), `*.exe` and `*.bak` are git-ignored. Tracked:

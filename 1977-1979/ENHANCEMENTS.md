@@ -47,7 +47,9 @@ log and file list in `tests\2026-12-29-rerender\`: `j31.py`, `j31.log`, `j31_fin
   the re-run took 30 s. Did not repeat.
 - v107's d from before the colour batch (laptop, 2026-12-22) differs from today's seiki15 render in 0.1-0.45 % of the
   pixels on 19 of 23 frames (up to 54 levels; scratch repairs), although part 1 (scripts, `deScratchFilm`, `deScratchMC`)
-  has not changed since 5ca8801c. Reproducibility check: `tests\2026-12-30-v107-d-repro` (seiki15, running).
+  has not changed since 5ca8801c. Check (seiki15, `tests\2026-12-30-v107-d-repro`, NOTES.md there): part 1 itself varies
+  from run to run (two runs of the same script differ as much), only in the scratch repairs; DePanEstimate's weave
+  estimate changes between processes. Not a script change; CLAUDE.md (mvtools / determinism) and the open item below.
 - Speed on seiki15: B&W about 2 s per frame (colour 0.35, sharp about 1.7); v256's colour stage 5.8 s per frame (32.5 on
   2026-12-24).
 - To look at: v173 cb (not in the cb test), v175 cb (matches the start to frames 4-5 only), v411 V3, v107 and v190, and
@@ -119,7 +121,12 @@ Still open (user's call):
 - **v239 frames 0-1**: frame 0 is the tail of the previous shot (a cut candidate); frame 1's film damage turns into blue /
   orange blotches with sat 2.1 (range item below). Not investigated.
 - **v284 start**: maybe a re-render with 720p donor frames, later.
-- **v107 part 1 reproducibility** (JOB 31 above): check running.
+- **Part 1 is not reproducible** (v107 check, JOB 31 above): DePanEstimate's film-weave estimate differs slightly between
+  processes (most likely FFTW's timed planning), so borderline scratch repairs switch on or off: 0-0.66 % of the pixels
+  per frame, luma, up to 64 levels, on either machine. The existing d files are valid; only a part-1 re-render gives
+  another sample, and an A/B test of a part-1 change carries this noise. Possible fixes: the weave estimated once per clip
+  and stored as a log next to the pass-1 log (DePan reads logs; no plugin change), or DePanEstimate rebuilt with
+  `FFTW_ESTIMATE`. User's call.
 - On the TV: colour matrix and the AutoLevels scene splits (kept as they are).
 - Decided and applied, kept here for the numbers: the colour start black level (cb, JOB 31; `tests\2026-12-29-start-black`;
   the crushed first frames of v158 / v191 come from the sharp stage, not fixed) and the B&W stretch low point 0.001 (S1,
