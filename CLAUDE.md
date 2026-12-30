@@ -445,7 +445,8 @@ the fixes below. It produces byte-identical files otherwise.
   Since 2026-12-29 (user, after `tests\2026-12-28-stretch-low-scan`) the B&W per-frame stretch has `ignore_low = 0.001`
   (0.1 % point; was 0.003): `deblockJpeg` smooths the darkest outliers, and with 0.003 the low point rose and the shadows
   lifted. Exceptions with 0.003: v297 (user: 0.001 overshoots 2025) and the V3 clips v275, v372, v411. The colour clips'
-  `s8_autoLevelsCF` keep 0.003.
+  `s8_autoLevelsCF` keep 0.003. Rendered with the full-range read below in JOB 31 (seiki15, 2026-12-30: rc and r of all
+  clips; the previous files are in `wrk\1977-1979\prev-2026-12-29\`, details in ENHANCEMENTS.md).
   AutoLevels (0.12 Beta03, `plugins64`) is 8-bit only, ignores frame props and drops them from its output.
   - **In float since 2026-12-23** (001-128, user's choice after `tests\2026-12-23-shadows-16bit`, NOTES.md there). The 8-bit f
     had 1-level steps in its smooth darks (SMDegrain removes the grain that hid them). The per-frame stretch (×1.5–2) and the

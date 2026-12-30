@@ -34,12 +34,31 @@ Applied 2026-12-29 (rendered on seiki15, working folder updated):
 - **v289 frame 105**: the speck near the boy's shoulder and two darkened light edges of the arm / hand, from the dust
   filter; the d kept in two rectangles (JOB 29 A / A2; 696b849d, 2e60e21e). Item 5, v289.
 
+Applied 2026-12-30 (JOB 31, seiki15, 2026-12-29 22:01 to 2026-12-30 13:29; scripts 927b7d9d and 657563cf..e0907b8a; driver,
+log and file list in `tests\2026-12-29-rerender\`: `j31.py`, `j31.log`, `j31_final.txt`):
+- What: rc and r of all 125 colour clips (full-range read; cb in v158 v173 v175 v188 v198) and of the 280 B&W clips
+  (`ignore_low = 0.001`; v297 and the V3 clips keep 0.003); v107 and v190 back to `full` (d, f, rc, r); v411 V3 (d, f, rc,
+  r). The user's verdicts are below.
+- 822 files replaced. The previous ones are in `wrk\1977-1979\prev-2026-12-29\` (41.9 GB; nothing deleted). 686 rendered;
+  v190's d and f from before the colour batch moved back (framemd5 = the repo part 1 / part 2); 134 JOB 28 C renders
+  (67 B&W clips, rc and r) moved in after the first 5 frames matched the repo scripts (framemd5). Every file: frame count
+  = the previous file's, silent AAC track; checked when written and again after the run.
+- One hang: v401's sharp render (ffmpeg at the open, no progress, 0 CPU for 14 min). Stopped, the previous r restored,
+  the re-run took 30 s. Did not repeat.
+- v107's d from before the colour batch (laptop, 2026-12-22) differs from today's seiki15 render in 0.1-0.45 % of the
+  pixels on 19 of 23 frames (up to 54 levels; scratch repairs), although part 1 (scripts, `deScratchFilm`, `deScratchMC`)
+  has not changed since 5ca8801c. Reproducibility check: `tests\2026-12-30-v107-d-repro` (seiki15, running).
+- Speed on seiki15: B&W about 2 s per frame (colour 0.35, sharp about 1.7); v256's colour stage 5.8 s per frame (32.5 on
+  2026-12-24).
+- To look at: v173 cb (not in the cb test), v175 cb (matches the start to frames 4-5 only), v411 V3, v107 and v190, and
+  the full-range colour look overall.
+
 User verdicts on the eye-check list (2026-12-29; recorded only, the work starts after all verdicts):
 - Black level at the colour clip starts: cb is the best (`tests\2026-12-29-start-black`); it goes to v158, v173, v175, v188,
   v198 (below). Applied 2026-12-29 (seiki15, JOB 31 A, 657563cf..e0907b8a): `s8_blackMatchCF(last, ref)` in
   s8_functions, references measured on the new chain (full read): v158 0-13 -> 19.8, v173 0-12 -> 23.8 (not in the test;
   to look at), v175 0-3 -> 29 (its whole clip sits higher: cb only matches the start to frames 4-5), v188 0-2 -> 22.8,
-  v198 0-12 -> 18.4 (+ head 3, clamp). Each script equals the test chain (framemd5). Renders in JOB 31.
+  v198 0-12 -> 18.4 (+ head 3, clamp). Each script equals the test chain (framemd5). Rendered in JOB 31 (above).
 - Colour batch, the previous render is better in: v107 (its batch change: cut from `full_nodb`); v190 (cut from
   `full_nodb`; the previous render has the posterised darks, P 39.9 % in d). Both go back to `full`. v138 (master Bck at
   the start; colour: scene split removed + head 3) was flagged too, then kept (below).
@@ -90,26 +109,23 @@ User verdicts on the eye-check list (2026-12-29; recorded only, the work starts 
     map, already in the d, which sat 2.1 turns into blue / orange blotches in the current r (2025 r frame 1 clean). The
     master deflickers 0-1 together. Not investigated (`thumbs\v239_{d,f,r,2025}_all.png`).
   - **User 2026-12-29: full range looks better, even without changing the UV offsets.** `full = true` is the default since
-    927b7d9d; all colour clips re-render in JOB 31 (with cb, B&W 0.001, v107 / v190 back to `full`, v411 V3).
+    927b7d9d; all colour clips re-rendered in JOB 31 (above; with cb, B&W 0.001, v107 / v190 back to `full`, v411 V3).
 
 Still open (user's call):
-- **Black level at the colour clip starts** (side effect of the colour batch): look at v175, v188, v191, v158, v198 in the
-  batch `compare.avs`; v132 (D 6.4 -> 7.7) and v179 (gains little) by eye too. A fix is tested and ready
-  (`tests\2026-12-29-start-black\compare.avs`, variant cb: clamp + a black-level match to the later frames; removes the
-  bump in all six test clips). The crushed first frames of v158 / v191 come from the sharp stage, not fixed. Tone and
-  colour, "Colour batch result". User: cb is the best (verdicts below).
-- **Stretch low point for B&W** (deblock darkens flat darks): `ignore_low = 0.001` (S1) per clip or everywhere. Test
-  renders of all 72 affected clips: `tests\2026-12-28-stretch-low-scan\compare.avs` (2025 / current / S1, also per
-  bundle). S1 closes a median 30 % of the gap to 2025; no effect on 17 clips, among them the darkest; above 2025 on v411,
-  v297, v107. Tone and colour, v275.
-- **Cuts**: washed / dark camera-start frames v284 0, v351 0, v308 0-1, v94 5-6, v74 5-6; colour film v155 0-1 (washed
-  whip pan), v235 0 (a frame of another shot), v151 0 (hazy), v161 25 (start of a whip pan); torn splice frames v207 47,
-  v231 41, v236 15. Tone and colour.
-- **v274 frame 210** (last frame, blocky dust-filter patches): a window over the feet only (would show black specks there,
-  no blocks); the whole frame from the d would bring back dozens of specks. Item 7.
-- **Ski poles** v39, v40, v48, v71: no decision (v75 has thSAD 300). v100's gate-hair repair cuts pole pieces on 24 and
-  30-35 (as 2025); it stays, the hair is on the whole clip. Item 7.
-- **v31 buttons**: left as is (user). v212: left as is.
+- **Cuts** not yet in `combined\1977-1979.avs`: v151 0, v308 0-1, v284 1; mid-clip v94 5-6, v74 5-6 (v73 4-5 similar);
+  and the `v129_160` line still lists v153-v155. When assembling (verdicts below; candidates in Tone and colour).
+- **v100 poles** on frames 44-46 and 59-61, outside the 4 rectangles: cause not checked (part 1, dust filter or gate-hair
+  mask). Item 7.
+- **v239 frames 0-1**: frame 0 is the tail of the previous shot (a cut candidate); frame 1's film damage turns into blue /
+  orange blotches with sat 2.1 (range item below). Not investigated.
+- **v284 start**: maybe a re-render with 720p donor frames, later.
+- **v107 part 1 reproducibility** (JOB 31 above): check running.
+- On the TV: colour matrix and the AutoLevels scene splits (kept as they are).
+- Decided and applied, kept here for the numbers: the colour start black level (cb, JOB 31; `tests\2026-12-29-start-black`;
+  the crushed first frames of v158 / v191 come from the sharp stage, not fixed) and the B&W stretch low point 0.001 (S1,
+  JOB 31; `tests\2026-12-28-stretch-low-scan`: S1 closes a median 30 % of the gap to 2025, no effect on 17 clips, among
+  them the darkest; above 2025 on v411, v297, v107). Left as they are (user): v274 frame 210, ski poles v39 v40 v48 v71,
+  v31 buttons, v212.
 
 ## Scratch and dust removal (`spots.avs`)
 
