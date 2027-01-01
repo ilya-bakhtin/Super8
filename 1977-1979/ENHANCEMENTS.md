@@ -50,11 +50,29 @@ log and file list in `tests\2026-12-29-rerender\`: `j31.py`, `j31.log`, `j31_fin
   has not changed since 5ca8801c. Check (seiki15, `tests\2026-12-30-v107-d-repro`, NOTES.md there): part 1 itself varies
   from run to run, on both machines. Cause (2026-12-31, after a first reading that blamed DePanEstimate): a bug in
   `deScratchBlock` with `ratio` (merge through a mask 1/3 the block's size, so garbage outside its corner), called only in
-  v107 and v109. CLAUDE.md (mvtools / determinism) and the open item below.
+  v107 and v109. Fixed and both clips re-rendered in JOB 32 (below).
 - Speed on seiki15: B&W about 2 s per frame (colour 0.35, sharp about 1.7); v256's colour stage 5.8 s per frame (32.5 on
   2026-12-24).
-- To look at: v173 cb (not in the cb test), v175 cb (matches the start to frames 4-5 only), v411 V3, v107 and v190, and
-  the full-range colour look overall.
+- To look at: v173 cb (not in the cb test), v175 cb (matches the start to frames 4-5 only), v411 V3, v107 (now JOB 32's
+  render) and v190, and the full-range colour look overall.
+
+Applied 2027-01-01 (JOB 32, seiki15; fix e1a7b123; driver, logs and NOTES.md in `tests\2027-01-01-v107-v109-fix\`):
+- `deScratchBlock` with `ratio` fixed: the mask is scaled back with the block (`PointResize`), so the merge no longer reads
+  past it. The result is the descratched block everywhere; the block stays at 1/3 resolution, as in every render before
+  (CLAUDE.md, mvtools / determinism). Real data: the first ratio call of v107 and of v109, 3 processes each, 1 result,
+  equal to `b = b_ds`.
+- 097-128 v107 and v109 re-rendered (d, f, rc, r). The previous files are in `wrk\1977-1979\prev-2027-01-01\` (nothing
+  deleted). Frame counts (23, 34), AAC track and stream tags as before; a second run of part 1 gives the same frames (0-19).
+- New vs previous, luma (chroma unchanged):
+  - d: in the block and around it (v107 25 % of the block's pixels, mean |diff| 0.84, max 66; v109 29 %, 1.39, 115).
+    Outside, mean |diff| below 0.001; v109 frames 8-13 up to 0.033 (scratch repairs elsewhere).
+  - f: part 2's motion search spreads it a little (outside: mean |diff| 0.01-0.17; v109 up to 0.87, 1.36 on frame 10).
+  - rc: the per-frame stretch sees a different block, so the rest of the frame moves by -0.02..-0.10 levels on most frames
+    (v109 frame 10 +0.85, still between its neighbours on a rising ramp).
+  - r: the sharp stage turns that into grain-level differences over the whole frame (outside the block mean |diff| 1.8-3.0
+    on the shifted frames, signed at most 0.09, v109 frame 10 +0.41). The sharp stage itself reproduces exactly.
+  - Render times on seiki15: v107 d 75 s, f 136, rc 16, r 54; v109 d 112, f 130, rc 22, r 70.
+- To look at: v107 and v109, the strip near the bottom left (raw clip x 300-399 / 230-359, the bottom 450 / 480 rows).
 
 User verdicts on the eye-check list (2026-12-29; recorded only, the work starts after all verdicts):
 - Black level at the colour clip starts: cb is the best (`tests\2026-12-29-start-black`); it goes to v158, v173, v175, v188,
@@ -122,12 +140,6 @@ Still open (user's call):
 - **v239 frames 0-1**: frame 0 is the tail of the previous shot (a cut candidate); frame 1's film damage turns into blue /
   orange blotches with sat 2.1 (range item below). Not investigated.
 - **v284 start**: maybe a re-render with 720p donor frames, later.
-- **`deScratchBlock` with `ratio`** (v107 check, JOB 31 above; CLAUDE.md, mvtools / determinism): v107 and v109 (097-128,
-  `ratio = 3`, twice each) get a random mix of the descratched and the plain block in every render, outside the block's
-  top-left third (19-21 % of the block's pixels, up to 36 levels); the intended result is the descratched block
-  everywhere. Fix: make the mask after the resize back (= `b = b_ds`; seiki15: deterministic, identical to it). Changes
-  v107 and v109 inside their blocks (and slightly the weave-based repairs elsewhere in them): d, f, rc, r again. User's
-  call. DePanEstimate is deterministic (seiki15, laptop).
 - On the TV: colour matrix and the AutoLevels scene splits (kept as they are).
 - Decided and applied, kept here for the numbers: the colour start black level (cb, JOB 31; `tests\2026-12-29-start-black`;
   the crushed first frames of v158 / v191 come from the sharp stage, not fixed) and the B&W stretch low point 0.001 (S1,

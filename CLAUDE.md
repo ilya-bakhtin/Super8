@@ -296,15 +296,17 @@ the fixes below. It produces byte-identical files otherwise.
   - With it, everything except RIFE is byte-identical on both machines. A synthetic suite of 32 cases showed every other filter
     identical on AMD and Intel: float Expr, masktools, RgTools, DePan(Estimate), DeScratch, Deflicker, SmoothD2, Deshaker, the
     colour chain. So were v32 parts 1 and 2 with a fixed count.
-  - Exception (found 2026-12-30/31, `tests\2026-12-30-v107-d-repro`, NOTES.md and `depan\` there): `deScratchBlock(...,
-    ratio = N)` (s8_functions) gives a different result in every process. With `ratio` != 1 the mask is made from the block
-    downscaled by N, but `mt_merge` uses it on the block resized back, so outside the mask's top-left 1/N corner it reads past
-    the mask frame (garbage). The mask is all zero, so the intended result is the descratched block everywhere. Only 097-128
-    v107 and v109 call it with `ratio` (3, twice each); their d (and so f, rc, r) are random samples inside the block
-    (seiki15: 19-21 % of the block's pixels, up to 36 levels; laptop synthetic: 4 runs, 4 results, the corner and the rest
-    of the frame identical). The block also feeds `deScratchFilm`'s line pattern, so the weave estimate and repairs elsewhere
-    in the clip shift slightly too. DePanEstimate itself is deterministic (seiki15 and laptop, 6 and 24 processes, same
-    DLLs); a first reading on 2026-12-30 had blamed it. Every other clip is unaffected.
+  - Former exception, fixed 2027-01-01 (e1a7b123; found 2026-12-30/31, `tests\2026-12-30-v107-d-repro`, NOTES.md and
+    `depan\` there): `deScratchBlock(..., ratio = N)` (s8_functions) gave a different result in every process. With `ratio`
+    != 1 the mask was made from the block downscaled by N, but `mt_merge` used it on the block resized back, so outside the
+    mask's top-left 1/N corner it read past the mask frame (garbage). The mask is all zero, so the intended result is the
+    descratched block everywhere; the fix scales the mask back with the block (`PointResize`). The block stays at 1/N
+    resolution, as in every render before. Only 097-128 v107 and v109 call it with `ratio` (3, twice each), and no other
+    film's copy has the function. Their d (and so f, rc, r) were random samples inside the block (seiki15: 19-21 % of the
+    block's pixels, up to 36 levels; laptop synthetic: 4 runs, 4 results). The block also feeds `deScratchFilm`'s line
+    pattern, so the weave estimate and repairs elsewhere in the clip shifted slightly too. Both clips were re-rendered with
+    the fix (JOB 32, ENHANCEMENTS.md). DePanEstimate itself is deterministic (seiki15 and laptop, 6 and 24 processes, same
+    DLLs); a first reading on 2026-12-30 had blamed it.
   - 12 made seiki15's part 2 65 % slower; 1 (= `mt=false`) slows SMDegrain. Laptop renders made before this (12 strips) cannot be
     reproduced bit-exactly any more. The other films' `common.avs` copies don't have the line.
 - Media (`*.mov`, `*.mp4`, `*.avi`, `*.lwi`, `*.tiff`), `*.exe` and `*.bak` are git-ignored. Tracked:
