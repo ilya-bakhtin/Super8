@@ -437,6 +437,9 @@ function deScratchBlock(clip c, clip "in_mask", clip "in_block", int "x", int "w
         {
             b = b.spline64Resize(w, h)
             b_ds = b_ds.spline64Resize(w, h)
+            # The mask was made at the downscaled size: at w / ratio x h / ratio, mt_merge read past it
+            # (garbage, a different result in every process; fixed 2027-01-01, only 097-128 v107 and v109 use ratio).
+            mask = mask.PointResize(w, h)
         }
         b = b_ds.mt_merge(b, mask, luma = true)
     }
