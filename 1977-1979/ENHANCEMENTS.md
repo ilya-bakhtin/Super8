@@ -140,7 +140,12 @@ Still open (user's call):
 - **v239 frames 0-1**: frame 0 is the tail of the previous shot (a cut candidate); frame 1's film damage turns into blue /
   orange blotches with sat 2.1 (range item below). Not investigated.
 - **v284 start**: maybe a re-render with 720p donor frames, later.
-- On the TV: colour matrix and the AutoLevels scene splits (kept as they are).
+- On the TV: colour matrix and the AutoLevels scene splits (kept as they are). Also the sharp stage's halos: rc is exactly
+  16..235, but `UnsharpMaskPreF` 500 clamps only at 0..255, so r has luma below 16 / above 235 that a limited-range
+  display clips (the user saw a full-range histogram in the 001-032 r, 2027-01-01). JOB 33 (seiki15,
+  `tests\2027-01-01-r-range\`, all frames of v1-v32): clip medians 0.86 % below 16 and 1.59 % above 235, 2025 r 0.77 / 1.72,
+  JOB 31's previous r (0.003) 1.12 / 1.59. Edge halos and texture peaks, no clipped areas (`sheet_v5_f6.png`: roof slat
+  gaps, window frames, sky along the roof edge). Worst: v5 3.8 % below 16, v6 3.2 % above 235. Not changed.
 - Decided and applied, kept here for the numbers: the colour start black level (cb, JOB 31; `tests\2026-12-29-start-black`;
   the crushed first frames of v158 / v191 come from the sharp stage, not fixed) and the B&W stretch low point 0.001 (S1,
   JOB 31; `tests\2026-12-28-stretch-low-scan`: S1 closes a median 30 % of the gap to 2025, no effect on 17 clips, among
