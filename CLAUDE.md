@@ -129,6 +129,26 @@ Suffixes: `m` = delogo output, `d` = deshaked before spot removal (001-032), `f`
   Clips are concatenated in batch groups (`v001_032 + …`). The script is often left in a
   comparison state (`interleave` with an older transfer) — check the final `return`/`last` before
   rendering.
+  1977-1979 since 2027-01-02 (user's choice of layout), four parts:
+  - `combined/clips.avs`: the clip lines of the film with their cuts, one `if (c8_want("NNN-MMM"))` block per section,
+    loads with `threads = 1` (~20 MB per clip instead of ~95). The importer sets `global c8_section` (`"all"` = every
+    section).
+  - `combined/1977-1979.avs`: only the A/B comparison with the 2019 720p render. `global c8_section` at the top selects
+    the 720p block (`if (c8_inA)` .. `c8_inE`; 225-256 joins B and C), the section's list of 720p frames, its clips
+    (`Import` of clips.avs) and its `v1` line: switching the compared section = changing that one line. The clips the
+    2019 render left out (v59, v117, v316, v325) are loaded but not in the `v1` lines.
+  - `combined/final.avs`: the film. Every clip through `FR` at its 2019 rate (user 2027-01-02): `vNNN.FR(r)`, `FR` =
+    18; `FR_RIFE` / `FR_MVT` take `fps_in` (factor 60 / r, e.g. 15/4 for 16). The rates are the 2019 part scripts'
+    `assumefps` (seiki15 JOB 35 rebuilt the 2019 render from them, `tests\2027-01-02-rates`; the 720p blocks have the
+    same rates, except v239 = 16): 278 clips at 18, 68 at 16, 58 at 12, v293 v310 at 14, v337 at 8, v132 at 24 (no
+    conversion in 2019). No 2019 rate (left out of the 2019 render): v59, v117, v214-v225, v316 = 18 (user), v325 = 12
+    (both neighbours). v153-v155 are left out, v006 keeps `FR_MVT`. 87,477 frames at 60 fps (24.3 min).
+  - `combined/final/1977-1979-NNN-MMM.avs` (13 sections: set `c8_section`, import final.avs) and
+    `combined/render-final.bat <NAS dir> [section ...]`: renders the sections through `render-step.bat` and joins them
+    with ffmpeg's concat demuxer (stream copy) into `<NAS dir>\1977-1979.mp4`; with sections named, only those (no
+    join). One section = 32 clips in RAM, and a failed render costs one section. All sections on one machine (RIFE).
+    Checked with blank clips (2027-01-02): all 13 comparison sections give the same v0 / v1 lengths as before, all 13
+    final sections the expected frame counts; the batch flow with stub render-steps.
 
 ## Deflicker (`deflick_overlapped.avs`)
 
@@ -204,7 +224,8 @@ the fixes below. It produces byte-identical files otherwise.
   `rem`-ed in and out depending on which stages need re-rendering). 1977-1979 has it from 129-160 on.
 - One stage for the whole batch: `<stage>\render.bat <NAS dir>` (calls `render-step.bat` per clip).
   Deshake pass 2: `deshake\render-1.bat <NAS dir>`; in 1977-1979 001-032 followed by `deshake\render-2.bat <NAS dir>`.
-- Final: `combined\render-step.bat <NAS dir> <film>`.
+- Final: `combined\render-step.bat <NAS dir> <film>`. 1977-1979: `combined\render-final.bat <NAS dir> [section ...]`
+  (`combined\render-step.bat` with `1977-1979` would render the A/B comparison).
 - Toolchain: AviSynth+ (64-bit) with LSMASHSource, MVTools2/SMDegrain (+ DePan, DePanEstimate), fft3dfilter,
   masktools2, RgTools, DeScratch, GamMac, ExInpaint, FrameRateConverter, RIFE; VirtualDub2 + Deshaker 3.1;
   `C:\Users\ilx\wrk\ffmpeg\ffmpeg.exe`, `C:\Users\ilx\wrk\x265\x265.exe`, `C:\Program Files\GPAC\mp4box.exe`.

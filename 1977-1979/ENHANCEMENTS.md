@@ -98,8 +98,8 @@ User verdicts on the eye-check list (2026-12-29; recorded only, the work starts 
   over the lower ~40 % that the dust filter turns into a half-ghost; seiki15 JOB 34, `tests\2027-01-02-v409-sync`, which
   also found that the 720p has no picture for v409 73-80: the comparison list holds v0o 24055 there and v410's stretch
   is retimed to the measured positions), besides about 40 other first / last-frame trims from
-  2025 (v148, v195, v199, ...); v153-v155 left out as in 2025 (but the new `v129_160` line still lists `v153.FR` ..
-  `v155.FR`: fix when assembling). Not there: v151 0, v308 0-1, v284 1; mid-clip v94 5-6, v74 5-6 (v73 4-5 similar):
+  2025 (v148, v195, v199, ...); v153-v155 left out as in 2025 (2027-01-02: the clip lines and cuts
+  are in `combined\clips.avs`, the film in `final.avs`, which leaves v153-v155 out). Not there: v151 0, v308 0-1, v284 1; mid-clip v94 5-6, v74 5-6 (v73 4-5 similar):
   interpolate or cut, user's call when assembling.
 - v274 frame 210: leave as is. It gets 0.001 like the other B&W clips (colour / sharp; the frame-210 patches are part 2).
 - Ski poles v39, v40, v48 (033-064), v71 (065-096): leave as is (first answered thSAD 300, then changed).
@@ -138,8 +138,8 @@ User verdicts on the eye-check list (2026-12-29; recorded only, the work starts 
     927b7d9d; all colour clips re-rendered in JOB 31 (above; with cb, B&W 0.001, v107 / v190 back to `full`, v411 V3).
 
 Still open (user's call):
-- **Cuts** not yet in `combined\1977-1979.avs`: v151 0, v308 0-1, v284 1; mid-clip v94 5-6, v74 5-6 (v73 4-5 similar);
-  and the `v129_160` line still lists v153-v155. When assembling (verdicts below; candidates in Tone and colour).
+- **Cuts** not yet in `combined\clips.avs`: v151 0, v308 0-1, v284 1; mid-clip v94 5-6, v74 5-6 (v73 4-5 similar).
+  When assembling (verdicts below; candidates in Tone and colour).
 - **v100 poles** on frames 44-46 and 59-61, outside the 4 rectangles: cause not checked (part 1, dust filter or gate-hair
   mask). Item 7.
 - **v239 frames 0-1**: frame 0 is the tail of the previous shot (a cut candidate); frame 1's film damage turns into blue /
