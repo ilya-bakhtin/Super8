@@ -321,7 +321,8 @@ the fixes below. It produces byte-identical files otherwise.
 - B&W film. Sources: `1 cast…Res2K43…Speed18Fps.mov` + `2 cast….mov` (part 2 joined from frame 108),
   plus the older 720p scan (earlier scanner, different sensor) `11214 Bakhtin 02 S8.720p.mov` (`v0`)
   used as a donor for missing or damaged frames (e.g. v395, v398, v400) and as an A/B reference in
-  `combined/`. Each scanner skipped frames in places (the 2K scan in v395, the 720p scan in v410).
+  `combined/`. Each scanner skipped frames in places (the 2K scan in v395, the 720p scan from
+  v409's last 8 frames to about v410 frame 34).
   `cmp.avs` (film root) aligns the two scans frame by frame.
 - Clips v1…v411 in batches `001-032` … `353-384`, `385-411` (last batch, renamed from `385-416`).
   No delogo stage.

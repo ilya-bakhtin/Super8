@@ -93,9 +93,14 @@ User verdicts on the eye-check list (2026-12-29; recorded only, the work starts 
   that overshoot 2025: v297 keeps 0.003; v411 (blank film after the end) as close to 2025 as possible: V3, like v275 /
   v372. v107 was not flagged; it goes back to `full` (colour batch verdict above), which moves its low point.
 - Cuts: in the final `combined\1977-1979.avs` only, not in the bundles. Already there (working copy 2026-12-29): v235 0,
-  v284 0, v351 0 (`trim(1, 0)`); the last frame of v161, v207, v231, v236 (`trim(0, frameCount - 2)`); v153-v155 left
-  out as in 2025 (but the new `v129_160` line still lists `v153.FR` .. `v155.FR`: fix when assembling). Not there: v151 0,
-  v308 0-1, v284 1; mid-clip v94 5-6, v74 5-6 (v73 4-5 similar): interpolate or cut, user's call when assembling.
+  v284 0, v351 0 (`trim(1, 0)`); the last frame of v161, v177, v207, v231, v236 (`trim(0, frameCount - 2)`) and of v131
+  (2027-01-01; the 720p comparison list skips v0o 6524 with it) and of v410 (2027-01-02: a damaged scan frame, a splice
+  over the lower ~40 % that the dust filter turns into a half-ghost; seiki15 JOB 34, `tests\2027-01-02-v409-sync`, which
+  also found that the 720p has no picture for v409 73-80: the comparison list holds v0o 24055 there and v410's stretch
+  is retimed to the measured positions), besides about 40 other first / last-frame trims from
+  2025 (v148, v195, v199, ...); v153-v155 left out as in 2025 (but the new `v129_160` line still lists `v153.FR` ..
+  `v155.FR`: fix when assembling). Not there: v151 0, v308 0-1, v284 1; mid-clip v94 5-6, v74 5-6 (v73 4-5 similar):
+  interpolate or cut, user's call when assembling.
 - v274 frame 210: leave as is. It gets 0.001 like the other B&W clips (colour / sharp; the frame-210 patches are part 2).
 - Ski poles v39, v40, v48 (033-064), v71 (065-096): leave as is (first answered thSAD 300, then changed).
 - SMDegrain `dct` (`tests\2026-12-27-dct`): leave `dct=1` everywhere, v60's skier included.

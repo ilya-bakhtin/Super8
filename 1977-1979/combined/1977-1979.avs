@@ -23,6 +23,7 @@ v0 = v0.crop(dl, 0, -dr, 0)
 #return v0.info
 v0org = v0
 v0 = v0.info(align = 8)
+
 /*
 v0 = v0.trim(0, 8694).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16) +\
      v0.trim(8695, 8761).assumeFps(18) +\
@@ -58,9 +59,9 @@ v0 = v0.trim(0, 8694).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flo
      v0.trim(11731, 11759).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=12, NewDen=1, blksize=16).assumeFPS(18) +\
      v0.trim(11760, 11778).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
      v0.trim(11779, 12711).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16) +\
-     v0.trim(12712, 12797).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
-
-v0 = v0.trim(12798, 12807).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) (9441, 9447) +\
+     v0.trim(12712, 12797).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) #+\
+v0raw = v0
+v0 = v0.trim(12798, 12807).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
      v0.trim(12808, 12836).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
      v0.trim(12837, 12864).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
      v0.trim(12865, 12871).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
@@ -101,9 +102,10 @@ v0 = v0.trim(12798, 12807).assumeFps(24).convertToYV12.FrameRateConverter(Output
      v0.trim(16654, 16789).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
      v0.trim(16790, 16982).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
      v0.trim(16983, 17128).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18) +\
-     v0.trim(17129, 17189).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=12, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(17129, 17189).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=12, NewDen=1, blksize=16).assumeFPS(18) #+\
 v0 = v0.blankClip(length = 9223) + v0
-
+vB = v0
+v0 = v0raw
 v0 = v0.trim(17190, 17304).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
      v0.trim(17305, 17326).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
      v0.trim(17327, 17497).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18) +\
@@ -153,8 +155,9 @@ v0 = v0.trim(17190, 17304).assumeFps(24).convertToYV12.FrameRateConverter(Output
      v0.trim(24476, 24570).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=12, NewDen=1, blksize=16).assumeFPS(18) +\
      v0.trim(24571, 24647).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18) +\
      v0.trim(24648, 24746).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=12, NewDen=1, blksize=16).assumeFPS(18) +\
-     v0.trim(24747, 25000).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
+     v0.trim(24747, 25000).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) #+\
 v0 = v0.blankClip(length = 12016) + v0
+v0 = vB + v0.trim(12016, 0)    # 225-256 runs across blocks B and C: B (vB, 12016 frames with its pad) + C
 
 #return v0.trim(30944, 31082).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16)
 v0 = v0.trim(25001, 25125).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
@@ -175,6 +178,7 @@ v0 = v0.trim(25001, 25125).assumeFps(24).convertToYV12.FrameRateConverter(Output
 #     v0.trim(32146, 0).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18)
 v0 = v0.blankClip(length = 17138) + v0
 */
+
 v0 = v0.trim(32146, 32238).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18) +\
      v0.trim(32240, 32404).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18) +\
      v0.trim(32405, 32504).assumeFps(24).convertToYV12.FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18) +\
@@ -226,7 +230,7 @@ v0 = v0.blankClip(length = 22098) + v0
 # 18v3 16v4   18v5   16v6   16v7   18v8   16v9  16v10   12v11  16v12  16v13
 # 34187, 34297, 34383, 34470, 34537, 34666, 34776, 34873, 34908
 
-v0 = v0.trim(3, 27) + v001.trim(25, 30) + v0.trim(28, 0)
+v0 = v0.trim(3, 27) + v001.trim(25, 30).ConvertToYV12() + v0.trim(28, 0)
 v0o = v0
 v0o = v0o.info
 #return v0o
@@ -237,12 +241,15 @@ v0 = v0o.trim(0, 255) + v0o.trim(255, 317) + v0o.trim(317, 338) + v0o.trim(338, 
      v0o.trim(1795, 2014) + v0o.trim(2014, 2159) + v0o.trim(2159, 2277) + v0o.trim(2277, 2312) + v0o.trim(2312, 2367) +\
      v0o.trim(2367, 0)
 # here will be trim(2367, 2532)
-
+*/
+/*
 # start from v033
 # v55 has 27 frames since 2026-12-21 (the 2025 render had 28, frame 19 twice): v0o 3330 no longer shown twice
-# v48 has 53 frames since 2026-12-21 (ends before the torn splice, was 54): its last v0 frame, v0o 3149, is skipped
+# v48 has 53 frames since 2026-12-21: the master now ends it before the torn splice (3162), which this script used to cut
+# (v048 below); v0o 3149 has no counterpart at the start of v49 and is skipped (user, 2027-01-01). Without it the 720p
+# side reached the v52 / v53 cut one frame early (in 2025 the 3149 frame made up for that): v0o 3280 is shown twice
 v0 = v0o.trim(2368, 2532) + v0o.trim(2532, 2627) + v0o.trim(2627, 2739) + v0o.trim(2739, 2767) + v0o.trim(2767, 2835) +\
-     v0o.trim(2835, 2926) + v0o.trim(2926, 2951) + v0o.trim(2951, 3095) + v0o.trim(3095, 3148) + v0o.trim(3150, 3296) + v0o.trim(3296, 3304) +\
+     v0o.trim(2835, 2926) + v0o.trim(2926, 2951) + v0o.trim(2951, 3095) + v0o.trim(3095, 3148) + v0o.trim(3150, 3280) + v0o.trim(3280, 3296) + v0o.trim(3296, 3304) +\
      v0o.trim(3304, 3329) + v0o.trim(3330, 3368) + v0o.trim(3368, 3510) + v0o.trim(3513, 3528) + v0o.trim(3528, 3846) +\
      v0o.trim(3846, 0)
 # here will be trim(3846, 4182)
@@ -260,7 +267,7 @@ v0 = v0o.trim(5074, 5096) + v0o.trim(5096, 5303) + v0o.trim(5303, 5345) + v0o.tr
      v0o.trim(6309, 6397)
 # at the end will be trim(6309, 6456)
 
-v0 = v0o.trim(6398, 6456) + v0o.trim(6456, 6488) + v0o.trim(6488, 6592) + v0o.trim(6592, 6707) + v0o.trim(6707, 7238) +\
+v0 = v0o.trim(6398, 6456) + v0o.trim(6456, 6488) + v0o.trim(6488, 6523) + v0o.trim(6525, 6592) + v0o.trim(6592, 6707) + v0o.trim(6707, 7238) +\
      v0o.trim(7238, 7473) + v0o.trim(7473, 7699) + v0o.trim(7699, 7734) + v0o.trim(7734, 7949) + v0o.trim(7949, 8198) +\
      v0o.trim(8198, 8263) + v0o.trim(8263, 8271) + v0o.trim(8271, -1)
 
@@ -268,8 +275,9 @@ v0 = v0o.trim(8272, 8348) + v0o.trim(8348, 8380) + v0o.trim(8380, 8397) + v0o.tr
      v0o.trim(8646, 8755) + v0o.trim(8755, 8824) + v0o.trim(8824, 8885) + v0o.trim(8885, 9059) + v0o.trim(9059, 9122) +\
      v0o.trim(9122, 9225) + v0o.trim(9225, 0)
 
+# the 2019 render has v193-v213 (910 frames) and then goes on with v225 frame 21 (v0o 10131): v214-v224 (158 frames) blank
 v0 = v0o.trim(9226, 9251) + v0o.trim(9251, 9401) + v0o.trim(9401, 9646) + v0o.trim(9646, 9701) + v0o.trim(9701, 9996) +\
-     v0o.trim(9996, 10067) + v0o.trim(10067, 10129) #+ v0o.blankClip(length = 180) + v0o.trim(10131, 0)
+     v0o.trim(9996, 10067) + v0o.trim(10067, 10129) + v0o.blankClip(length = 158) #+ v0o.blankClip(length = 180) + v0o.trim(10131, 0)
 
 v0 = v0o.blankClip(length = 21) + v0o.trim(10131, 10154) + v0o.trim(10154, 10255) + v0o.trim(10255, 10333) +\
      v0o.trim(10333, 10584) + v0o.trim(10584, 10617) + v0o.trim(10617, 10785) + v0o.trim(10785, 11311) +\
@@ -289,16 +297,18 @@ v0 = v0o.trim(17141, 17336) + v0o.trim(17336, 17425) + v0o.trim(17425, 17601) + 
 v0 = v0o.trim(19295, 19405) + v0o.trim(19405, 19530) + v0o.trim(19530, 19673) + v0o.trim(19673, 19804) + v0o.trim(19804, 20326) +\
      v0o.trim(20326, 20675) + v0o.trim(20675, 20756) + v0o.trim(20756, 20860) + v0o.trim(20860, 21224) + v0o.trim(21224, 21416) +\
      v0o.trim(21416, 21631) + v0o.trim(21631, 21667) + v0o.trim(21667, 21785) + v0o.trim(21785, 22011) + v0o.trim(22011, 22100) + v0o.trim(22100, -1)
+
 */
 v0 = v0o.trim(22101, 22564) + v0o.trim(22564, 22703) + v0o.trim(22703, 22863) + v0o.trim(22863, 22872) + v0o.trim(22872, 22999) +\
      v0o.trim(22999, -1) + v0o.trim(22999, 23231) + v0o.trim(23231, 23488) + v0o.trim(23488, 23496) + v0o.trim(23496, 23687) +\
-     v0o.trim(23687, 23752) + v0o.trim(23752, 23982) + v0o.trim(23982, 24054) + v0o.trim(24054, -1) + v0o.trim(24054, -1) +\
-     v0o.trim(24054, -1) + v0o.trim(24054, -1) + v0o.trim(24054, -1) + v0o.trim(24054, -1) + v0o.trim(24054, -1) +\
-     v0o.trim(24054, 24055) +\
-     v0o.trim(24056, 24062).assumeFps(6).FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18).trim(0, 17) +\
-     v0o.trim(24062, 24071).assumeFps(9).FrameRateConverter(Output="Flow", Preset="Slow", NewNum=16, NewDen=1, blksize=16).assumeFPS(18).trim(0, 15) +\
-     v0o.trim(24071, 24080) + v0o.trim(24080, -1) +\
+     v0o.trim(23687, 23752) + v0o.trim(23752, 23982) + v0o.trim(23982, 24055) +\
+     v0o.trim(24055, -1).Loop(8) +\
+     v0o.trim(24056, 24062).assumeFps(6).FrameRateConverter(Output="Flow", Preset="Slow", NewNum=18, NewDen=1, blksize=16).assumeFPS(18).trim(0, 16) +\
+     v0o.trim(24062, 24071).assumeFps(9).FrameRateConverter(Output="Flow", Preset="Slow", NewNum=17, NewDen=1, blksize=16).assumeFPS(18).trim(0, 16) +\
+     v0o.trim(24071, 24080) +\
      v0o.trim(24082, 24095) + v0o.trim(24095, -1)
+# v409: the 720p has no picture for its last 8 frames (2K 73-80), so 24055 (2K 72) is held; v410: stretch retimed
+# to the measured positions, last frame cut (JOB 34, 2027-01-02, tests\2027-01-02-v409-sync)
 #################
 /*
 v002 = LSMASHVideoSource(dir + "v2r.mp4").assumeFPS(18)
@@ -350,8 +360,7 @@ v044 = LSMASHVideoSource(dir + "v44r.mp4").assumeFPS(18)
 v045 = LSMASHVideoSource(dir + "v45r.mp4").assumeFPS(18)
 v046 = LSMASHVideoSource(dir + "v46r.mp4").assumeFPS(18)
 v047 = LSMASHVideoSource(dir + "v47r.mp4").assumeFPS(18)
-v048 = LSMASHVideoSource(dir + "v48r.mp4").assumeFPS(18)
-v048 = v048.trim(0, v048.frameCount - 2)
+v048 = LSMASHVideoSource(dir + "v48r.mp4").assumeFPS(18)    # 53 frames, ends at 3161 (the torn 3162 is cut in the master)
 v049 = LSMASHVideoSource(dir + "v49r.mp4").assumeFPS(18).trim(1, 0)
 v050 = LSMASHVideoSource(dir + "v50r.mp4").assumeFPS(18)
 v051 = LSMASHVideoSource(dir + "v51r.mp4").assumeFPS(18)
@@ -403,7 +412,6 @@ v093 = LSMASHVideoSource(dir + "v93r.mp4").assumeFPS(18)
 v094 = LSMASHVideoSource(dir + "v94r.mp4").assumeFPS(18)
 v095 = LSMASHVideoSource(dir + "v95r.mp4").assumeFPS(18)
 v096 = LSMASHVideoSource(dir + "v96r.mp4").assumeFPS(18)
-
 v097 = LSMASHVideoSource(dir + "v97r.mp4").assumeFPS(18)
 v098 = LSMASHVideoSource(dir + "v98r.mp4").assumeFPS(18)
 v099 = LSMASHVideoSource(dir + "v99r.mp4").assumeFPS(18)
@@ -436,10 +444,10 @@ v125 = LSMASHVideoSource(dir + "v125r.mp4").assumeFPS(18)
 v126 = LSMASHVideoSource(dir + "v126r.mp4").assumeFPS(18)
 v127 = LSMASHVideoSource(dir + "v127r.mp4").assumeFPS(18)
 v128 = LSMASHVideoSource(dir + "v128r.mp4").assumeFPS(18)
-
 v129 = LSMASHVideoSource(dir + "v129r.mp4").assumeFPS(18)
 v130 = LSMASHVideoSource(dir + "v130r.mp4").assumeFPS(18)
 v131 = LSMASHVideoSource(dir + "v131r.mp4").assumeFPS(18)
+v131 = v131.trim(0, v131.frameCount - 2)    # last frame cut (user 2027-01-01); v0o 6524 (raw 8695) skipped to match
 v132 = LSMASHVideoSource(dir + "v132r.mp4").assumeFPS(18)
 v133 = LSMASHVideoSource(dir + "v133r.mp4").assumeFPS(18)
 v134 = LSMASHVideoSource(dir + "v134r.mp4").assumeFPS(18)
@@ -737,6 +745,7 @@ v382 = LSMASHVideoSource(dir + "v382r.mp4").assumeFPS(18)
 v383 = LSMASHVideoSource(dir + "v383r.mp4").assumeFPS(18).trim(3, 0)
 v384 = LSMASHVideoSource(dir + "v384r.mp4").assumeFPS(18)
 */
+
 v385 = LSMASHVideoSource(dir + "v385r.mp4").assumeFPS(18)
 v386 = LSMASHVideoSource(dir + "v386r.mp4").assumeFPS(18)
 v387 = LSMASHVideoSource(dir + "v387r.mp4").assumeFPS(18)
@@ -765,12 +774,13 @@ v407 = LSMASHVideoSource(dir + "v407r.mp4").assumeFPS(18)
 v408 = LSMASHVideoSource(dir + "v408r.mp4").assumeFPS(18)
 v409 = LSMASHVideoSource(dir + "v409r.mp4").assumeFPS(18)
 v410 = LSMASHVideoSource(dir + "v410r.mp4").assumeFPS(18)
+v410 = v410.trim(0, v410.frameCount - 2)    # last frame: damaged scan frame (splice, half-ghost after the dust filter)
 v411 = LSMASHVideoSource(dir + "v411r.mp4").assumeFPS(18)
 
 #return v138
 #+79000550430
 #v1 = v001 + v002 + v003 + v004 + v005 + v006 + v007 + v008 + v009 + v010 + v011 + v012 + v013 + v014 + v015 + v016 +\
-#     v017 + v018 + v019 + v020 + v021 + v022 + v023 + v024 + v025 + v026 + v027 + v028 + v029 + v030 + v031 + v032 +\
+#     v017 + v018 + v019 + v020 + v021 + v022 + v023 + v024 + v025 + v026 + v027 + v028 + v029 + v030 + v031 + v032 #+\
 #v1 = v033 + v034 + v035 + v036 + v037 + v038 + v039 + v040 + v041 + v042 + v043 + v044 + v045 + v046 + v047 + v048 +\
 #     v049 + v050 + v051 + v052 + v053 + v054 + v055 + v056 + v057 + v058/*+ v059*/+ v060 + v061 + v062 + v063 + v064
 #v1 = v065 + v066 + v067 + v068 + v069 + v070 + v071 + v072 + v073 + v074 + v075 + v076 + v077 + v078 + v079 + v080 +\
@@ -797,7 +807,7 @@ v1 =  v385 + v386 + v387 + v388 + v389 + v390 + v391 + v392 + v393 + v394 + v395
       v401 + v402 + v403 + v404 + v405 + v406 + v407 + v408 + v409 + v410 + v411
 
 #return v0
-return v0.interleave(v1)
+return v0.interleave(v1.ConvertToYV12())
 /*
 function FR(clip c, string "preset_p", string "output_p", int "blksize_p", int "fps")
 {
